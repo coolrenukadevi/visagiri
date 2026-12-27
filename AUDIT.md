@@ -2592,3 +2592,26 @@ Client reported the admin panel looked "narrow" on a 16-18 inch screen, with the
 **Fix**: removed `max-width: 1200px` from `.admin-content`, kept the padding. One rule changed, in the one file (`admin.css`) where it lived — confirmed via `grep -rn "admin-content"` across every admin CSS file that nothing else depends on or overrides this rule. Left every page-level component that has its own, deliberate narrower width (`.admin-form-card { max-width: 720px; }`, the login card, etc.) untouched — those still read naturally at their own width regardless of how wide the page itself now stretches.
 
 **Verified, not just reasoned about**: re-ran the same responsive checks already established for this admin panel (1440px, 820px, 390px) against the fixed CSS — zero horizontal overflow at any of them, confirming the narrow/mobile layouts (which never hit the old 1200px ceiling in the first place, since their available width was already below it) are unaffected. The KPI category cards, which are real grid content (not placeholders), screenshot-confirmed stretching to fill the full row at 2560px with no dead space, instead of sitting in a narrow strip with the rest of the screen blank.
+
+## SEO/technical audit, Priority 1 — fixed the 127.0.0.1:8106 leak at its root
+
+Client engaged for a broader SEO/AEO/GEO pass across visagiri.com (technical errors, content accuracy/trust, structure), given as a 3-priority brief with an explicit instruction to plan first and wait for approval before editing. Investigated all three priorities read-only, reported concrete findings with exact file/line references for each item, and got approval to start with Priority 1.
+
+**Root cause, confirmed exactly, not assumed**: `config/site.php` — the one file this project's own deployment instructions (`bin/package-cpanel.sh`) say to edit per-environment — still held local dev defaults: `app_env: local`, `app_debug: true`, `app_url: http://127.0.0.1:8106`, `session_secure_cookie: false`. Every canonical tag, OG/Twitter image, BreadcrumbList URL, Organization schema URL, and sitemap `<loc>` already derives from the single `APP_URL` constant (`includes/config.php` → `includes/header.php`, `pages/sitemap-xml.php`, every `breadcrumb_schema()` call) — confirmed via `grep` that there is no second, independently hardcoded URL anywhere in the codebase. `robots.txt` was already static and correct. This was never a templating bug spread across the site; it was one unedited config file.
+
+**Fixed all four values in that file**, not just the URL — the other three are real, related errors from the same cause:
+- `app_url` → `https://visagiri.com`
+- `app_debug` → `false` (was `true` in production, meaning raw PHP errors/warnings were being shown directly to live visitors — confirmed via `includes/config.php`'s `ini_set('display_errors', ...)` gate)
+- `app_env` → `production`
+- `session_secure_cookie` → `true` (session cookies were missing the `Secure` flag despite the site running on HTTPS)
+
+**Verified end-to-end, not just the config value**: this session started in a fresh container with no database at all — installed MariaDB, applied the full documented schema/seed sequence from `bin/package-cpanel.sh`'s own install instructions (core schema + every dated schema/seed migration, skipping only the 190 bulk per-country checklist files — seeded just Mexico Tourist for a populated-page test) to get a real, working local site rather than guessing from the config file alone. Confirmed via live HTTP requests:
+- Homepage and `/visa/mexico/tourist/`: canonical, `og:url`, `og:image`, `twitter:image` all now read `https://visagiri.com/...`.
+- `/visa/mexico/tourist/`'s `BreadcrumbList` schema: all 4 levels (Home/Visa/Mexico/Tourist Visa) correct.
+- Organization schema: `url`/`logo` correct.
+- `/sitemap.xml`: zero occurrences of `127.0.0.1`/`8106` across every `<loc>`.
+- Swept 14 representative page types (home, contact, enquire, countries hub, country hub, visa-type hub, visa-consultant page, about, FAQ, partners, forex, sitemap page, sitemap.xml, embassy directory) — all HTTP 200, zero localhost references in any.
+- Confirmed `display_errors` is actually `0` at the PHP level (not just the config value), and the live `Set-Cookie` response header now includes `secure`.
+- Ran a real end-to-end form submission (`/contact/`) after the config flip to confirm nothing broke functionally with debug off and secure cookies on — succeeded, real reference number issued, test row deleted afterward.
+
+**What's left for Priority 1**: nothing outstanding — this was fully self-contained to `config/site.php`. Priorities 2 and 3 are next, per the approved plan.

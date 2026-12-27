@@ -14,8 +14,8 @@ declare(strict_types=1);
  */
 
 return [
-    'app_env' => 'local',              // 'local' or 'production'
-    'app_debug' => true,               // false in production
-    'app_url' => 'http://127.0.0.1:8106',
-    'session_secure_cookie' => false,  // true in production (site is served over HTTPS)
+    'app_env' => 'production',          // 'local' or 'production'
+    'app_debug' => false,                // false in production
+    'app_url' => 'https://visagiri.com',
+    'session_secure_cookie' => true,     // true in production (site is served over HTTPS)
 ];
