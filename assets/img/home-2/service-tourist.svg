@@ -1,7 +1,7 @@
 <svg width="800" height="600" viewBox="0 0 800 600" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tourist visa illustration with passport, sun and landmark">
 <defs>
 <linearGradient id="tvBg" x1="0" y1="0" x2="1" y2="1">
-<stop offset="0" stop-color="#EAF0FF"/>
+<stop offset="0" stop-color="#FBEFF1"/>
 <stop offset="1" stop-color="#F7E6E4"/>
 </linearGradient>
 <linearGradient id="tvPassport" x1="0" y1="0" x2="1" y2="1">
@@ -26,7 +26,7 @@
 <line x1="563" y1="197" x2="546" y2="214"/>
 </g>
 <!-- landmark tower -->
-<g fill="#1B3F93">
+<g fill="#7A1227">
 <polygon points="150,480 175,480 175,300 150,300"/>
 <polygon points="180,480 205,480 205,260 180,260"/>
 <polygon points="210,480 225,480 225,220 210,220"/>
@@ -36,7 +36,7 @@
 <!-- flight path -->
 <path d="M120 380 Q 300 260 470 340" stroke="#B81A21" stroke-width="3" stroke-dasharray="10 10" fill="none"/>
 <g transform="translate(455,330) rotate(25)">
-<path d="M0 0 L34 6 L0 12 L8 6 Z" fill="#0F2557"/>
+<path d="M0 0 L34 6 L0 12 L8 6 Z" fill="#4A0E1E"/>
 </g>
 <!-- passport card -->
 <g transform="translate(430,380)">

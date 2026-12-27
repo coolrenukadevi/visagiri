@@ -4,7 +4,8 @@
 
 /* ============================================================
    VisaAgency.in — MASTER BRAND DESIGN SYSTEM
-   Premium navy / blue / white, gold as a restrained accent only.
+   Premium maroon / burgundy / white, gold as a restrained accent —
+   matching the passport-and-globe brand mark.
    These are the single source of truth for color site-wide: every
    var(--theme) / var(--theme-2) / var(--gold) / var(--bg) / var(--header)
    / var(--text) / var(--border) usage across main.css and this file
@@ -12,15 +13,15 @@
    site — buttons, cards, tabs, forms, footer, mega-menus — repaints
    from this one block rather than needing per-component edits. ---- */
 :root {
-    --brand-navy: #062B5C;
-    --brand-blue: #0B4DB6;
-    --brand-blue-secondary: #1769D2;
-    --brand-blue-light: #EAF3FF;
-    --brand-gold: #F5B800;
+    --brand-navy: #4A0E1E;
+    --brand-blue: #7A1227;
+    --brand-blue-secondary: #A3203E;
+    --brand-blue-light: #FBEFF1;
+    --brand-gold: #C9972E;
     --brand-white: #FFFFFF;
-    --text-primary: #172033;
-    --text-secondary: #667085;
-    --border-color: #E4EAF2;
+    --text-primary: #1F1115;
+    --text-secondary: #6B5F63;
+    --border-color: #E8DEE1;
 
     /* Semantic component tokens (per the brand system spec) */
     --header-bg: var(--brand-white);
@@ -43,7 +44,7 @@
        usages inherit the new palette without per-selector edits. ---- */
     --theme: var(--brand-blue);
     --theme-2: var(--brand-navy);
-    --theme-2-dark: #041D3D;
+    --theme-2-dark: #300917;
     --theme-2-light: var(--brand-blue-secondary);
     --gold: var(--brand-gold);
     --header: var(--text-primary);
@@ -53,7 +54,7 @@
     --bg: var(--brand-blue-light);
     --bg-2: var(--brand-navy);
     --border-2: var(--border-color);
-    --box-shadow: 0px 1px 14px 0px rgba(6, 43, 92, 0.10);
+    --box-shadow: 0px 1px 14px 0px rgba(74, 14, 30, 0.12);
 
     /* Header-specific aliases used by the earlier header-redesign pass —
        now point at the same unified tokens instead of a second palette. */
@@ -3409,9 +3410,9 @@ summary:focus-visible {
    Console pages (About, Careers, Contact, Our Services, Resources tools)
    ============================================================ */
 :root {
-    --signal: #0B4DB6;
-    --signal-light: #5B9DF5;
-    --signal-dim: #EAF3FF;
+    --signal: #7A1227;
+    --signal-light: #C9546F;
+    --signal-dim: #FBEFF1;
     --console-ink: #0B1220;
     --console-ok: #16A34A;
     --console-ok-bg: #E7F6EC;

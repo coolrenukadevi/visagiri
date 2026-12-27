@@ -1,13 +1,13 @@
 <svg width="240" height="240" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Visa Agency badge">
 <defs>
 <linearGradient id="ringGradFull" x1="30" y1="30" x2="210" y2="210" gradientUnits="userSpaceOnUse">
-<stop offset="0" stop-color="#062B5C"/>
-<stop offset="0.6" stop-color="#0B4DB6"/>
-<stop offset="1" stop-color="#F5B800"/>
+<stop offset="0" stop-color="#4A0E1E"/>
+<stop offset="0.6" stop-color="#7A1227"/>
+<stop offset="1" stop-color="#C9972E"/>
 </linearGradient>
 <linearGradient id="globeGradFull" x1="40" y1="50" x2="180" y2="190" gradientUnits="userSpaceOnUse">
-<stop offset="0" stop-color="#0B4DB6"/>
-<stop offset="1" stop-color="#062B5C"/>
+<stop offset="0" stop-color="#7A1227"/>
+<stop offset="1" stop-color="#4A0E1E"/>
 </linearGradient>
 <filter id="badgeShadowFull" x="-40%" y="-40%" width="180%" height="180%">
 <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#031428" flood-opacity="0.35"/>
@@ -23,7 +23,7 @@
 <line x1="40" y1="82.5" x2="170" y2="82.5" stroke="#FFFFFF" stroke-opacity="0.3" stroke-width="3"/>
 <line x1="40" y1="157.5" x2="170" y2="157.5" stroke="#FFFFFF" stroke-opacity="0.3" stroke-width="3"/>
 <circle cx="175" cy="170" r="40" fill="#FFFFFF"/>
-<circle cx="175" cy="170" r="32.5" fill="#F5B800"/>
+<circle cx="175" cy="170" r="32.5" fill="#C9972E"/>
 <path d="M157.5 170 L170 182.5 L192.5 152.5" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 </g>
 </svg>

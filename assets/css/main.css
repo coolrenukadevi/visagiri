@@ -45,15 +45,15 @@ Version: 1.0.0
   --body: #fff;
   --black: #000;
   --white: #fff;
-  --theme: #E4222A;
-  --theme-2: #163C99;
+  --theme: #7A1227;
+  --theme-2: #4A0E1E;
   --header: #101828;
   --text: #535761;
-  --text-2: #163C99;
+  --text-2: #4A0E1E;
   --border: #C9C9C9;
   --border-2: #CBCCCF;
   --bg: #F8F8F9;
-  --bg-2: #10285E;
+  --bg-2: #4A0E1E;
   --box-shadow: 0px 1px 14px 0px rgba(0, 0, 0, 0.13);
 }
 
@@ -3561,7 +3561,7 @@ span {
   width: 32px;
   height: 32px;
   line-height: 32px;
-  background-color: #153888;
+  background-color: var(--theme-2, #4A0E1E);
   backdrop-filter: blur(46px);
   border-radius: 100px;
   color: var(--white);
@@ -3635,7 +3635,7 @@ span {
   width: 40px;
   height: 40px;
   line-height: 40px;
-  background-color: #153888;
+  background-color: var(--theme-2, #4A0E1E);
   backdrop-filter: blur(46px);
   border-radius: 100px;
   color: var(--white);
@@ -3717,7 +3717,7 @@ span {
   width: 40px;
   height: 40px;
   line-height: 40px;
-  background-color: #153888;
+  background-color: var(--theme-2, #4A0E1E);
   backdrop-filter: blur(46px);
   border-radius: 100px;
   color: var(--white);
