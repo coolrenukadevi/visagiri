@@ -65,6 +65,31 @@
     --va-gold-muted: var(--brand-gold);
 }
 
+/* ---- Wide-screen container fix: Bootstrap's own breakpoints stop
+   growing .container past 1320px (its >=1400px tier), so on a 16-18"
+   laptop/monitor (1920px-2560px wide) every section built on
+   .container -- hero, cards, footer columns -- sits in a fixed
+   1320px column with large, unused gutters on both sides, while the
+   full-bleed header/topbar (.container-fluid) stretches edge to
+   edge. That mismatch is what reads as "narrow, not adjusting to the
+   screen." These extra tiers let the content column keep growing,
+   proportionally, on larger displays instead of freezing at 1320px. ---- */
+@media (min-width: 1600px) {
+    .container, .container-lg, .container-md, .container-sm, .container-xl, .container-xxl {
+        max-width: 1480px;
+    }
+}
+@media (min-width: 1900px) {
+    .container, .container-lg, .container-md, .container-sm, .container-xl, .container-xxl {
+        max-width: 1680px;
+    }
+}
+@media (min-width: 2200px) {
+    .container, .container-lg, .container-md, .container-sm, .container-xl, .container-xxl {
+        max-width: 1860px;
+    }
+}
+
 /* ---- Redesigned homepage hero (no stock photography): light
    background with a dotted world-map texture, text on the left,
    illustration on the right — the illustration's own backdrop blob
