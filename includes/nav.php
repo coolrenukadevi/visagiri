@@ -1,18 +1,5 @@
 <?php
 require_once __DIR__ . '/countries-data.php';
-require_once __DIR__ . '/location-db.php';
-$navLocationStates = location_db()->query(
-    "SELECT * FROM states WHERE status = 'published' ORDER BY sort_order, name"
-)->fetchAll(PDO::FETCH_ASSOC);
-$navLocationStatesCount = count($navLocationStates);
-$navLocationFeaturedSlugs = ['delhi', 'maharashtra', 'karnataka', 'tamil-nadu', 'uttar-pradesh', 'west-bengal'];
-$navLocationFeaturedStates = array_filter($navLocationStates, fn($s) => in_array($s['slug'], $navLocationFeaturedSlugs, true));
-$navLocationFeaturedCities = [];
-foreach ($navLocationFeaturedStates as $s) {
-    foreach (location_cities_for_state(location_db(), (int) $s['id']) as $c) {
-        $navLocationFeaturedCities[] = ['state' => $s['slug'], 'city' => $c['slug'], 'name' => $c['name']];
-    }
-}
 ?>
 <nav id="mobile-menu">
     <ul>
@@ -183,64 +170,6 @@ foreach ($navLocationFeaturedStates as $s) {
                 </li>
             </ul>
         </li>
-
-        <li class="has-dropdown">
-            <a href="visa-consultant">Locations</a>
-            <ul class="submenu has-homemenu mega-panel mega-panel-locations">
-                <li>
-                    <div class="mega-panel-inner-visa">
-                        <div class="mega-col-icons mega-col-states">
-                            <h5><i class="fa-solid fa-map-location-dot"></i> Visa Consultancy By State</h5>
-                            <div class="mega-icon-links-vert">
-                                <?php foreach (array_slice($navLocationFeaturedStates, 0, 6) as $s): ?>
-                                <a href="<?php echo htmlspecialchars(location_state_url($s['slug'])); ?>" class="mega-icon-link-sm">
-                                    <span class="mega-icon-badge-sm"><i class="fa-solid fa-location-dot"></i></span>
-                                    <span class="mega-icon-text-sm"><strong><?php echo htmlspecialchars($s['name']); ?></strong></span>
-                                </a>
-                                <?php endforeach; ?>
-                            </div>
-                        </div>
-                        <div class="mega-col-destinations">
-                            <h5><i class="fa-solid fa-city"></i> Popular Cities</h5>
-                            <div class="mega-destinations-grid">
-                                <?php foreach (array_slice($navLocationFeaturedCities, 0, 9) as $c): ?>
-                                <a href="<?php echo htmlspecialchars(location_city_url($c['state'], $c['city'])); ?>" class="mega-dest-chip"><?php echo htmlspecialchars($c['name']); ?></a>
-                                <?php endforeach; ?>
-                            </div>
-                            <a href="visa-consultant" class="mega-dest-viewall">Full State Directory <i class="fa-solid fa-arrow-right"></i></a>
-                        </div>
-                        <div class="mega-col-icons mega-col-explore-more">
-                            <h5><i class="fa-solid fa-compass"></i> Explore More</h5>
-                            <div class="mega-icon-links-vert">
-                                <a href="country-list" class="mega-icon-link-sm">
-                                    <span class="mega-icon-badge-sm"><i class="fa-solid fa-earth-americas"></i></span>
-                                    <span class="mega-icon-text-sm"><strong>Visa Countries</strong></span>
-                                </a>
-                                <a href="visa-services" class="mega-icon-link-sm">
-                                    <span class="mega-icon-badge-sm"><i class="fa-solid fa-layer-group"></i></span>
-                                    <span class="mega-icon-text-sm"><strong>Visa Services</strong></span>
-                                </a>
-                                <a href="locations" class="mega-icon-link-sm">
-                                    <span class="mega-icon-badge-sm"><i class="fa-solid fa-list"></i></span>
-                                    <span class="mega-icon-text-sm"><strong>All Locations</strong></span>
-                                </a>
-                            </div>
-                        </div>
-                        <div class="mega-col-cta-visa">
-                            <h4>Visa Consultancy Across India</h4>
-                            <ul class="mega-cta-checklist">
-                                <li><i class="fa-solid fa-circle-check"></i> <?php echo $navLocationStatesCount; ?> States &amp; UTs Covered</li>
-                                <li><i class="fa-solid fa-circle-check"></i> City-Specific Assistance</li>
-                                <li><i class="fa-solid fa-circle-check"></i> Country-Specific Requirements</li>
-                                <li><i class="fa-solid fa-circle-check"></i> Document Checklists</li>
-                            </ul>
-                            <a href="locations" class="mega-cta-btn-block"><span class="mega-cta-btn-label"><i class="fa-solid fa-map-location-dot"></i> View All Locations</span> <i class="fa-solid fa-arrow-right"></i></a>
-                        </div>
-                    </div>
-                </li>
-            </ul>
-        </li>
-
         <li class="has-dropdown">
             <a href="apostille">Apostille &amp; Attestation</a>
             <ul class="submenu has-homemenu mega-panel mega-panel-apostille">
@@ -503,6 +432,10 @@ foreach ($navLocationFeaturedStates as $s) {
                                     <span class="mega-icon-badge-sm"><i class="fa-solid fa-user-tie"></i></span>
                                     <span class="mega-icon-text-sm"><strong>Leadership</strong></span>
                                 </a>
+                                <a href="visa-consultant" class="mega-icon-link-sm">
+                                    <span class="mega-icon-badge-sm"><i class="fa-solid fa-map-location-dot"></i></span>
+                                    <span class="mega-icon-text-sm"><strong>Our Locations</strong></span>
+                                </a>
                             </div>
                         </div>
                         <div class="mega-col-icons mega-col-company-process">
@@ -519,6 +452,10 @@ foreach ($navLocationFeaturedStates as $s) {
                                 <a href="visa-processing-time-checker" class="mega-icon-link-sm">
                                     <span class="mega-icon-badge-sm"><i class="fa-solid fa-clock"></i></span>
                                     <span class="mega-icon-text-sm"><strong>Processing Time</strong></span>
+                                </a>
+                                <a href="track-application" class="mega-icon-link-sm">
+                                    <span class="mega-icon-badge-sm"><i class="fa-solid fa-route"></i></span>
+                                    <span class="mega-icon-text-sm"><strong>Track Application</strong></span>
                                 </a>
                                 <a href="consultant-help" class="mega-icon-link-sm">
                                     <span class="mega-icon-badge-sm"><i class="fa-solid fa-headset"></i></span>

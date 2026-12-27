@@ -27,12 +27,17 @@
                             <div class="mean__menu-wrapper">
                                 <div class="main-menu">
                                     <?php include __DIR__ . '/nav.php'; ?>
+                                    <ul class="main-menu-more-wrap" id="mainMenuMore">
+                                        <li class="has-dropdown main-menu-more">
+                                            <a href="javascript:void(0)" class="main-menu-more-toggle">More</a>
+                                            <ul class="submenu simple-dropdown main-menu-more-list" id="mainMenuMoreList"></ul>
+                                        </li>
+                                    </ul>
                                 </div>
                             </div>
                         </div>
                         <div class="header-right d-flex align-items-center mt-0">
                             <?php include __DIR__ . '/header-search.php'; ?>
-                            <a href="track-application" class="header-track-link">Track Application</a>
                             <div class="header-call-item">
                                 <a href="contact" class="theme-btn" data-open-quick-enquiry>
                                     Enquire Now

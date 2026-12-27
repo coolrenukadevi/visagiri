@@ -780,6 +780,10 @@
     box-shadow: 0 20px 50px rgba(16, 24, 40, 0.16) !important;
     overflow: hidden;
     isolation: isolate;
+    /* Above the base .submenu's z-index:99999 so a mega-panel that's been
+       reparented into the "More" simple-dropdown (nav-overflow.js) always
+       renders above that list's own chrome instead of stacking under it. */
+    z-index: 100000 !important;
 }
 .mega-panel.mega-align-right {
     left: auto !important;
@@ -6738,3 +6742,53 @@ table.pp-table tr:hover td { background: var(--bg); }
 @media (max-width: 980px) { .ab2-ticket-grid-4 { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 560px) { .ab2-ticket-grid-4 { grid-template-columns: 1fr; } }
 .ab2-ticket-role { font-family: monospace; font-size: 0.72rem; color: var(--theme); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+
+/* ---- Priority-nav overflow: the main menu must stay on a single row.
+   assets/js/custom.js measures real content width and moves whichever
+   trailing items don't fit into the "More" bucket below; without this,
+   items wrap onto a second row with zero gap under the first, so a
+   slight mouse drop while reaching a dropdown lands on an unrelated tab. */
+@media (min-width: 1200px) {
+    .header-1 .header-left {
+        min-width: 0;
+    }
+    .mean__menu-wrapper {
+        min-width: 0;
+    }
+    .main-menu {
+        display: flex !important;
+        align-items: center !important;
+        min-width: 0;
+    }
+    .main-menu #mobile-menu {
+        min-width: 0;
+    }
+    .header-main .main-menu #mobile-menu > ul {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        min-width: 0;
+    }
+    .header-main .main-menu #mobile-menu > ul > li {
+        flex: none !important;
+    }
+    .main-menu-more-wrap {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        flex: none;
+        display: none;
+    }
+    .main-menu-more-wrap.has-overflow-items {
+        display: block;
+    }
+}
+@media (max-width: 1199px) {
+    .main-menu-more-wrap {
+        display: none !important;
+    }
+}
+.main-menu-more-list {
+    left: auto !important;
+    right: 0 !important;
+}

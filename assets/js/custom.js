@@ -459,3 +459,73 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
 });
+
+/* ---- Priority-nav overflow: keep the main menu on one row.
+   custom.css forces #mobile-menu's <ul> to flex-wrap:nowrap so it can
+   overflow invisibly instead of wrapping onto a second line; this
+   measures the real content width against the available width and
+   moves whichever trailing top-level items don't fit (reparenting the
+   actual <li>, mega-panel and all, so nothing loses functionality)
+   into the "More" dropdown. Runs desktop-only (meanmenu already owns
+   mobile below 1199px) and recomputes from scratch on every resize. ---- */
+(function () {
+    function initMainMenuOverflow() {
+        var mainUl = document.querySelector('#mobile-menu > ul');
+        var moreWrap = document.getElementById('mainMenuMore');
+        var moreList = document.getElementById('mainMenuMoreList');
+        if (!mainUl || !moreWrap || !moreList) {
+            return;
+        }
+
+        var items = Array.prototype.filter.call(mainUl.children, function (el) {
+            return el.tagName === 'LI';
+        });
+
+        function restoreAll() {
+            items.forEach(function (li) {
+                if (li.parentElement === moreList) {
+                    mainUl.appendChild(li);
+                }
+            });
+        }
+
+        function reflow() {
+            if (window.innerWidth < 1200) {
+                return;
+            }
+            restoreAll();
+            moreWrap.classList.remove('has-overflow-items');
+
+            var guard = 0;
+            while (mainUl.scrollWidth > mainUl.clientWidth + 1 && guard < items.length) {
+                var lastVisible = null;
+                for (var i = items.length - 1; i >= 0; i--) {
+                    if (items[i].parentElement === mainUl) {
+                        lastVisible = items[i];
+                        break;
+                    }
+                }
+                if (!lastVisible) {
+                    break;
+                }
+                moreList.insertBefore(lastVisible, moreList.firstChild);
+                moreWrap.classList.add('has-overflow-items');
+                guard++;
+            }
+        }
+
+        var resizeTimer = null;
+        window.addEventListener('resize', function () {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(reflow, 150);
+        });
+        window.addEventListener('load', reflow);
+        reflow();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initMainMenuOverflow);
+    } else {
+        initMainMenuOverflow();
+    }
+})();
