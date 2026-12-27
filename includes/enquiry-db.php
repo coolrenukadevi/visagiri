@@ -61,6 +61,14 @@ function enquiry_db(): PDO
     $pdo = new PDO('sqlite:' . $dataDir . '/enquiries.db');
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     $pdo->exec('PRAGMA foreign_keys = ON');
+    // Every request re-runs this file's CREATE TABLE IF NOT EXISTS/seed
+    // checks (no cross-request migration flag), so concurrent requests
+    // routinely open this connection at the same time. Without these two
+    // PRAGMAs, SQLite's default rollback-journal locking plus a 0ms busy
+    // timeout means any overlap fails immediately with "database is
+    // locked" instead of one request briefly waiting for the other.
+    $pdo->exec('PRAGMA journal_mode = WAL');
+    $pdo->exec('PRAGMA busy_timeout = 5000');
 
     $pdo->exec("CREATE TABLE IF NOT EXISTS enquiries (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
