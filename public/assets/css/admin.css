@@ -192,7 +192,15 @@
 }
 .admin-profile__menu a:hover, .admin-profile__menu button:hover { background: var(--surface); }
 
-.admin-content { padding: var(--space-6); max-width: 1200px; }
+/* No max-width here on purpose: .admin-content should fill whatever
+   space .admin-main (flex:1 beside the fixed-width sidebar) actually
+   has. A fixed cap left a large, growing dead gutter on wide/external
+   monitors (e.g. ~460px at 1920px wide, ~1100px at 2560px) since every
+   admin page's real content — KPI grids, panel grids, tables — is
+   already built to reflow into available width, not a fixed column.
+   Anything that genuinely wants a narrower reading width (e.g.
+   .admin-form-card) sets its own max-width independently. */
+.admin-content { padding: var(--space-6); }
 
 .admin-table { width: 100%; border-collapse: collapse; background: var(--white); border-radius: var(--radius-md); overflow: hidden; box-shadow: var(--shadow-sm); }
 .admin-table th, .admin-table td { text-align: left; padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--border-color); font-size: var(--font-size-sm); }
