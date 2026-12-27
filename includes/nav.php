@@ -3,37 +3,107 @@
     <ul>
         <li class="has-dropdown">
             <a href="visa-services">Visa Services</a>
-            <ul class="submenu has-homemenu mega-panel">
+            <ul class="submenu has-homemenu mega-panel mega-panel-visa-services">
                 <li>
-                    <div class="mega-panel-inner">
-                        <div class="mega-col">
-                            <h5>Visa Types</h5>
-                            <ul class="mega-links">
-                                <li><a href="visa-tourist">Tourist Visa</a></li>
-                                <li><a href="visa-business">Business Visa</a></li>
-                                <li><a href="visa-work">Work Visa</a></li>
-                                <li><a href="visa-family">Family Visa</a></li>
-                                <li><a href="visa-transit">Transit Visa</a></li>
-                                <li><a href="visa-medical">Medical Visa</a></li>
-                                <li><a href="visa-sports">Sports Visa</a></li>
-                                <li><a href="visa-crew">Crew Visa</a></li>
-                                <li><a href="visa-extension">Visa Extension</a></li>
-                            </ul>
+                    <div class="mega-panel-inner-visa">
+                        <div class="mega-col-icons mega-col-visa-types">
+                            <h5><i class="fa-solid fa-layer-group"></i> Explore Visa Types</h5>
+                            <div class="mega-icon-links-vert">
+                                <a href="visa-tourist" class="mega-icon-link-sm">
+                                    <span class="mega-icon-badge-sm"><i class="fa-solid fa-camera-retro"></i></span>
+                                    <span class="mega-icon-text-sm"><strong>Tourist Visa</strong></span>
+                                </a>
+                                <a href="visa-business" class="mega-icon-link-sm">
+                                    <span class="mega-icon-badge-sm"><i class="fa-solid fa-briefcase"></i></span>
+                                    <span class="mega-icon-text-sm"><strong>Business Visa</strong></span>
+                                </a>
+                                <a href="visa-work" class="mega-icon-link-sm">
+                                    <span class="mega-icon-badge-sm"><i class="fa-solid fa-user-tie"></i></span>
+                                    <span class="mega-icon-text-sm"><strong>Work Visa</strong></span>
+                                </a>
+                                <a href="visa-family" class="mega-icon-link-sm">
+                                    <span class="mega-icon-badge-sm"><i class="fa-solid fa-people-roof"></i></span>
+                                    <span class="mega-icon-text-sm"><strong>Family &amp; Dependent Visa</strong></span>
+                                </a>
+                                <a href="visa-transit" class="mega-icon-link-sm">
+                                    <span class="mega-icon-badge-sm"><i class="fa-solid fa-plane"></i></span>
+                                    <span class="mega-icon-text-sm"><strong>Transit Visa</strong></span>
+                                </a>
+                                <a href="visa-medical" class="mega-icon-link-sm">
+                                    <span class="mega-icon-badge-sm"><i class="fa-solid fa-kit-medical"></i></span>
+                                    <span class="mega-icon-text-sm"><strong>Medical Visa</strong></span>
+                                </a>
+                                <a href="visa-sports" class="mega-icon-link-sm">
+                                    <span class="mega-icon-badge-sm"><i class="fa-solid fa-medal"></i></span>
+                                    <span class="mega-icon-text-sm"><strong>Sports Visa</strong></span>
+                                </a>
+                                <a href="visa-crew" class="mega-icon-link-sm">
+                                    <span class="mega-icon-badge-sm"><i class="fa-solid fa-user-group"></i></span>
+                                    <span class="mega-icon-text-sm"><strong>Crew Visa</strong></span>
+                                </a>
+                                <a href="visa-extension" class="mega-icon-link-sm">
+                                    <span class="mega-icon-badge-sm"><i class="fa-solid fa-calendar-plus"></i></span>
+                                    <span class="mega-icon-text-sm"><strong>Visa Extension</strong></span>
+                                </a>
+                            </div>
                         </div>
-                        <div class="mega-col">
-                            <h5>Know Before You Apply</h5>
-                            <ul class="mega-links">
-                                <li><a href="visa-requirements">Visa Requirements Checker</a></li>
-                                <li><a href="visa-checklist">Document Checklist</a></li>
-                                <li><a href="visa-refusal">Refusal &amp; Re-Application Guidance</a></li>
-                                <li><a href="visa-appointment">Book an Appointment</a></li>
-                                <li><a href="track-application">Track Your Application</a></li>
+                        <div class="mega-col-icons mega-col-before-apply">
+                            <h5><i class="fa-solid fa-clipboard-check"></i> Before You Apply</h5>
+                            <div class="mega-icon-links-vert">
+                                <a href="visa-requirements" class="mega-icon-link-sm">
+                                    <span class="mega-icon-badge-sm"><i class="fa-solid fa-magnifying-glass"></i></span>
+                                    <span class="mega-icon-text-sm"><strong>Visa Requirements Checker</strong></span>
+                                </a>
+                                <a href="visa-checklist" class="mega-icon-link-sm">
+                                    <span class="mega-icon-badge-sm"><i class="fa-solid fa-rectangle-list"></i></span>
+                                    <span class="mega-icon-text-sm"><strong>Document Checklist</strong></span>
+                                </a>
+                                <a href="visa-refusal" class="mega-icon-link-sm">
+                                    <span class="mega-icon-badge-sm"><i class="fa-solid fa-rotate"></i></span>
+                                    <span class="mega-icon-text-sm"><strong>Refusal &amp; Re-application Guidance</strong></span>
+                                </a>
+                                <a href="visa-appointment" class="mega-icon-link-sm">
+                                    <span class="mega-icon-badge-sm"><i class="fa-solid fa-calendar-check"></i></span>
+                                    <span class="mega-icon-text-sm"><strong>Book an Appointment</strong></span>
+                                </a>
+                                <a href="track-application" class="mega-icon-link-sm">
+                                    <span class="mega-icon-badge-sm"><i class="fa-solid fa-location-dot"></i></span>
+                                    <span class="mega-icon-text-sm"><strong>Track Your Application</strong></span>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="mega-col-destinations">
+                            <h5><i class="fa-solid fa-earth-americas"></i> Popular Destinations</h5>
+                            <div class="mega-destinations-grid">
+                                <a href="country-australia" class="mega-dest-chip"><span class="flag">&#127462;&#127482;</span>Australia</a>
+                                <a href="country-canada" class="mega-dest-chip"><span class="flag">&#127464;&#127462;</span>Canada</a>
+                                <a href="country-france" class="mega-dest-chip"><span class="flag">&#127467;&#127479;</span>France</a>
+                                <a href="country-germany" class="mega-dest-chip"><span class="flag">&#127465;&#127466;</span>Germany</a>
+                                <a href="country-singapore" class="mega-dest-chip"><span class="flag">&#127480;&#127468;</span>Singapore</a>
+                                <a href="country-uae" class="mega-dest-chip"><span class="flag">&#127462;&#127466;</span>UAE</a>
+                                <a href="country-uk" class="mega-dest-chip"><span class="flag">&#127468;&#127463;</span>United Kingdom</a>
+                                <a href="country-usa" class="mega-dest-chip"><span class="flag">&#127482;&#127480;</span>United States</a>
+                                <a href="country-schengen" class="mega-dest-chip"><span class="flag">&#127466;&#127482;</span>Schengen</a>
+                            </div>
+                            <a href="country-list" class="mega-dest-viewall">View All Countries (203+) <i class="fa-solid fa-arrow-right"></i></a>
+                        </div>
+                        <div class="mega-col-cta-visa">
+                            <h4>Get Expert Visa Assistance</h4>
+                            <ul class="mega-cta-checklist">
+                                <li><i class="fa-solid fa-circle-check"></i> Document Preparation</li>
+                                <li><i class="fa-solid fa-circle-check"></i> Application &amp; Submission</li>
+                                <li><i class="fa-solid fa-circle-check"></i> Embassy Coordination</li>
+                                <li><i class="fa-solid fa-circle-check"></i> End-to-End Support</li>
                             </ul>
+                            <a href="contact" class="mega-cta-btn mega-cta-btn-block"><span class="mega-cta-btn-label"><i class="fa-solid fa-comment-dots"></i> Talk to a Visa Expert</span> <i class="fa-solid fa-arrow-right"></i></a>
+                            <a href="<?php echo htmlspecialchars($site_whatsapp_url); ?>" target="_blank" rel="noopener" class="mega-cta-whatsapp"><i class="fa-brands fa-whatsapp"></i> Chat on WhatsApp</a>
                         </div>
                     </div>
-                    <div class="mega-bottom">
-                        <div class="mega-bottom-text"><strong>Not sure what you need?</strong>We'll match you to the right visa category and documents.</div>
-                        <a href="contact" class="mega-cta-btn">Talk to a Visa Expert <i class="fa-solid fa-arrow-right"></i></a>
+                    <div class="mega-stats-strip">
+                        <div class="mega-stat"><i class="fa-solid fa-earth-americas"></i> <strong>203+</strong> Destination Countries</div>
+                        <div class="mega-stat"><i class="fa-solid fa-layer-group"></i> <strong>9</strong> Visa Categories</div>
+                        <div class="mega-stat"><i class="fa-solid fa-shield-halved"></i> Secure &amp; Compliant Process</div>
+                        <div class="mega-stat"><i class="fa-solid fa-user-group"></i> Dedicated Visa Case Manager</div>
                     </div>
                 </li>
             </ul>
@@ -43,37 +113,57 @@
             <a href="country-list">Countries</a>
             <ul class="submenu has-homemenu mega-panel mega-panel-countries">
                 <li>
-                    <div class="country-explorer-menu">
-                        <div class="country-explorer-search">
-                            <i class="fa-solid fa-magnifying-glass"></i>
-                            <input type="text" class="country-nav-search" placeholder="Search country or visa destination...">
+                    <div class="mega-panel-inner-visa mega-panel-inner-countries">
+                        <div class="mega-col-find-country">
+                            <h5><i class="fa-solid fa-earth-americas"></i> Find Visa by Country</h5>
+                            <form action="country-list" method="get" class="mega-country-search-form">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <input type="text" name="q" placeholder="Search country (e.g. Canada, UAE, Australia)">
+                            </form>
+                            <div class="mega-quicklinks">
+                                <a href="country-list" class="mega-quicklink"><i class="fa-solid fa-globe"></i> All Countries (<?php echo count($VISA_AGENCY_COUNTRIES); ?>+)</a>
+                                <a href="country-schengen" class="mega-quicklink"><i class="fa-solid fa-circle-dot"></i> Schengen Countries (29)</a>
+                                <a href="visa-consultant" class="mega-quicklink"><i class="fa-solid fa-location-dot"></i> Locations We Serve</a>
+                                <a href="visa-requirements" class="mega-quicklink"><i class="fa-solid fa-clipboard-check"></i> Visa Requirements Checker</a>
+                            </div>
                         </div>
-                        <div class="country-explorer-filters country-nav-filters">
-                            <button type="button" class="active" data-region="all">All</button>
-                            <button type="button" data-region="Asia">Asia</button>
-                            <button type="button" data-region="Europe">Europe</button>
-                            <button type="button" data-region="North America">North America</button>
-                            <button type="button" data-region="South America">South America</button>
-                            <button type="button" data-region="Africa">Africa</button>
-                            <button type="button" data-region="Middle East">Middle East</button>
-                            <button type="button" data-region="Oceania">Oceania</button>
+                        <div class="mega-col-regions">
+                            <h5><i class="fa-solid fa-layer-group"></i> Browse by Region</h5>
+                            <div class="mega-region-list">
+                                <a href="country-list?region=Asia" class="mega-region-row"><span>Asia</span><span class="mega-region-count">34 Countries</span><i class="fa-solid fa-chevron-right"></i></a>
+                                <a href="country-list?region=Europe" class="mega-region-row"><span>Europe</span><span class="mega-region-count">45 Countries</span><i class="fa-solid fa-chevron-right"></i></a>
+                                <a href="country-list?region=North America" class="mega-region-row"><span>North America</span><span class="mega-region-count">26 Countries</span><i class="fa-solid fa-chevron-right"></i></a>
+                                <a href="country-list?region=South America" class="mega-region-row"><span>South America</span><span class="mega-region-count">12 Countries</span><i class="fa-solid fa-chevron-right"></i></a>
+                                <a href="country-list?region=Middle East" class="mega-region-row"><span>Middle East</span><span class="mega-region-count">15 Countries</span><i class="fa-solid fa-chevron-right"></i></a>
+                                <a href="country-list?region=Africa" class="mega-region-row"><span>Africa</span><span class="mega-region-count">53 Countries</span><i class="fa-solid fa-chevron-right"></i></a>
+                                <a href="country-list?region=Oceania" class="mega-region-row"><span>Oceania</span><span class="mega-region-count">18 Countries</span><i class="fa-solid fa-chevron-right"></i></a>
+                            </div>
                         </div>
-                        <div class="country-explorer-grid country-nav-grid">
-                            <a href="country-schengen" class="country-chip" data-name="schengen schengen countries 29" data-slug="schengen" data-region="Europe">
-                                <span class="flag">&#127466;&#127482;</span>
-                                <span>Schengen Countries (29)</span>
-                            </a>
-                            <?php foreach ($VISA_AGENCY_COUNTRIES as $c): ?>
-                            <a href="country-<?php echo $c['slug']; ?>" class="country-chip" data-name="<?php echo strtolower($c['name']); ?>" data-slug="<?php echo strtolower(str_replace('-', ' ', $c['slug'])); ?>" data-region="<?php echo $c['region']; ?>">
-                                <span class="flag"><?php echo $c['flag']; ?></span>
-                                <span><?php echo $c['name']; ?></span>
-                            </a>
-                            <?php endforeach; ?>
+                        <div class="mega-col-destinations">
+                            <h5><i class="fa-solid fa-star"></i> Popular Destinations</h5>
+                            <div class="mega-destinations-grid">
+                                <a href="country-australia" class="mega-dest-chip"><span class="flag">&#127462;&#127482;</span>Australia</a>
+                                <a href="country-canada" class="mega-dest-chip"><span class="flag">&#127464;&#127462;</span>Canada</a>
+                                <a href="country-usa" class="mega-dest-chip"><span class="flag">&#127482;&#127480;</span>United States</a>
+                                <a href="country-uk" class="mega-dest-chip"><span class="flag">&#127468;&#127463;</span>United Kingdom</a>
+                                <a href="country-schengen" class="mega-dest-chip"><span class="flag">&#127466;&#127482;</span>Schengen</a>
+                                <a href="country-uae" class="mega-dest-chip"><span class="flag">&#127462;&#127466;</span>UAE</a>
+                                <a href="country-singapore" class="mega-dest-chip"><span class="flag">&#127480;&#127468;</span>Singapore</a>
+                                <a href="country-germany" class="mega-dest-chip"><span class="flag">&#127465;&#127466;</span>Germany</a>
+                                <a href="country-france" class="mega-dest-chip"><span class="flag">&#127467;&#127479;</span>France</a>
+                            </div>
+                            <a href="country-list" class="mega-dest-viewall">View All Countries (A&ndash;Z) <i class="fa-solid fa-arrow-right"></i></a>
                         </div>
-                    </div>
-                    <div class="mega-bottom">
-                        <div class="mega-bottom-text"><strong>Explore more</strong>Browse the complete country directory.</div>
-                        <a href="country-list" class="mega-cta-btn">View All <?php echo count($VISA_AGENCY_COUNTRIES); ?>+ Countries <i class="fa-solid fa-arrow-right"></i></a>
+                        <div class="mega-col-cta-visa">
+                            <h4>Visa For <?php echo count($VISA_AGENCY_COUNTRIES); ?>+ Countries</h4>
+                            <ul class="mega-cta-checklist">
+                                <li><i class="fa-solid fa-circle-check"></i> Country-Specific Requirements</li>
+                                <li><i class="fa-solid fa-circle-check"></i> Updated Visa Guidelines</li>
+                                <li><i class="fa-solid fa-circle-check"></i> Document Checklists</li>
+                                <li><i class="fa-solid fa-circle-check"></i> Application Support</li>
+                            </ul>
+                            <a href="country-list" class="mega-cta-btn-block"><span class="mega-cta-btn-label"><i class="fa-solid fa-earth-americas"></i> Explore Visas</span> <i class="fa-solid fa-arrow-right"></i></a>
+                        </div>
                     </div>
                 </li>
             </ul>

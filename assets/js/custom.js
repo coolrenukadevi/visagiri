@@ -83,6 +83,29 @@ document.addEventListener('DOMContentLoaded', function () {
 
     document.querySelectorAll('.mega-panel-countries, .country-explorer-section').forEach(wireCountryFilter);
 
+    /* ---- Countries directory page: honour ?q= / ?region= from the nav's
+       "Find Visa by Country" search box and "Browse by Region" links ---- */
+    (function () {
+        var params = new URLSearchParams(location.search);
+        var q = params.get('q');
+        var region = params.get('region');
+        if (!q && !region) { return; }
+        var directory = document.querySelector('.country-explorer-section');
+        if (!directory) { return; }
+        if (q) {
+            var searchInput = directory.querySelector('.country-nav-search');
+            if (searchInput) {
+                searchInput.value = q;
+                searchInput.dispatchEvent(new Event('input'));
+            }
+        }
+        if (region) {
+            var regionBtn = directory.querySelector('.country-nav-filters button[data-region="' + region + '"]');
+            if (regionBtn) { regionBtn.click(); }
+        }
+        directory.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    })();
+
     /* ---- Homepage visa search widget: smart country autocomplete + redirect to the right /countries/ page ---- */
     var vswForm = document.getElementById('visa-search-form');
     if (vswForm && window.VSW_COUNTRIES) {
