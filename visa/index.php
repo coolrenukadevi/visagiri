@@ -69,6 +69,11 @@ if ($typeSlug !== null) {
 
     $requirement = fetch_visa_requirement((int) $country['id'], (int) $visaType['id']);
     $contactPoints = fetch_country_contact_points((int) $country['id']);
+    // Hides the whole "Embassy, Consulate & VAC Information" section
+    // (heading included) when nothing's published yet for this country,
+    // instead of showing an empty section with a "not published yet"
+    // placeholder — see includes/contact-points.php's own docblock.
+    $hasAnyContactPoints = $contactPoints['embassies'] || $contactPoints['consulates'] || $contactPoints['vac_centers'];
     $countryName = $country['name'];
     $faqs = fetch_relevant_faqs((int) $country['id'], (int) $visaType['id']);
     $hasRichRequirement = $requirement !== null && !empty($requirement['overview']);
@@ -90,17 +95,30 @@ if ($typeSlug !== null) {
     // same title, which is the opposite of what unique per-page
     // metadata is for. It's no longer consulted for this per-pair page
     // (it still correctly drives /visa-type/{slug}/ itself, see below).
+    //
+    // $isPreview: true whenever a checklist exists but this particular
+    // request hasn't unlocked it (has_checklist_access() is a per-
+    // visitor cookie check, not a property of the page) — which is
+    // also exactly what Googlebot sees, since it never holds that
+    // cookie, so "Preview" in the indexed title/description/H1 matches
+    // what every crawler and every not-yet-enquired visitor actually
+    // gets. Applied even when an admin has set a custom meta_title/
+    // description, since the lock state is a runtime fact the stored
+    // copy has no way to already account for.
+    $isPreview = $checklist !== null && !$hasChecklistAccess;
     $pageTitle = !empty($checklist['meta_title'])
-        ? $checklist['meta_title']
+        ? $checklist['meta_title'] . ($isPreview ? ' (Preview)' : '')
         : ($checklist !== null
-            ? "{$country['name']} {$visaType['name']} Checklist for Indians | Documents Required | Visagiri"
+            ? "{$country['name']} {$visaType['name']} Checklist" . ($isPreview ? ' Preview' : '') . " for Indians | Documents Required | Visagiri"
             : ($hasRichRequirement
                 ? "{$country['name']} {$visaType['name']} Consultant in India | Visagiri"
                 : "{$visaType['name']} for {$country['name']} - Visagiri"));
     $pageDescription = !empty($checklist['meta_description'])
-        ? $checklist['meta_description']
+        ? $checklist['meta_description'] . ($isPreview ? ' This page shows a preview; the complete checklist unlocks after a quick enquiry.' : '')
         : ($checklist !== null
-            ? "Complete, independently maintained {$country['name']} {$visaType['name']} document checklist for Indian applicants — core requirements shown here, with the full checklist available after a quick enquiry."
+            ? ($isPreview
+                ? "Preview of the {$country['name']} {$visaType['name']} document checklist for Indian applicants — core requirements shown here, with the complete checklist available after a quick enquiry."
+                : "Complete {$country['name']} {$visaType['name']} document checklist for Indian applicants, independently maintained and verified.")
             : ($hasRichRequirement
                 ? "{$country['name']} {$visaType['name']} eligibility, documents, application process, and consultant support for Indian applicants, including Patna and Bihar — enquire with Visagiri."
                 : "{$visaType['name']} eligibility, required documents, fees, and processing time for {$country['name']} — enquire with Visagiri."));
@@ -187,7 +205,7 @@ if ($typeSlug !== null) {
                     <div class="vc-hero-inner">
                         <?= breadcrumb_html($breadcrumbItems) ?>
                         <div class="vc-hero-grid">
-                            <h1><?= e($country['name']) ?> <?= e($visaType['name']) ?><?php if ($heroSubtitle !== ''): ?><span><?= e($heroSubtitle) ?></span><?php endif; ?></h1>
+                            <h1><?= e($country['name']) ?> <?= e($visaType['name']) ?><?php if ($isPreview): ?> <span class="vc-hero-preview-tag">Checklist Preview</span><?php endif; ?><?php if ($heroSubtitle !== ''): ?><span><?= e($heroSubtitle) ?></span><?php endif; ?></h1>
                             <?php if ($heroLede !== ''): ?><p class="vc-hero-lede"><?= e($heroLede) ?></p><?php endif; ?>
                             <div class="vc-hero-cta">
                                 <?php if ($checklist !== null && !$hasChecklistAccess): ?>
@@ -594,7 +612,7 @@ if ($typeSlug !== null) {
 
             <?php endif; // end $checklist !== null / else ?>
 
-            <?php if ($checklist === null): ?>
+            <?php if ($checklist === null && $hasAnyContactPoints): ?>
             <div style="margin-top:var(--space-10)">
                 <?php require __DIR__ . '/../includes/contact-points.php'; ?>
             </div>
@@ -654,12 +672,14 @@ if ($typeSlug !== null) {
             </div>
             <?php endif; ?>
 
+            <?php
+            $testimonials = fetch_testimonials((int) $country['id'], (int) $visaType['id']);
+            if ($testimonials):
+            ?>
             <div style="margin-top:var(--space-10)">
-                <?php
-                $testimonials = fetch_testimonials((int) $country['id'], (int) $visaType['id']);
-                require __DIR__ . '/../includes/testimonials.php';
-                ?>
+                <?php require __DIR__ . '/../includes/testimonials.php'; ?>
             </div>
+            <?php endif; ?>
 
             <?php if ($checklist === null): ?>
             <div class="final-cta" style="margin-top:var(--space-10)">
@@ -682,6 +702,7 @@ if ($typeSlug !== null) {
 // rich hub-level content (country_content) an admin has published.
 $visaTypes = visa_types_for_country((int) $country['id']);
 $contactPoints = fetch_country_contact_points((int) $country['id']);
+$hasAnyContactPoints = $contactPoints['embassies'] || $contactPoints['consulates'] || $contactPoints['vac_centers'];
 $countryContent = fetch_country_content((int) $country['id']);
 $countryFaqs = fetch_country_faqs((int) $country['id']);
 $countryName = $country['name'];
@@ -815,9 +836,11 @@ require __DIR__ . '/../includes/header.php';
         </div>
         <?php endif; ?>
 
+        <?php if ($hasAnyContactPoints): ?>
         <div style="margin-top:var(--space-10)">
             <?php require __DIR__ . '/../includes/contact-points.php'; ?>
         </div>
+        <?php endif; ?>
 
         <?php if ($countryFaqs): ?>
         <div style="margin-top:var(--space-10)">

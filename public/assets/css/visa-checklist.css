@@ -71,6 +71,25 @@
   max-width: 62ch;
 }
 .visa-checklist-page .vc-hero-full h1 span { display: block; font-weight: var(--font-weight-medium); font-size: 0.55em; color: var(--vc-gold); margin-top: var(--space-1); }
+/* Overrides the generic "h1 span" block-subtitle rule above — this is
+   an inline status badge, not the subtitle line, shown only when the
+   checklist is locked for this visitor (and so also for every crawler,
+   which never holds the unlock cookie — see visa/index.php's $isPreview).
+   Honest labeling: the page genuinely only shows part of the checklist
+   until enquired, so the H1 says so rather than implying it's complete. */
+.visa-checklist-page .vc-hero-full h1 span.vc-hero-preview-tag {
+  display: inline-block;
+  vertical-align: middle;
+  font-size: 0.38em;
+  font-weight: var(--font-weight-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--visa-blue-dark);
+  background: var(--vc-gold);
+  padding: 0.3em 0.7em;
+  border-radius: var(--radius-full);
+  margin: 0 0 0 var(--space-3);
+}
 .visa-checklist-page .vc-hero-lede { color: rgba(255, 255, 255, 0.85); font-size: var(--font-size-md); line-height: 1.7; max-width: 60ch; margin: 0 0 var(--space-5); }
 .visa-checklist-page .vc-hero-cta { display: flex; gap: var(--space-3); flex-wrap: wrap; margin-bottom: var(--space-6); }
 .visa-checklist-page .vc-hero-cta .btn-outline { color: #fff; border-color: rgba(255, 255, 255, 0.6); }

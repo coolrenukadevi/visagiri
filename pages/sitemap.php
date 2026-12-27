@@ -46,7 +46,6 @@ $sections = [
         'icon' => 'resources',
         'links' => [
             '/documentation/' => 'Documentation Assistance',
-            '/document-checklists/' => 'Document Checklists',
             '/document-templates/' => 'Document Templates',
         ],
     ],

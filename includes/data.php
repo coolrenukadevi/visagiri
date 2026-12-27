@@ -112,38 +112,40 @@ function faqs_general(): array
 }
 
 /**
- * FAQs for a specific country+visa-type detail page: general ones plus
- * any tagged to that exact country+type pair. Deliberately an exact
- * match rather than "country_id = X OR visa_type_id = Y" (which would
- * leak every other Singapore page's FAQs onto this one via the country
- * match alone, and every other country's Tourist-visa FAQs onto this
- * one via the type match alone) — each country+type pair gets its own
- * distinct FAQ set, matching the "no duplicate content across pages"
- * requirement these were built for.
+ * FAQs for a specific country+visa-type detail page: only ones tagged
+ * to that exact country+type pair. Deliberately an exact match rather
+ * than "country_id = X OR visa_type_id = Y" (which would leak every
+ * other Singapore page's FAQs onto this one via the country match
+ * alone, and every other country's Tourist-visa FAQs onto this one via
+ * the type match alone) — each country+type pair gets its own distinct
+ * FAQ set, matching the "no duplicate content across pages" requirement
+ * these were built for.
+ *
+ * Does NOT fall back to the sitewide generic set (faqs_general()) —
+ * that used to be OR'd in here, which meant every one of the 208
+ * country pages showed the exact same handful of generic questions
+ * dressed up as if they were specific to that page. A page with no
+ * country+type-specific FAQ yet gets no FAQ section at all (see the
+ * caller in visa/index.php) rather than one that looks relevant but
+ * isn't.
  */
 function fetch_relevant_faqs(?int $countryId = null, ?int $visaTypeId = null): array
 {
     $stmt = db()->prepare(
         'SELECT question, answer FROM visa_faqs
-         WHERE is_active = 1 AND (
-             (country_id IS NULL AND visa_type_id IS NULL)
-             OR (country_id = :country_id AND visa_type_id = :visa_type_id)
-         )
+         WHERE is_active = 1 AND country_id = :country_id AND visa_type_id = :visa_type_id
          ORDER BY sort_order'
     );
     $stmt->execute(['country_id' => $countryId, 'visa_type_id' => $visaTypeId]);
     return $stmt->fetchAll();
 }
 
-/** FAQs for a country's hub page (/visa/{country}/): general ones plus any tagged to that country with no specific visa type. */
+/** FAQs for a country's hub page (/visa/{country}/): only ones tagged to that exact country with no specific visa type — see fetch_relevant_faqs()'s docblock for why the sitewide generic set isn't OR'd in here either. */
 function fetch_country_faqs(int $countryId): array
 {
     $stmt = db()->prepare(
         'SELECT question, answer FROM visa_faqs
-         WHERE is_active = 1 AND (
-             (country_id IS NULL AND visa_type_id IS NULL)
-             OR (country_id = :country_id AND visa_type_id IS NULL)
-         )
+         WHERE is_active = 1 AND country_id = :country_id AND visa_type_id IS NULL
          ORDER BY sort_order'
     );
     $stmt->execute(['country_id' => $countryId]);

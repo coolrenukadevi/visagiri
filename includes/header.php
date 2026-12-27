@@ -43,16 +43,18 @@ $navLinks = [
     ['label' => 'Forex', 'href' => '/forex/', 'icon' => 'forex'],
 ];
 
-// Resources mega-menu — every link points to a genuinely real, already
-// routable page (see AUDIT.md's Resources Hub entry). No fabricated
-// guide/tool names; document-checklists and resources/tools are
-// honestly labeled "Coming Soon" since they're still content-pending
-// stubs, not hidden or pretended-finished.
+// Resources mega-menu — every link points to a genuinely real,
+// already routable page (see AUDIT.md's Resources Hub entry). The
+// Document Checklists and Visa Tools stubs that used to sit here,
+// honestly labeled "Coming Soon", were removed per the SEO/trust
+// audit's "hide Coming Soon links" directive rather than left
+// labeled — a visitor following a nav link shouldn't land on a stub.
+// /document-checklists/ and /resources/tools/ still exist as routes
+// (not deleted), just no longer linked from navigation.
 $resourcesMenu = [
     'Guides & Documents' => [
         ['label' => 'Documentation Assistance', 'href' => '/documentation/', 'icon' => 'document'],
         ['label' => 'Document Templates', 'href' => '/document-templates/', 'icon' => 'template'],
-        ['label' => 'Document Checklists (Coming Soon)', 'href' => '/document-checklists/', 'icon' => 'checklist'],
     ],
     'Visa Information' => [
         ['label' => 'Visa Types', 'href' => '/visa-type/', 'icon' => 'visa-types'],
@@ -62,7 +64,6 @@ $resourcesMenu = [
     'Tools' => [
         ['label' => 'Track Your Application', 'href' => '/track-visa/', 'icon' => 'track'],
         ['label' => 'Check Visa Status', 'href' => '/visa-status/', 'icon' => 'status'],
-        ['label' => 'Visa Tools (Coming Soon)', 'href' => '/resources/tools/', 'icon' => 'tools'],
     ],
     'Updates & Help' => [
         ['label' => 'Visa Updates & News', 'href' => '/blog/', 'icon' => 'visa-updates'],

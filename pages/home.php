@@ -187,11 +187,19 @@ require __DIR__ . '/../includes/header.php';
                 </div>
                 <div class="form-group">
                     <label class="form-label" for="search-nationality">Nationality</label>
+                    <?php
+                    // This field used to also list $popularCountries (Australia,
+                    // Canada, etc.) as if those were nationalities — a country
+                    // name isn't a nationality/demonym, and every single
+                    // checklist and requirement page on this site is written
+                    // specifically "for Indian applicants" regardless of what
+                    // this field was set to, so the extra options were both
+                    // inaccurate and functionally meaningless. This consultancy
+                    // serves Indian applicants; the field now says so honestly
+                    // instead of offering choices the rest of the site ignores.
+                    ?>
                     <select class="form-select" id="search-nationality" name="nationality">
                         <option value="in">Indian</option>
-                        <?php foreach ($popularCountries as $c): ?>
-                        <option value="<?= e($c['slug']) ?>"><?= e($c['name']) ?></option>
-                        <?php endforeach; ?>
                     </select>
                 </div>
                 <div class="form-group">
