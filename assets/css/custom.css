@@ -6808,3 +6808,94 @@ table.pp-table tr:hover td { background: var(--bg); }
         flex: none !important;
     }
 }
+
+/* ---- Homepage floating "Our Calculators" bar: a dark CTA band that
+   overlaps the hero/credibility-band boundary (negative margin-top),
+   linking to the site's two real self-serve tools. ---- */
+.hr-tools-float {
+    position: relative;
+    z-index: 3;
+    margin-top: -46px;
+    margin-bottom: -46px;
+    display: flex;
+    align-items: stretch;
+    gap: 22px;
+    background: linear-gradient(135deg, var(--va-navy, #4C0013), var(--theme-2-dark, #2D000B));
+    border-radius: 18px;
+    padding: 26px 30px;
+    box-shadow: 0 24px 50px rgba(16, 24, 40, 0.22);
+}
+.hr-tools-label {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    flex: none;
+    color: var(--white);
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 1.5rem;
+    line-height: 1.15;
+    padding-right: 24px;
+    border-right: 1px solid rgba(255, 255, 255, 0.18);
+}
+.hr-tools-label span:last-child {
+    font-weight: 800;
+    color: var(--gold);
+}
+.hr-tools-tile {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: linear-gradient(135deg, var(--gold), var(--va-gold-muted, #C9972E));
+    border-radius: 14px;
+    padding: 16px 20px;
+    text-decoration: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.hr-tools-tile:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.2);
+}
+.hr-tools-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--white);
+    color: var(--theme);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex: none;
+}
+.hr-tools-tile-body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.hr-tools-tile-title {
+    font-weight: 700;
+    font-size: 15.5px;
+    color: var(--header);
+}
+.hr-tools-tile-sub {
+    font-size: 12.5px;
+    color: var(--va-navy, #4C0013);
+    opacity: 0.75;
+}
+@media (max-width: 860px) {
+    .hr-tools-float {
+        flex-direction: column;
+        margin-top: -30px;
+        margin-bottom: 0;
+        gap: 16px;
+    }
+    .hr-tools-label {
+        flex-direction: row;
+        gap: 8px;
+        border-right: none;
+        padding-right: 0;
+        padding-bottom: 14px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+    }
+}

@@ -67,6 +67,30 @@ include __DIR__ . '/includes/header-home.php';
             </div>
         </section>
 
+        <!-- ============ FLOATING TOOLS BAR ============ -->
+        <div class="container">
+            <div class="hr-tools-float">
+                <div class="hr-tools-label">
+                    <span>Our</span>
+                    <span>Calculators</span>
+                </div>
+                <a href="visa-fee-calculator" class="hr-tools-tile">
+                    <span class="hr-tools-icon"><i class="fa-solid fa-calculator"></i></span>
+                    <span class="hr-tools-tile-body">
+                        <span class="hr-tools-tile-title">Visa Fee Calculator</span>
+                        <span class="hr-tools-tile-sub">Estimate government and service fees before you apply.</span>
+                    </span>
+                </a>
+                <a href="visa-processing-time-checker" class="hr-tools-tile">
+                    <span class="hr-tools-icon"><i class="fa-solid fa-clock"></i></span>
+                    <span class="hr-tools-tile-body">
+                        <span class="hr-tools-tile-title">Processing Time Checker</span>
+                        <span class="hr-tools-tile-sub">Typical turnaround by country and visa type.</span>
+                    </span>
+                </a>
+            </div>
+        </div>
+
         <!-- ============ CREDIBILITY BAND ============ -->
         <section class="hr-cred">
             <div class="container hr-cred-grid">
