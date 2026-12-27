@@ -1,4 +1,19 @@
-<?php require_once __DIR__ . '/countries-data.php'; ?>
+<?php
+require_once __DIR__ . '/countries-data.php';
+require_once __DIR__ . '/location-db.php';
+$navLocationStates = location_db()->query(
+    "SELECT * FROM states WHERE status = 'published' ORDER BY sort_order, name"
+)->fetchAll(PDO::FETCH_ASSOC);
+$navLocationStatesCount = count($navLocationStates);
+$navLocationFeaturedSlugs = ['delhi', 'maharashtra', 'karnataka', 'tamil-nadu', 'uttar-pradesh', 'west-bengal'];
+$navLocationFeaturedStates = array_filter($navLocationStates, fn($s) => in_array($s['slug'], $navLocationFeaturedSlugs, true));
+$navLocationFeaturedCities = [];
+foreach ($navLocationFeaturedStates as $s) {
+    foreach (location_cities_for_state(location_db(), (int) $s['id']) as $c) {
+        $navLocationFeaturedCities[] = ['state' => $s['slug'], 'city' => $c['slug'], 'name' => $c['name']];
+    }
+}
+?>
 <nav id="mobile-menu">
     <ul>
         <li class="has-dropdown">
@@ -169,8 +184,61 @@
             </ul>
         </li>
 
-        <li>
+        <li class="has-dropdown">
             <a href="visa-consultant">Locations</a>
+            <ul class="submenu has-homemenu mega-panel mega-panel-locations">
+                <li>
+                    <div class="mega-panel-inner-visa">
+                        <div class="mega-col-icons mega-col-states">
+                            <h5><i class="fa-solid fa-map-location-dot"></i> Visa Consultancy By State</h5>
+                            <div class="mega-icon-links-vert">
+                                <?php foreach (array_slice($navLocationFeaturedStates, 0, 6) as $s): ?>
+                                <a href="<?php echo htmlspecialchars(location_state_url($s['slug'])); ?>" class="mega-icon-link-sm">
+                                    <span class="mega-icon-badge-sm"><i class="fa-solid fa-location-dot"></i></span>
+                                    <span class="mega-icon-text-sm"><strong><?php echo htmlspecialchars($s['name']); ?></strong></span>
+                                </a>
+                                <?php endforeach; ?>
+                            </div>
+                        </div>
+                        <div class="mega-col-destinations">
+                            <h5><i class="fa-solid fa-city"></i> Popular Cities</h5>
+                            <div class="mega-destinations-grid">
+                                <?php foreach (array_slice($navLocationFeaturedCities, 0, 9) as $c): ?>
+                                <a href="<?php echo htmlspecialchars(location_city_url($c['state'], $c['city'])); ?>" class="mega-dest-chip"><?php echo htmlspecialchars($c['name']); ?></a>
+                                <?php endforeach; ?>
+                            </div>
+                            <a href="visa-consultant" class="mega-dest-viewall">Full State Directory <i class="fa-solid fa-arrow-right"></i></a>
+                        </div>
+                        <div class="mega-col-icons mega-col-explore-more">
+                            <h5><i class="fa-solid fa-compass"></i> Explore More</h5>
+                            <div class="mega-icon-links-vert">
+                                <a href="country-list" class="mega-icon-link-sm">
+                                    <span class="mega-icon-badge-sm"><i class="fa-solid fa-earth-americas"></i></span>
+                                    <span class="mega-icon-text-sm"><strong>Visa Countries</strong></span>
+                                </a>
+                                <a href="visa-services" class="mega-icon-link-sm">
+                                    <span class="mega-icon-badge-sm"><i class="fa-solid fa-layer-group"></i></span>
+                                    <span class="mega-icon-text-sm"><strong>Visa Services</strong></span>
+                                </a>
+                                <a href="locations" class="mega-icon-link-sm">
+                                    <span class="mega-icon-badge-sm"><i class="fa-solid fa-list"></i></span>
+                                    <span class="mega-icon-text-sm"><strong>All Locations</strong></span>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="mega-col-cta-visa">
+                            <h4>Visa Consultancy Across India</h4>
+                            <ul class="mega-cta-checklist">
+                                <li><i class="fa-solid fa-circle-check"></i> <?php echo $navLocationStatesCount; ?> States &amp; UTs Covered</li>
+                                <li><i class="fa-solid fa-circle-check"></i> City-Specific Assistance</li>
+                                <li><i class="fa-solid fa-circle-check"></i> Country-Specific Requirements</li>
+                                <li><i class="fa-solid fa-circle-check"></i> Document Checklists</li>
+                            </ul>
+                            <a href="locations" class="mega-cta-btn-block"><span class="mega-cta-btn-label"><i class="fa-solid fa-map-location-dot"></i> View All Locations</span> <i class="fa-solid fa-arrow-right"></i></a>
+                        </div>
+                    </div>
+                </li>
+            </ul>
         </li>
 
         <li class="has-dropdown">
@@ -209,7 +277,7 @@
                             </div>
                         </div>
                         <div class="mega-col-icons mega-col-other-services">
-                            <h5><i class="fa-solid fa-layer-group"></i> Other Services</h5>
+                            <h5><i class="fa-solid fa-layer-group"></i> Document Services</h5>
                             <div class="mega-icon-links-vert">
                                 <a href="apostille-translation-services" class="mega-icon-link-sm">
                                     <span class="mega-icon-badge-sm"><i class="fa-solid fa-language"></i></span>
@@ -277,12 +345,35 @@
 
         <li class="has-dropdown">
             <a href="travel-services">Travel Services</a>
-            <ul class="submenu simple-dropdown">
-                <li><a href="travel-insurance">Travel Insurance</a></li>
-                <li><a href="flight-hotel">Flight &amp; Hotel Reservation</a></li>
-                <li><a href="invitation-letter">Invitation Letter Assistance</a></li>
-                <li><a href="airport-assist">Airport Meet &amp; Assist</a></li>
-                <li><a href="corporate-travel">Corporate Travel</a></li>
+            <ul class="submenu has-homemenu mega-panel mega-panel-forex mega-align-right">
+                <li>
+                    <div class="mega-panel-inner-icons">
+                        <a href="flight-hotel" class="mega-icon-link">
+                            <span class="mega-icon-badge"><i class="fa-solid fa-plane-departure"></i></span>
+                            <span class="mega-icon-text"><strong>Flight &amp; Hotel Reservation</strong><small>Book flights and stays together</small></span>
+                        </a>
+                        <a href="travel-insurance" class="mega-icon-link">
+                            <span class="mega-icon-badge"><i class="fa-solid fa-umbrella"></i></span>
+                            <span class="mega-icon-text"><strong>Travel Insurance</strong><small>Cover your trip, medical &amp; baggage</small></span>
+                        </a>
+                        <a href="corporate-travel" class="mega-icon-link">
+                            <span class="mega-icon-badge"><i class="fa-solid fa-briefcase"></i></span>
+                            <span class="mega-icon-text"><strong>Corporate Travel</strong><small>Managed business travel programs</small></span>
+                        </a>
+                        <a href="invitation-letter" class="mega-icon-link">
+                            <span class="mega-icon-badge"><i class="fa-solid fa-envelope-open-text"></i></span>
+                            <span class="mega-icon-text"><strong>Invitation Letter Assistance</strong><small>For visa-supporting documentation</small></span>
+                        </a>
+                        <a href="airport-assist" class="mega-icon-link">
+                            <span class="mega-icon-badge"><i class="fa-solid fa-plane-arrival"></i></span>
+                            <span class="mega-icon-text"><strong>Airport Meet &amp; Assist</strong><small>On-ground support at arrival/departure</small></span>
+                        </a>
+                    </div>
+                    <div class="mega-bottom">
+                        <div class="mega-bottom-text"><strong>Planning a trip?</strong>See all travel services, or talk to a consultant directly.</div>
+                        <a href="travel-services" class="mega-cta-btn">Explore Travel Services <i class="fa-solid fa-arrow-right"></i></a>
+                    </div>
+                </li>
             </ul>
         </li>
 
@@ -390,37 +481,93 @@
 
         <li class="has-dropdown">
             <a href="about">Company</a>
-            <ul class="submenu has-homemenu mega-panel mega-panel-forex mega-panel-company mega-align-right">
+            <ul class="submenu has-homemenu mega-panel mega-panel-company">
                 <li>
-                    <div class="mega-panel-inner-icons">
-                        <a href="about" class="mega-icon-link">
-                            <span class="mega-icon-badge"><i class="fa-solid fa-building"></i></span>
-                            <span class="mega-icon-text"><strong>About Us</strong><small>Our story &amp; approach</small></span>
-                        </a>
-                        <a href="why-choose-us" class="mega-icon-link">
-                            <span class="mega-icon-badge"><i class="fa-solid fa-star"></i></span>
-                            <span class="mega-icon-text"><strong>Why Us?</strong><small>What sets us apart</small></span>
-                        </a>
-                        <a href="vision-mission" class="mega-icon-link">
-                            <span class="mega-icon-badge"><i class="fa-solid fa-compass"></i></span>
-                            <span class="mega-icon-text"><strong>Vision &amp; Mission</strong><small>Why we do this work</small></span>
-                        </a>
-                        <a href="leadership" class="mega-icon-link">
-                            <span class="mega-icon-badge"><i class="fa-solid fa-user-tie"></i></span>
-                            <span class="mega-icon-text"><strong>Leadership</strong><small>Meet our team</small></span>
-                        </a>
-                        <a href="payment" class="mega-icon-link">
-                            <span class="mega-icon-badge"><i class="fa-solid fa-money-check-dollar"></i></span>
-                            <span class="mega-icon-text"><strong>Payment Link</strong><small>Pay an invoice securely</small></span>
-                        </a>
-                        <a href="contact" class="mega-icon-link">
-                            <span class="mega-icon-badge"><i class="fa-solid fa-headset"></i></span>
-                            <span class="mega-icon-text"><strong>Support</strong><small>Reach us directly</small></span>
-                        </a>
-                    </div>
-                    <div class="mega-bottom">
-                        <div class="mega-bottom-text"><strong>Want to know more about us?</strong>Read our story, or talk to a consultant directly.</div>
-                        <a href="contact" class="mega-cta-btn">Talk To Us <i class="fa-solid fa-arrow-right"></i></a>
+                    <div class="mega-panel-inner-visa">
+                        <div class="mega-col-icons mega-col-company-about">
+                            <h5><i class="fa-solid fa-building"></i> Company</h5>
+                            <div class="mega-icon-links-vert">
+                                <a href="about" class="mega-icon-link-sm">
+                                    <span class="mega-icon-badge-sm"><i class="fa-solid fa-circle-info"></i></span>
+                                    <span class="mega-icon-text-sm"><strong>Company Overview</strong></span>
+                                </a>
+                                <a href="vision-mission" class="mega-icon-link-sm">
+                                    <span class="mega-icon-badge-sm"><i class="fa-solid fa-compass"></i></span>
+                                    <span class="mega-icon-text-sm"><strong>Vision &amp; Mission</strong></span>
+                                </a>
+                                <a href="why-choose-us" class="mega-icon-link-sm">
+                                    <span class="mega-icon-badge-sm"><i class="fa-solid fa-star"></i></span>
+                                    <span class="mega-icon-text-sm"><strong>Why Choose Us</strong></span>
+                                </a>
+                                <a href="leadership" class="mega-icon-link-sm">
+                                    <span class="mega-icon-badge-sm"><i class="fa-solid fa-user-tie"></i></span>
+                                    <span class="mega-icon-text-sm"><strong>Leadership</strong></span>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="mega-col-icons mega-col-company-process">
+                            <h5><i class="fa-solid fa-diagram-project"></i> Our Process</h5>
+                            <div class="mega-icon-links-vert">
+                                <a href="visa-application-process" class="mega-icon-link-sm">
+                                    <span class="mega-icon-badge-sm"><i class="fa-solid fa-file-signature"></i></span>
+                                    <span class="mega-icon-text-sm"><strong>How It Works</strong></span>
+                                </a>
+                                <a href="visa-checklist" class="mega-icon-link-sm">
+                                    <span class="mega-icon-badge-sm"><i class="fa-solid fa-clipboard-list"></i></span>
+                                    <span class="mega-icon-text-sm"><strong>Document Handling</strong></span>
+                                </a>
+                                <a href="visa-processing-time-checker" class="mega-icon-link-sm">
+                                    <span class="mega-icon-badge-sm"><i class="fa-solid fa-clock"></i></span>
+                                    <span class="mega-icon-text-sm"><strong>Processing Time</strong></span>
+                                </a>
+                                <a href="consultant-help" class="mega-icon-link-sm">
+                                    <span class="mega-icon-badge-sm"><i class="fa-solid fa-headset"></i></span>
+                                    <span class="mega-icon-text-sm"><strong>Customer Support</strong></span>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="mega-col-icons mega-col-company-trust">
+                            <h5><i class="fa-solid fa-shield-halved"></i> Trust &amp; Information</h5>
+                            <div class="mega-icon-links-vert">
+                                <a href="privacy-policy" class="mega-icon-link-sm">
+                                    <span class="mega-icon-badge-sm"><i class="fa-solid fa-user-shield"></i></span>
+                                    <span class="mega-icon-text-sm"><strong>Privacy Policy</strong></span>
+                                </a>
+                                <a href="terms-and-conditions" class="mega-icon-link-sm">
+                                    <span class="mega-icon-badge-sm"><i class="fa-solid fa-file-contract"></i></span>
+                                    <span class="mega-icon-text-sm"><strong>Terms &amp; Conditions</strong></span>
+                                </a>
+                                <a href="refund-policy" class="mega-icon-link-sm">
+                                    <span class="mega-icon-badge-sm"><i class="fa-solid fa-rotate-left"></i></span>
+                                    <span class="mega-icon-text-sm"><strong>Refund &amp; Cancellation</strong></span>
+                                </a>
+                                <a href="cookie-policy" class="mega-icon-link-sm">
+                                    <span class="mega-icon-badge-sm"><i class="fa-solid fa-cookie-bite"></i></span>
+                                    <span class="mega-icon-text-sm"><strong>Cookie Policy</strong></span>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="mega-col-icons mega-col-company-contact">
+                            <h5><i class="fa-solid fa-comments"></i> Get In Touch</h5>
+                            <div class="mega-icon-links-vert">
+                                <a href="contact" class="mega-icon-link-sm">
+                                    <span class="mega-icon-badge-sm"><i class="fa-solid fa-envelope"></i></span>
+                                    <span class="mega-icon-text-sm"><strong>Contact Us</strong></span>
+                                </a>
+                                <a href="contact" class="mega-icon-link-sm">
+                                    <span class="mega-icon-badge-sm"><i class="fa-solid fa-calendar-check"></i></span>
+                                    <span class="mega-icon-text-sm"><strong>Book a Consultation</strong></span>
+                                </a>
+                                <a href="contact" class="mega-icon-link-sm" data-open-quick-enquiry>
+                                    <span class="mega-icon-badge-sm"><i class="fa-solid fa-paper-plane"></i></span>
+                                    <span class="mega-icon-text-sm"><strong>Send an Enquiry</strong></span>
+                                </a>
+                                <a href="careers" class="mega-icon-link-sm">
+                                    <span class="mega-icon-badge-sm"><i class="fa-solid fa-briefcase"></i></span>
+                                    <span class="mega-icon-text-sm"><strong>Careers</strong></span>
+                                </a>
+                            </div>
+                        </div>
                     </div>
                 </li>
             </ul>

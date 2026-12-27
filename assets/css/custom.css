@@ -13,15 +13,19 @@
    site — buttons, cards, tabs, forms, footer, mega-menus — repaints
    from this one block rather than needing per-component edits. ---- */
 :root {
-    --brand-navy: #4A0E1E;
-    --brand-blue: #7A1227;
-    --brand-blue-secondary: #A3203E;
-    --brand-blue-light: #FBEFF1;
-    --brand-gold: #C9972E;
+    /* Approved brand identity: Primary Burgundy #800020, Royal Gold
+       #D4A52C, Cream #FFF8E6, Charcoal #222222, Soft Grey #E5E5E5.
+       Navy/secondary/theme-2-dark are derived shades in the same
+       burgundy hue, kept at the same relative lightness as before. */
+    --brand-navy: #4C0013;
+    --brand-blue: #800020;
+    --brand-blue-secondary: #B7002E;
+    --brand-blue-light: #FFF8E6;
+    --brand-gold: #D4A52C;
     --brand-white: #FFFFFF;
-    --text-primary: #1F1115;
+    --text-primary: #222222;
     --text-secondary: #6B5F63;
-    --border-color: #E8DEE1;
+    --border-color: #E5E5E5;
 
     /* Semantic component tokens (per the brand system spec) */
     --header-bg: var(--brand-white);
@@ -44,7 +48,7 @@
        usages inherit the new palette without per-selector edits. ---- */
     --theme: var(--brand-blue);
     --theme-2: var(--brand-navy);
-    --theme-2-dark: #300917;
+    --theme-2-dark: #2D000B;
     --theme-2-light: var(--brand-blue-secondary);
     --gold: var(--brand-gold);
     --header: var(--text-primary);
@@ -1096,7 +1100,18 @@
 .mega-panel-apostille {
     width: 980px !important;
 }
-/* These 3 panels are wider (980px) than the nav items that trigger
+/* ---- Locations mega panel: reuses the same 4-column grid/icon-list/
+   destination-chip/CTA building blocks as the panels above. ---- */
+.mega-panel-locations {
+    width: 980px !important;
+}
+/* ---- Company mega panel: same 4-column grid/icon-list columns as
+   the panels above, used for Company / Our Process / Trust &
+   Information / Get In Touch rather than a promo layout. ---- */
+.mega-panel-company {
+    width: 980px !important;
+}
+/* These 4 panels are wider (980px) than the nav items that trigger
    them have room for on either side -- anchoring them to their own
    <li> (the default dropdown behaviour) overflows the viewport for
    any trigger not right at the page edge. Center them on the
@@ -1107,7 +1122,9 @@
    mega-panel's usual 14px gap. */
 .mega-panel-visa-services,
 .mega-panel-countries,
-.mega-panel-apostille {
+.mega-panel-apostille,
+.mega-panel-locations,
+.mega-panel-company {
     position: fixed !important;
     left: 50% !important;
     top: 152px !important;
@@ -1116,12 +1133,16 @@
 }
 .header-1.sticky .mega-panel-visa-services,
 .header-1.sticky .mega-panel-countries,
-.header-1.sticky .mega-panel-apostille {
+.header-1.sticky .mega-panel-apostille,
+.header-1.sticky .mega-panel-locations,
+.header-1.sticky .mega-panel-company {
     top: 102px !important;
 }
 .header-main .main-menu ul li:hover > .mega-panel-visa-services,
 .header-main .main-menu ul li:hover > .mega-panel-countries,
-.header-main .main-menu ul li:hover > .mega-panel-apostille {
+.header-main .main-menu ul li:hover > .mega-panel-apostille,
+.header-main .main-menu ul li:hover > .mega-panel-locations,
+.header-main .main-menu ul li:hover > .mega-panel-company {
     transform: translateX(-50%) scaleY(1) translateZ(0px) !important;
 }
 .mega-panel-inner-visa {

@@ -33,6 +33,7 @@
                             </div>
                         </div>
                         <div class="header-right d-flex align-items-center mt-0">
+                            <?php include __DIR__ . '/header-search.php'; ?>
                             <a href="track-application" class="header-track-link">Track Application</a>
                             <div class="header-call-item">
                                 <a href="contact" class="theme-btn" data-open-quick-enquiry>
