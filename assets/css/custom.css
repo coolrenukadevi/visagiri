@@ -4129,28 +4129,38 @@ summary:focus-visible {
 .header-search-box {
     width: 100%;
     max-width: 640px;
-    background: var(--white);
-    border-radius: 16px;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
-    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
     transform: translateY(-14px);
     transition: transform 0.2s ease;
 }
 .header-search-panel.is-open .header-search-box {
     transform: translateY(0);
 }
+/* Curved, pill-shaped search bar — its own floating capsule rather than
+   a flat bordered row fused to the results list. */
 .header-search-field {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 18px 22px;
-    border-bottom: 1px solid var(--border);
+    padding: 14px 22px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    box-shadow: 0 16px 40px rgba(16, 24, 40, 0.18);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.header-search-field:focus-within {
+    border-color: var(--theme);
+    box-shadow: 0 16px 40px rgba(128, 0, 32, 0.2);
 }
 .header-search-field i.fa-magnifying-glass { color: var(--theme); font-size: 18px; }
 .header-search-field input {
     flex: 1;
     border: none;
     outline: none;
+    background: none;
     font-size: 16px;
     color: var(--header);
     font-family: inherit;
@@ -4169,38 +4179,68 @@ summary:focus-visible {
     flex: none;
 }
 .header-search-close:hover { background: var(--theme); color: var(--white); }
+/* Separate rounded card for the suggestion dropdown, with its own
+   curve, sitting just below the search capsule. */
+.header-search-dropdown {
+    background: var(--white);
+    border-radius: 20px;
+    box-shadow: 0 24px 60px rgba(16, 24, 40, 0.22);
+    overflow: hidden;
+}
+.header-search-section-label {
+    padding: 14px 22px 6px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text);
+}
 .header-search-results {
     max-height: 420px;
     overflow-y: auto;
-    padding: 8px 0;
+    padding: 6px 10px;
 }
 .header-search-results a {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 12px 22px;
+    padding: 11px 12px;
+    margin: 2px 0;
+    border-radius: 14px;
     text-decoration: none;
     color: var(--header);
+    transition: background 0.15s ease;
 }
 .header-search-results a:hover { background: var(--bg); }
-.header-search-results a i {
-    width: 30px;
-    height: 30px;
+.header-search-results .hsr-icon,
+.header-search-results .hsr-flag {
+    width: 32px;
+    height: 32px;
     border-radius: 50%;
     background: var(--bg);
-    color: var(--theme);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 13px;
     flex: none;
+}
+.header-search-results .hsr-icon {
+    color: var(--theme);
+    font-size: 13px;
+}
+.header-search-results .hsr-flag {
+    font-size: 17px;
+    line-height: 1;
 }
 .header-search-results .hsr-title { font-size: 14.5px; font-weight: 600; }
 .header-search-results .hsr-type {
-    font-size: 11px;
+    font-size: 10.5px;
+    font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: var(--text);
+    color: var(--theme);
+    background: var(--va-gold-muted, rgba(212, 165, 44, 0.12));
+    padding: 4px 10px;
+    border-radius: 999px;
     margin-left: auto;
     flex: none;
 }

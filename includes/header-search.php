@@ -6,6 +6,7 @@ foreach ($VISA_AGENCY_COUNTRIES as $hc) {
         'u' => 'country-' . $hc['slug'],
         'y' => 'Country',
         'i' => 'fa-earth-americas',
+        'f' => $hc['flag'] ?? '',
         's' => $hc['slug'],
     ];
 }
@@ -37,6 +38,17 @@ $header_search_curated = [
     ['t' => 'Contact Us', 'u' => 'contact', 'y' => 'Company', 'i' => 'fa-headset'],
 ];
 $header_search_index = array_merge($header_search_curated, $header_search_index);
+
+$header_search_popular_slugs = ['usa', 'uk', 'canada', 'australia', 'uae', 'germany'];
+$header_search_popular = [];
+foreach ($header_search_popular_slugs as $slug) {
+    foreach ($header_search_index as $item) {
+        if (($item['s'] ?? null) === $slug) {
+            $header_search_popular[] = $item;
+            break;
+        }
+    }
+}
 ?>
         <button type="button" class="header-search-toggle" id="headerSearchToggle" aria-label="Search country, visa type or service">
             <i class="fa-solid fa-magnifying-glass"></i>
@@ -50,13 +62,16 @@ $header_search_index = array_merge($header_search_curated, $header_search_index)
                         <i class="fa-solid fa-xmark"></i>
                     </button>
                 </div>
-                <div class="header-search-results" id="headerSearchResults"></div>
-                <div class="header-search-hint">Try: <b>USA Tourist Visa</b>, <b>UK Business Visa</b>, <b>Schengen Visa</b>, <b>Apostille</b>, <b>Document Checklist</b></div>
+                <div class="header-search-dropdown">
+                    <div class="header-search-results" id="headerSearchResults"></div>
+                    <div class="header-search-hint">Try: <b>USA Tourist Visa</b>, <b>UK Business Visa</b>, <b>Schengen Visa</b>, <b>Apostille</b>, <b>Document Checklist</b></div>
+                </div>
             </div>
         </div>
         <script>
         (function () {
             var HEADER_SEARCH_INDEX = <?php echo json_encode($header_search_index, JSON_UNESCAPED_SLASHES); ?>;
+            var HEADER_SEARCH_POPULAR = <?php echo json_encode($header_search_popular, JSON_UNESCAPED_SLASHES); ?>;
             var toggle = document.getElementById('headerSearchToggle');
             var panel = document.getElementById('headerSearchPanel');
             var input = document.getElementById('headerSearchInput');
@@ -64,19 +79,31 @@ $header_search_index = array_merge($header_search_curated, $header_search_index)
             var closeBtn = document.getElementById('headerSearchClose');
             if (!toggle || !panel || !input || !results) { return; }
 
-            function iconFor(y) {
-                if (y === 'Country') { return 'fa-earth-americas'; }
-                if (y === 'Apostille') { return 'fa-stamp'; }
-                if (y === 'Countries') { return 'fa-globe'; }
-                if (y === 'Company') { return 'fa-building'; }
-                return 'fa-passport';
+            function badge(item) {
+                if (item.f) {
+                    return '<span class="hsr-flag">' + item.f + '</span>';
+                }
+                return '<span class="hsr-icon"><i class="fa-solid ' + item.i + '"></i></span>';
+            }
+
+            function row(item) {
+                var a = document.createElement('a');
+                a.href = item.u;
+                a.innerHTML = badge(item) + '<span class="hsr-title">' + item.t + '</span><span class="hsr-type">' + item.y + '</span>';
+                return a;
             }
 
             function render(query) {
                 var q = query.trim().toLowerCase();
                 results.innerHTML = '';
                 if (!q) {
-                    results.innerHTML = '<div class="header-search-empty">Start typing to search 200+ countries, visa types and services.</div>';
+                    var label = document.createElement('div');
+                    label.className = 'header-search-section-label';
+                    label.textContent = 'Popular countries';
+                    results.appendChild(label);
+                    HEADER_SEARCH_POPULAR.forEach(function (item) {
+                        results.appendChild(row(item));
+                    });
                     return;
                 }
                 function rank(item) {
@@ -98,10 +125,7 @@ $header_search_index = array_merge($header_search_curated, $header_search_index)
                     return;
                 }
                 matches.forEach(function (item) {
-                    var a = document.createElement('a');
-                    a.href = item.u;
-                    a.innerHTML = '<i class="fa-solid ' + item.i + '"></i><span class="hsr-title">' + item.t + '</span><span class="hsr-type">' + item.y + '</span>';
-                    results.appendChild(a);
+                    results.appendChild(row(item));
                 });
             }
 
