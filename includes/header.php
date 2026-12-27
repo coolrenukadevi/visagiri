@@ -27,12 +27,6 @@
                             <div class="mean__menu-wrapper">
                                 <div class="main-menu">
                                     <?php include __DIR__ . '/nav.php'; ?>
-                                    <ul class="main-menu-more-wrap" id="mainMenuMore">
-                                        <li class="has-dropdown main-menu-more">
-                                            <a href="javascript:void(0)" class="main-menu-more-toggle">More</a>
-                                            <ul class="submenu simple-dropdown main-menu-more-list" id="mainMenuMoreList"></ul>
-                                        </li>
-                                    </ul>
                                 </div>
                             </div>
                         </div>

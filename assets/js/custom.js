@@ -460,72 +460,61 @@ document.addEventListener('DOMContentLoaded', function () {
 
 });
 
-/* ---- Priority-nav overflow: keep the main menu on one row.
-   custom.css forces #mobile-menu's <ul> to flex-wrap:nowrap so it can
-   overflow invisibly instead of wrapping onto a second line; this
-   measures the real content width against the available width and
-   moves whichever trailing top-level items don't fit (reparenting the
-   actual <li>, mega-panel and all, so nothing loses functionality)
-   into the "More" dropdown. Runs desktop-only (meanmenu already owns
-   mobile below 1199px) and recomputes from scratch on every resize. ---- */
+/* ---- Mega-panel edge clamp: wide (980px) panels stay anchored to
+   their own trigger <li>, like every other dropdown on the site,
+   instead of being centered on the full viewport. On hover, nudge
+   the panel left/right by the minimum amount needed to keep it fully
+   within the viewport (a trigger near the right edge would otherwise
+   push the panel off-screen or behind the header's own buttons). ---- */
 (function () {
-    function initMainMenuOverflow() {
-        var mainUl = document.querySelector('#mobile-menu > ul');
-        var moreWrap = document.getElementById('mainMenuMore');
-        var moreList = document.getElementById('mainMenuMoreList');
-        if (!mainUl || !moreWrap || !moreList) {
-            return;
+    var WIDE_PANEL_SELECTOR = '.mega-panel-visa-services, .mega-panel-countries, .mega-panel-apostille, .mega-panel-company';
+    var EDGE_MARGIN = 20;
+
+    function clamp(li, panel) {
+        var liRect = li.getBoundingClientRect();
+        var panelWidth = panel.offsetWidth || 980;
+        var viewportWidth = document.documentElement.clientWidth;
+        var shift = 0;
+        var overflowRight = (liRect.left + panelWidth) - (viewportWidth - EDGE_MARGIN);
+        if (overflowRight > 0) {
+            shift = -overflowRight;
         }
-
-        var items = Array.prototype.filter.call(mainUl.children, function (el) {
-            return el.tagName === 'LI';
-        });
-
-        function restoreAll() {
-            items.forEach(function (li) {
-                if (li.parentElement === moreList) {
-                    mainUl.appendChild(li);
-                }
-            });
+        var newLeft = liRect.left + shift;
+        if (newLeft < EDGE_MARGIN) {
+            shift += (EDGE_MARGIN - newLeft);
         }
+        li.style.setProperty('--mega-shift', shift + 'px');
+    }
 
-        function reflow() {
-            if (window.innerWidth < 1200) {
+    function initMegaPanelClamp() {
+        var triggers = [];
+        document.querySelectorAll('.header-main .main-menu ul > li.has-dropdown').forEach(function (li) {
+            var panel = li.querySelector(':scope > ' + WIDE_PANEL_SELECTOR);
+            if (!panel) {
                 return;
             }
-            restoreAll();
-            moreWrap.classList.remove('has-overflow-items');
-
-            var guard = 0;
-            while (mainUl.scrollWidth > mainUl.clientWidth + 1 && guard < items.length) {
-                var lastVisible = null;
-                for (var i = items.length - 1; i >= 0; i--) {
-                    if (items[i].parentElement === mainUl) {
-                        lastVisible = items[i];
-                        break;
-                    }
-                }
-                if (!lastVisible) {
-                    break;
-                }
-                moreList.insertBefore(lastVisible, moreList.firstChild);
-                moreWrap.classList.add('has-overflow-items');
-                guard++;
-            }
+            triggers.push({ li: li, panel: panel });
+            li.addEventListener('mouseenter', function () { clamp(li, panel); });
+        });
+        if (!triggers.length) {
+            return;
         }
-
         var resizeTimer = null;
         window.addEventListener('resize', function () {
             clearTimeout(resizeTimer);
-            resizeTimer = setTimeout(reflow, 150);
+            resizeTimer = setTimeout(function () {
+                triggers.forEach(function (t) {
+                    if (t.li.matches(':hover')) {
+                        clamp(t.li, t.panel);
+                    }
+                });
+            }, 150);
         });
-        window.addEventListener('load', reflow);
-        reflow();
     }
 
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initMainMenuOverflow);
+        document.addEventListener('DOMContentLoaded', initMegaPanelClamp);
     } else {
-        initMainMenuOverflow();
+        initMegaPanelClamp();
     }
 })();

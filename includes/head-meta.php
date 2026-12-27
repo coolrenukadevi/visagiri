@@ -84,6 +84,10 @@ require_once __DIR__ . '/site-contact.php';
         <!-- ======== Page title ============ -->
         <title><?php echo $page_title; ?></title>
         <!--<< Favcion >>-->
+        <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+        <link rel="icon" href="assets/img/favicon-32x32.png" sizes="32x32" type="image/png">
+        <link rel="icon" href="assets/img/favicon-16x16.png" sizes="16x16" type="image/png">
+        <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
          <link rel="shortcut icon" href="assets/img/favicon.png">
         <!--<< Bootstrap min.css >>-->
         <link rel="stylesheet" href="assets/css/bootstrap.min.css">

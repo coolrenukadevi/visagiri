@@ -1104,50 +1104,31 @@
 .mega-panel-apostille {
     width: 980px !important;
 }
-/* ---- Locations mega panel: reuses the same 4-column grid/icon-list/
-   destination-chip/CTA building blocks as the panels above. ---- */
-.mega-panel-locations {
-    width: 980px !important;
-}
 /* ---- Company mega panel: same 4-column grid/icon-list columns as
    the panels above, used for Company / Our Process / Trust &
    Information / Get In Touch rather than a promo layout. ---- */
 .mega-panel-company {
     width: 980px !important;
 }
-/* These 4 panels are wider (980px) than the nav items that trigger
-   them have room for on either side -- anchoring them to their own
-   <li> (the default dropdown behaviour) overflows the viewport for
-   any trigger not right at the page edge. Center them on the
-   viewport instead, matching the reference designs, which all show
-   the dropdown spanning centered under the whole header rather than
-   hugging the triggering link. top: values are the measured bottom
-   edge of the topbar+header stack (non-sticky / sticky) plus the
-   mega-panel's usual 14px gap. */
+/* These panels are wider (980px) than the nav items that trigger them
+   have room for on either side. Instead of centering on the full
+   viewport (which overlapped the header's own buttons/search icon on
+   some screens), stay anchored to the triggering <li> like every
+   other dropdown on the site, and let assets/js/custom.js nudge the
+   panel left/right by the minimum amount needed to keep it fully
+   on-screen (--mega-shift, set on hover). */
 .mega-panel-visa-services,
 .mega-panel-countries,
 .mega-panel-apostille,
-.mega-panel-locations,
 .mega-panel-company {
-    position: fixed !important;
-    left: 50% !important;
-    top: 152px !important;
-    margin-top: 0 !important;
-    transform: translateX(-50%) scaleY(0) translateZ(100px) !important;
-}
-.header-1.sticky .mega-panel-visa-services,
-.header-1.sticky .mega-panel-countries,
-.header-1.sticky .mega-panel-apostille,
-.header-1.sticky .mega-panel-locations,
-.header-1.sticky .mega-panel-company {
-    top: 102px !important;
+    left: 0 !important;
+    transform: translateX(var(--mega-shift, 0px)) scaleY(0) translateZ(100px) !important;
 }
 .header-main .main-menu ul li:hover > .mega-panel-visa-services,
 .header-main .main-menu ul li:hover > .mega-panel-countries,
 .header-main .main-menu ul li:hover > .mega-panel-apostille,
-.header-main .main-menu ul li:hover > .mega-panel-locations,
 .header-main .main-menu ul li:hover > .mega-panel-company {
-    transform: translateX(-50%) scaleY(1) translateZ(0px) !important;
+    transform: translateX(var(--mega-shift, 0px)) scaleY(1) translateZ(0px) !important;
 }
 .mega-panel-inner-visa {
     display: grid;
@@ -6783,11 +6764,11 @@ table.pp-table tr:hover td { background: var(--bg); }
 @media (max-width: 560px) { .ab2-ticket-grid-4 { grid-template-columns: 1fr; } }
 .ab2-ticket-role { font-family: monospace; font-size: 0.72rem; color: var(--theme); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
 
-/* ---- Priority-nav overflow: the main menu must stay on a single row.
-   assets/js/custom.js measures real content width and moves whichever
-   trailing items don't fit into the "More" bucket below; without this,
-   items wrap onto a second row with zero gap under the first, so a
-   slight mouse drop while reaching a dropdown lands on an unrelated tab. */
+/* ---- Keep the main menu on a single row. Without this, items wrap
+   onto a second row with zero gap under the first, so a slight mouse
+   drop while reaching a dropdown lands on an unrelated tab. There is
+   no "More" bucket: the 7 top-level items fit on one row down to the
+   1200px mobile-menu cutover on their own once shrunk this way. */
 @media (min-width: 1200px) {
     .header-1 .header-left {
         min-width: 0;
@@ -6812,23 +6793,4 @@ table.pp-table tr:hover td { background: var(--bg); }
     .header-main .main-menu #mobile-menu > ul > li {
         flex: none !important;
     }
-    .main-menu-more-wrap {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-        flex: none;
-        display: none;
-    }
-    .main-menu-more-wrap.has-overflow-items {
-        display: block;
-    }
-}
-@media (max-width: 1199px) {
-    .main-menu-more-wrap {
-        display: none !important;
-    }
-}
-.main-menu-more-list {
-    left: auto !important;
-    right: 0 !important;
 }

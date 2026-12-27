@@ -53,6 +53,9 @@ $ppNavItems = [
 <meta name="robots" content="noindex, nofollow">
 <meta name="b2b-csrf-token" content="<?php echo htmlspecialchars(b2b_csrf_token()); ?>">
 <title><?php echo htmlspecialchars($PP_PAGE_TITLE); ?> &ndash; VisaAgency.in B2B Partner Portal</title>
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/img/favicon-32x32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="shortcut icon" href="assets/img/favicon.png">
 <link rel="stylesheet" href="assets/css/all.min.css">
 <link rel="stylesheet" href="assets/css/custom.css">
