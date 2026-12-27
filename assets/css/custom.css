@@ -1091,6 +1091,39 @@
 .mega-panel-visa-services {
     width: 980px !important;
 }
+/* ---- Apostille & Attestation mega panel: reuses the same 4-column
+   grid, icon-list columns and CTA/stat-strip styling as Visa Services ---- */
+.mega-panel-apostille {
+    width: 980px !important;
+}
+/* These 3 panels are wider (980px) than the nav items that trigger
+   them have room for on either side -- anchoring them to their own
+   <li> (the default dropdown behaviour) overflows the viewport for
+   any trigger not right at the page edge. Center them on the
+   viewport instead, matching the reference designs, which all show
+   the dropdown spanning centered under the whole header rather than
+   hugging the triggering link. top: values are the measured bottom
+   edge of the topbar+header stack (non-sticky / sticky) plus the
+   mega-panel's usual 14px gap. */
+.mega-panel-visa-services,
+.mega-panel-countries,
+.mega-panel-apostille {
+    position: fixed !important;
+    left: 50% !important;
+    top: 152px !important;
+    margin-top: 0 !important;
+    transform: translateX(-50%) scaleY(0) translateZ(100px) !important;
+}
+.header-1.sticky .mega-panel-visa-services,
+.header-1.sticky .mega-panel-countries,
+.header-1.sticky .mega-panel-apostille {
+    top: 102px !important;
+}
+.header-main .main-menu ul li:hover > .mega-panel-visa-services,
+.header-main .main-menu ul li:hover > .mega-panel-countries,
+.header-main .main-menu ul li:hover > .mega-panel-apostille {
+    transform: translateX(-50%) scaleY(1) translateZ(0px) !important;
+}
 .mega-panel-inner-visa {
     display: grid;
     grid-template-columns: 1.05fr 1fr 1.05fr 0.95fr;

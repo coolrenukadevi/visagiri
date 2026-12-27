@@ -174,14 +174,71 @@
         </li>
 
         <li class="has-dropdown">
-            <a href="apostille">Apostille</a>
-            <ul class="submenu simple-dropdown">
-                <li><a href="apostille">Apostille Overview</a></li>
-                <li><a href="apostille-mea">MEA Apostille</a></li>
-                <li><a href="apostille-certificate-attestation">Certificate Attestation</a></li>
-                <li><a href="apostille-embassy-attestation">Embassy Attestation</a></li>
-                <li><a href="apostille-document-legalisation">Document Legalisation</a></li>
-                <li><a href="apostille-translation-services">Translation &amp; Notary Assistance</a></li>
+            <a href="apostille">Apostille &amp; Attestation</a>
+            <ul class="submenu has-homemenu mega-panel mega-panel-apostille">
+                <li>
+                    <div class="mega-panel-inner-visa">
+                        <div class="mega-col-icons mega-col-apostille-services">
+                            <h5><i class="fa-solid fa-stamp"></i> Apostille Services</h5>
+                            <div class="mega-icon-links-vert">
+                                <a href="apostille" class="mega-icon-link-sm">
+                                    <span class="mega-icon-badge-sm"><i class="fa-solid fa-circle-info"></i></span>
+                                    <span class="mega-icon-text-sm"><strong>Apostille Overview</strong></span>
+                                </a>
+                                <a href="apostille-mea" class="mega-icon-link-sm">
+                                    <span class="mega-icon-badge-sm"><i class="fa-solid fa-landmark"></i></span>
+                                    <span class="mega-icon-text-sm"><strong>MEA Apostille (India)</strong></span>
+                                </a>
+                                <a href="apostille-document-legalisation" class="mega-icon-link-sm">
+                                    <span class="mega-icon-badge-sm"><i class="fa-solid fa-scale-balanced"></i></span>
+                                    <span class="mega-icon-text-sm"><strong>Document Legalisation</strong></span>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="mega-col-icons mega-col-attestation-services">
+                            <h5><i class="fa-solid fa-building-columns"></i> Attestation Services</h5>
+                            <div class="mega-icon-links-vert">
+                                <a href="apostille-certificate-attestation" class="mega-icon-link-sm">
+                                    <span class="mega-icon-badge-sm"><i class="fa-solid fa-certificate"></i></span>
+                                    <span class="mega-icon-text-sm"><strong>Certificate Attestation</strong></span>
+                                </a>
+                                <a href="apostille-embassy-attestation" class="mega-icon-link-sm">
+                                    <span class="mega-icon-badge-sm"><i class="fa-solid fa-building-flag"></i></span>
+                                    <span class="mega-icon-text-sm"><strong>Embassy Attestation</strong></span>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="mega-col-icons mega-col-other-services">
+                            <h5><i class="fa-solid fa-layer-group"></i> Other Services</h5>
+                            <div class="mega-icon-links-vert">
+                                <a href="apostille-translation-services" class="mega-icon-link-sm">
+                                    <span class="mega-icon-badge-sm"><i class="fa-solid fa-language"></i></span>
+                                    <span class="mega-icon-text-sm"><strong>Translation &amp; Notary Assistance</strong></span>
+                                </a>
+                                <a href="contact" class="mega-icon-link-sm">
+                                    <span class="mega-icon-badge-sm"><i class="fa-solid fa-calendar-check"></i></span>
+                                    <span class="mega-icon-text-sm"><strong>Book a Consultation</strong></span>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="mega-col-cta-visa">
+                            <h4>Apostille &amp; Attestation Services</h4>
+                            <ul class="mega-cta-checklist">
+                                <li><i class="fa-solid fa-circle-check"></i> MEA Apostille &amp; Embassy Attestation</li>
+                                <li><i class="fa-solid fa-circle-check"></i> 125+ Hague, 60+ Non-Hague Countries</li>
+                                <li><i class="fa-solid fa-circle-check"></i> Typical Turnaround: 5&ndash;10 Days*</li>
+                                <li><i class="fa-solid fa-circle-check"></i> Dedicated Case Support</li>
+                            </ul>
+                            <a href="contact" class="mega-cta-btn-block"><span class="mega-cta-btn-label"><i class="fa-solid fa-file-circle-check"></i> Get a Quote Now</span> <i class="fa-solid fa-arrow-right"></i></a>
+                        </div>
+                    </div>
+                    <div class="mega-stats-strip">
+                        <div class="mega-stat"><i class="fa-solid fa-shield-halved"></i> Trusted &amp; Secure Process</div>
+                        <div class="mega-stat"><i class="fa-solid fa-clock"></i> Timely Processing</div>
+                        <div class="mega-stat"><i class="fa-solid fa-user-group"></i> Dedicated Case Manager</div>
+                        <div class="mega-stat"><i class="fa-solid fa-earth-americas"></i> Global Document Support</div>
+                    </div>
+                </li>
             </ul>
         </li>
 
