@@ -1,4 +1,14 @@
 <?php
+// Cache-bust assets/css/custom.css and assets/js/custom.js with their
+// own file modification time, so a change to either is picked up by
+// browsers and any CDN/proxy in front of the host immediately instead
+// of serving a stale cached copy from before the update.
+if (!function_exists('va_asset_v')) {
+    function va_asset_v($relPath) {
+        $full = __DIR__ . '/../' . $relPath;
+        return file_exists($full) ? ('?v=' . filemtime($full)) : '';
+    }
+}
 require_once __DIR__ . '/partner-nav-state.php';
 require_once __DIR__ . '/forex-customer-nav-state.php';
 require_once __DIR__ . '/visa-content-db.php';
@@ -107,7 +117,7 @@ require_once __DIR__ . '/site-contact.php';
         <link rel="stylesheet" href="assets/css/nice-select.css">
         <!--<< Main.css >>-->
         <link rel="stylesheet" href="assets/css/main.css">
-        <link rel="stylesheet" href="assets/css/custom.css">
+        <link rel="stylesheet" href="assets/css/custom.css<?php echo va_asset_v('assets/css/custom.css'); ?>">
         <link rel="stylesheet" href="assets/css/home-redesign.css">
 
         <?php include __DIR__ . '/schema.php'; ?>

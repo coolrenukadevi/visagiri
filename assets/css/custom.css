@@ -1096,7 +1096,8 @@
 /* ---- Visa Services mega panel: 4-column Explore Visa Types /
    Before You Apply / Popular Destinations / Get Expert Assistance,
    plus a bottom trust-stat strip ---- */
-.mega-panel-visa-services {
+.mega-panel-visa-services,
+.mega-panel-countries {
     width: 980px !important;
 }
 /* ---- Apostille & Attestation mega panel: reuses the same 4-column
@@ -1111,17 +1112,24 @@
     width: 980px !important;
 }
 /* These panels are wider (980px) than the nav items that trigger them
-   have room for on either side. Instead of centering on the full
-   viewport (which overlapped the header's own buttons/search icon on
-   some screens), stay anchored to the triggering <li> like every
-   other dropdown on the site, and let assets/js/custom.js nudge the
-   panel left/right by the minimum amount needed to keep it fully
-   on-screen (--mega-shift, set on hover). */
+   have room for on either side. They stay anchored to the triggering
+   <li> like every other dropdown on the site; assets/js/custom.js
+   additionally nudges the panel left/right by the minimum amount
+   needed to keep it fully on-screen (--mega-shift, set on hover).
+   This works even if that script fails to load/run: Company is the
+   last top-level item, so it is right-anchored by default (like
+   Forex/Travel Services/Resources further right), and every panel
+   narrows below 1400px so a left- or right-anchored 760px-wide panel
+   still fits at common laptop widths without any JS involved. */
 .mega-panel-visa-services,
 .mega-panel-countries,
-.mega-panel-apostille,
-.mega-panel-company {
+.mega-panel-apostille {
     left: 0 !important;
+    transform: translateX(var(--mega-shift, 0px)) scaleY(0) translateZ(100px) !important;
+}
+.mega-panel-company {
+    left: auto !important;
+    right: 0 !important;
     transform: translateX(var(--mega-shift, 0px)) scaleY(0) translateZ(100px) !important;
 }
 .header-main .main-menu ul li:hover > .mega-panel-visa-services,
@@ -1129,6 +1137,14 @@
 .header-main .main-menu ul li:hover > .mega-panel-apostille,
 .header-main .main-menu ul li:hover > .mega-panel-company {
     transform: translateX(var(--mega-shift, 0px)) scaleY(1) translateZ(0px) !important;
+}
+@media (max-width: 1550px) {
+    .mega-panel-visa-services,
+    .mega-panel-countries,
+    .mega-panel-apostille,
+    .mega-panel-company {
+        width: 680px !important;
+    }
 }
 .mega-panel-inner-visa {
     display: grid;
@@ -1360,10 +1376,8 @@
    Browse by Region / Popular Destinations / CTA), replacing the old
    single wide search+filter+203-chip grid in the dropdown itself --
    the full live-searchable directory still lives at its usual place,
-   country-list.php, unchanged. ---- */
-.mega-panel-countries {
-    width: 980px !important;
-}
+   country-list.php, unchanged. Its 980px width (and the <1400px
+   narrowed width) are set once, with the other wide panels, above. ---- */
 .mega-col-find-country h5,
 .mega-col-regions h5 {
     display: flex;

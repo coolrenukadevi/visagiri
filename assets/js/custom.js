@@ -471,15 +471,20 @@ document.addEventListener('DOMContentLoaded', function () {
     var EDGE_MARGIN = 20;
 
     function clamp(li, panel) {
-        var liRect = li.getBoundingClientRect();
-        var panelWidth = panel.offsetWidth || 980;
+        // Measure the panel's own rendered position (left- or
+        // right-anchored, whichever custom.css gives it) rather than
+        // assuming left:0, so this works regardless of which side a
+        // given panel is anchored to.
+        li.style.setProperty('--mega-shift', '0px');
+        var rect = panel.getBoundingClientRect();
+        var panelWidth = rect.width || panel.offsetWidth || 980;
         var viewportWidth = document.documentElement.clientWidth;
         var shift = 0;
-        var overflowRight = (liRect.left + panelWidth) - (viewportWidth - EDGE_MARGIN);
+        var overflowRight = (rect.left + panelWidth) - (viewportWidth - EDGE_MARGIN);
         if (overflowRight > 0) {
             shift = -overflowRight;
         }
-        var newLeft = liRect.left + shift;
+        var newLeft = rect.left + shift;
         if (newLeft < EDGE_MARGIN) {
             shift += (EDGE_MARGIN - newLeft);
         }

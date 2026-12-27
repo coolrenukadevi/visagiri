@@ -92,7 +92,7 @@ require_once __DIR__ . '/site-contact.php';
          <script src="assets/js/SplitText.min.js"></script>
         <!--<< Main.js >>-->
         <script src="assets/js/main.js"></script>
-        <script src="assets/js/custom.js"></script>
+        <script src="assets/js/custom.js<?php echo function_exists('va_asset_v') ? va_asset_v('assets/js/custom.js') : ''; ?>"></script>
         <script src="assets/js/enquiry-modal.js"></script>
         <script src="assets/js/quick-enquiry-modal.js"></script>
     </body>
