@@ -4,55 +4,6 @@ $page_description = "Visa Agency is a Ministry of Tourism recognised visa consul
 include __DIR__ . '/includes/header-home.php';
 ?>
 
-        <!-- ============ FLOATING TOOLS BAR ============ -->
-        <div class="container">
-            <div class="hr-tools-float hr-tools-float--top">
-                <div class="hr-tools-label">
-                    <span>Our</span>
-                    <span>Calculators</span>
-                </div>
-                <a href="visa-fee-calculator" class="hr-tools-tile">
-                    <span class="hr-tools-icon"><i class="fa-solid fa-calculator"></i></span>
-                    <span class="hr-tools-tile-body">
-                        <span class="hr-tools-tile-title">Visa Fee Calculator</span>
-                        <span class="hr-tools-tile-sub">Estimate government and service fees before you apply.</span>
-                    </span>
-                </a>
-                <a href="visa-processing-time-checker" class="hr-tools-tile">
-                    <span class="hr-tools-icon"><i class="fa-solid fa-clock"></i></span>
-                    <span class="hr-tools-tile-body">
-                        <span class="hr-tools-tile-title">Processing Time Checker</span>
-                        <span class="hr-tools-tile-sub">Typical turnaround by country and visa type.</span>
-                    </span>
-                </a>
-            </div>
-        </div>
-
-        <!-- ============ CREDIBILITY BAND ============ -->
-        <section class="hr-cred">
-            <div class="container hr-cred-grid">
-                <div class="hr-cred-seal">
-                    <svg width="44" height="44" viewBox="0 0 44 44" fill="none" aria-hidden="true">
-                        <circle cx="22" cy="22" r="20" stroke="var(--brand-gold)" stroke-width="1.4"/>
-                        <circle cx="22" cy="22" r="15" stroke="var(--brand-gold)" stroke-width="1" stroke-dasharray="2 3"/>
-                        <path d="M15 22l5 5 9-11" stroke="var(--brand-gold)" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                    <p><strong>Ministry of Tourism Recognised</strong>Government of India &mdash; registered travel &amp; visa trade entity.</p>
-                </div>
-                <div class="hr-plaques" aria-label="Application centres we regularly file through">
-                    <span class="hr-plaque"><b>UK</b> Visa Application Centre Network</span>
-                    <span class="hr-plaque"><b>Schengen</b> VAC &mdash; Multiple Missions</span>
-                    <span class="hr-plaque"><b>USA</b> Consular Filing Support</span>
-                    <span class="hr-plaque"><b>UAE</b> e-Channel Coordination</span>
-                    <span class="hr-plaque"><b>Canada</b> VAC Partner Network</span>
-                </div>
-                <div class="hr-cred-stat">
-                    <span class="hr-num"><?php echo count($VISA_AGENCY_COUNTRIES); ?>+</span>
-                    <span class="hr-lbl">Destination countries covered</span>
-                </div>
-            </div>
-        </section>
-
         <!-- ============ SERVICES ============ -->
         <section class="hr-section" id="services">
             <div class="container">
