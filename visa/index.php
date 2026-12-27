@@ -240,6 +240,69 @@ if ($typeSlug !== null) {
                 </div>
                 <?php endif; ?>
 
+                <?php
+                // Popular-page direct answer + fact table (SEO audit
+                // Priority 3). Built only from fields already real and
+                // used elsewhere on this exact page (checklist's
+                // processing_note/typical_stay/fetch_visa_fee(), or
+                // visa_requirements' processing_time/stay_duration/
+                // government_fee/documents_required) -- never a new,
+                // separately-invented number. Scoped to
+                // is_popular_destination and to having at least one
+                // real fact, so this doesn't show up as a half-empty
+                // block on the many country+type pages without
+                // verified data yet.
+                $summaryFee = null;
+                if ($fee !== null && $fee['amount'] !== null) {
+                    $summaryFee = $fee['currency'] . ' ' . number_format((float) $fee['amount'], 2);
+                } elseif (!empty($requirement['government_fee'] ?? null)) {
+                    $summaryFee = ($requirement['currency'] ?: 'INR') . ' ' . number_format((float) $requirement['government_fee'], 2);
+                    if (!empty($requirement['service_fee'] ?? null)) {
+                        $summaryFee .= ' (govt.) + ' . ($requirement['currency'] ?: 'INR') . ' ' . number_format((float) $requirement['service_fee'], 2) . ' service';
+                    }
+                }
+                $summaryProcessing = ($checklist['processing_note'] ?? null) ?: ($requirement['processing_time'] ?? null);
+                $summaryStay = ($checklist['typical_stay'] ?? null) ?: ($requirement['stay_duration'] ?? null);
+                $summaryDocsCount = null;
+                if ($checklist !== null) {
+                    $summaryDocsCount = array_sum(array_map(static fn($s) => count($s['documents']), $checklist['sections']));
+                } elseif (!empty($requirement['documents_required'] ?? null)) {
+                    $summaryDocsCount = count(array_filter(array_map('trim', explode("\n", (string) $requirement['documents_required']))));
+                }
+                $hasSummaryFacts = $summaryFee || $summaryProcessing || $summaryStay || $summaryDocsCount;
+                $showPopularSummary = !empty($country['is_popular_destination']) && $hasSummaryFacts;
+                ?>
+                <?php if ($showPopularSummary): ?>
+                <p class="vc-direct-answer">
+                    Planning a <?= e($country['name']) ?> <?= e($visaType['name']) ?> as an Indian applicant? This page
+                    gives a quick, team-reviewed answer — the verified fee, processing time, permitted stay and
+                    document details we currently have on file — summarised in the table below, with full guidance,
+                    source links and next steps further down the page.
+                </p>
+                <?php // Checklist pages already show this same information in the "Visa Overview" grid just below
+                      // (vc-overview), so the summary table here is only for the non-checklist (requirement-based)
+                      // case, to avoid showing the same four facts twice on one page. ?>
+                <?php if ($checklist === null): ?>
+                <div class="vc-overview">
+                    <h2><?= e($country['name']) ?> <?= e($visaType['name']) ?> at a Glance</h2>
+                    <div class="vc-overview-grid">
+                        <?php if ($summaryFee): ?>
+                        <div class="vc-overview-item"><span class="vc-overview-icon">&#128179;</span><div><b>Fee</b><span><?= e($summaryFee) ?></span></div></div>
+                        <?php endif; ?>
+                        <?php if ($summaryProcessing): ?>
+                        <div class="vc-overview-item"><span class="vc-overview-icon">&#9201;</span><div><b>Processing Time</b><span><?= e($summaryProcessing) ?></span></div></div>
+                        <?php endif; ?>
+                        <?php if ($summaryStay): ?>
+                        <div class="vc-overview-item"><span class="vc-overview-icon">&#128337;</span><div><b>Permitted Stay</b><span><?= e($summaryStay) ?></span></div></div>
+                        <?php endif; ?>
+                        <?php if ($summaryDocsCount): ?>
+                        <div class="vc-overview-item"><span class="vc-overview-icon">&#128196;</span><div><b>Documents Required</b><span><?= $summaryDocsCount ?> document<?= $summaryDocsCount === 1 ? '' : 's' ?> — see below</span></div></div>
+                        <?php endif; ?>
+                    </div>
+                </div>
+                <?php endif; ?>
+                <?php endif; ?>
+
                 <?php if ($checklist !== null): ?>
                 <div class="vc-overview">
                     <h2>Visa Overview</h2>
@@ -376,7 +439,8 @@ if ($typeSlug !== null) {
                         <div class="p-tag">Your Journey<br>Our Expertise</div>
                     </div>
                     <div class="p-title">
-                        <h1><?= e(strtoupper($country['name'])) ?> <span><?= e(strtoupper($visaType['name'])) ?></span></h1>
+                        <?php /* h2, not h1 — this repeats once per printed A4 page within the document and the real page H1 is the hero heading above; two (or more) H1s on one page is an accessibility/SEO anti-pattern. */ ?>
+                        <h2><?= e(strtoupper($country['name'])) ?> <span><?= e(strtoupper($visaType['name'])) ?></span></h2>
                         <p><b><?= $isFirst ? 'Document Checklist for Applicants Applying from India' : ($isLast ? 'Appointment, Submission &amp; Final Verification' : 'Document Checklist — Continued') ?></b></p>
                     </div>
                     <div class="p-meta">

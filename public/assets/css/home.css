@@ -152,9 +152,15 @@
   .hero__stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
-.hero h1 {
+/* Only the first hero slide uses a real <h1> (one H1 per page); slides
+   2-4 use <h2> so they still look identical when the carousel rotates
+   to them -- same selector covers both tags rather than relying on
+   the base h1/h2 font-size reset, which would otherwise make slides
+   2-4's heading visibly smaller than slide 1's. */
+.hero h1, .hero h2 {
   color: var(--white);
   margin-bottom: var(--space-3);
+  font-size: var(--font-size-4xl);
 }
 
 .hero__subtitle {

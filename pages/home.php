@@ -120,7 +120,17 @@ require __DIR__ . '/../includes/header.php';
             <div class="container hero__grid">
                 <div class="hero__content">
                     <span class="hero__label"><span class="hero__label-line" aria-hidden="true"></span><?= e($slide['eyebrow']) ?><span class="hero__label-line" aria-hidden="true"></span></span>
-                    <h1><?= e(str_replace($slide['accent'], '', $slide['heading'])) ?><span class="hero__accent"><?= e($slide['accent']) ?></span></h1>
+                    <?php
+                    // Only the first slide's heading is a real <h1> --
+                    // the other three are real content in the DOM
+                    // (aria-hidden, not display:none, so a screen reader
+                    // or crawler can still reach them), but a document
+                    // should have exactly one H1 regardless of how many
+                    // carousel slides sit behind it. Same semantic
+                    // weight, just <h2> for slides 2-4.
+                    $headingTag = $i === 0 ? 'h1' : 'h2';
+                    ?>
+                    <<?= $headingTag ?>><?= e(str_replace($slide['accent'], '', $slide['heading'])) ?><span class="hero__accent"><?= e($slide['accent']) ?></span></<?= $headingTag ?>>
                     <p class="hero__subtitle"><?= e($slide['subtitle']) ?></p>
                     <ul class="hero__stats">
                         <?php foreach ($slide['stats'] as $stat): ?>
