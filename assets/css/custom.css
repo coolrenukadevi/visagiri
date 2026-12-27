@@ -6825,6 +6825,12 @@ table.pp-table tr:hover td { background: var(--bg); }
     padding: 26px 30px;
     box-shadow: 0 24px 50px rgba(16, 24, 40, 0.22);
 }
+/* On index.php the hero above it was removed, so there is nothing
+   left to float over -- use normal page-top spacing instead. */
+.hr-tools-float--top {
+    margin-top: 34px;
+    margin-bottom: 0;
+}
 .hr-tools-label {
     display: flex;
     flex-direction: column;
@@ -6889,6 +6895,9 @@ table.pp-table tr:hover td { background: var(--bg); }
         margin-top: -30px;
         margin-bottom: 0;
         gap: 16px;
+    }
+    .hr-tools-float--top {
+        margin-top: 24px;
     }
     .hr-tools-label {
         flex-direction: row;

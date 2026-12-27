@@ -1,75 +1,12 @@
 <?php
 $page_title = "Visa Agency &ndash; Trusted Visa Consultant in Patna, Ranchi, Raipur & Bhopal";
 $page_description = "Visa Agency is a Ministry of Tourism recognised visa consultancy offering fast, reliable and hassle-free visa solutions in Patna, Ranchi, Raipur and Bhopal.";
-require_once __DIR__ . '/includes/visa-content-db.php';
-$vswPdo = visa_content_db();
-$vswCountries = $vswPdo->query("SELECT name, slug, flag, iso2, iso3 FROM countries WHERE is_active = 1 ORDER BY popularity DESC, name ASC")->fetchAll(PDO::FETCH_ASSOC);
 include __DIR__ . '/includes/header-home.php';
 ?>
 
-        <!-- ============ HERO ============ -->
-        <section class="hr-hero">
-            <div class="container hr-hero-grid">
-                <div>
-                    <p class="hr-eyebrow">Case Intake</p>
-                    <h1>We don't simplify visas. <em>We handle them.</em></h1>
-                    <p class="hr-hero-sub">One consultant owns your case from first document to final stamp &mdash; across 200+ countries, apostille &amp; attestation, and outward forex. Recognised by the Ministry of Tourism, Government of India.</p>
-                    <div class="hr-hero-meta">
-                        <span><strong><?php echo count($VISA_AGENCY_COUNTRIES); ?>+</strong> destination countries</span>
-                        <span><strong>4</strong> city offices &mdash; Patna, Ranchi, Raipur, Bhopal</span>
-                        <span><strong>Ministry of Tourism</strong> recognised</span>
-                    </div>
-                </div>
-
-                <div class="hr-checker" id="visa-search">
-                    <div class="hr-checker-top">
-                        <div class="hr-checker-tab">
-                            <span class="hr-tag">FORM VA-01 / ELIGIBILITY</span>
-                            <span class="hr-stamp">Live Tool</span>
-                        </div>
-                        <h3>Check your visa route</h3>
-                        <p class="hr-checker-intro">Tell us where and why you're travelling &mdash; we'll take you straight to the right visa page.</p>
-                    </div>
-                    <div class="hr-checker-body">
-                        <div class="visa-search-widget">
-                            <div class="vsw-title">Find Your Visa Requirements</div>
-                            <div class="vsw-sub">Tell us where you're travelling and we'll take you straight to the right visa page.</div>
-                            <form id="visa-search-form" class="vsw-grid" autocomplete="off">
-                                <div class="vsw-field vsw-field-autocomplete">
-                                    <label for="vsw-country-input">Where are you travelling?</label>
-                                    <input type="text" id="vsw-country-input" placeholder="Search country e.g. Australia, AUS, tourist visa Australia" required>
-                                    <input type="hidden" id="vsw-country-slug" name="country_slug">
-                                    <div id="vsw-country-results" class="vsw-autocomplete-results" hidden></div>
-                                    <span class="vsw-field-error" id="vsw-country-error"></span>
-                                </div>
-                                <div class="vsw-field">
-                                    <label for="vsw-purpose">What is your purpose?</label>
-                                    <select id="vsw-purpose">
-                                        <?php foreach (VISA_CATEGORY_DEFS as $cat): ?>
-                                        <option value="<?php echo htmlspecialchars($cat['slug']); ?>"><?php echo htmlspecialchars($cat['name']); ?></option>
-                                        <?php endforeach; ?>
-                                    </select>
-                                </div>
-                                <div class="vsw-field">
-                                    <label for="vsw-passport">Passport</label>
-                                    <select id="vsw-passport">
-                                        <option>India 🇮🇳</option>
-                                    </select>
-                                </div>
-                                <button type="submit" class="vsw-submit">Check requirements</button>
-                            </form>
-                            <div id="vsw-result" class="vsw-result"></div>
-                        </div>
-                        <script>window.VSW_COUNTRIES = <?php echo json_encode($vswCountries, JSON_UNESCAPED_SLASHES); ?>;</script>
-                        <p class="hr-checker-fine">Indicative only, based on commonly published rules for Indian passport holders &mdash; your consultant confirms the exact current requirement before you apply.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
         <!-- ============ FLOATING TOOLS BAR ============ -->
         <div class="container">
-            <div class="hr-tools-float">
+            <div class="hr-tools-float hr-tools-float--top">
                 <div class="hr-tools-label">
                     <span>Our</span>
                     <span>Calculators</span>
