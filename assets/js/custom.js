@@ -1,5 +1,28 @@
 document.addEventListener('DOMContentLoaded', function () {
 
+    /* ---- Scroll to a #section named in the URL on initial page load (e.g.
+       a /country-{slug}#{category-slug} link from the homepage search
+       widget or document checklist). This is deliberately independent of
+       main.js's in-page anchor-click handler, which calls a global `lenis`
+       that is never actually instantiated anywhere in this codebase (only
+       assets/js/lenis.min.js, the library itself, is loaded) -- so that
+       handler silently does nothing, on every page, for every #link, and
+       fixing it properly would mean wiring up Lenis for the first time
+       site-wide, which risks fighting the GSAP ScrollTrigger reveal
+       animations elsewhere in main.js that currently assume native
+       scrolling. Plain scrollIntoView sidesteps all of that. ---- */
+    if (location.hash) {
+        var hashTarget = document.getElementById(location.hash.slice(1));
+        if (hashTarget) {
+            /* 'instant', not 'smooth': an animated scroll started this early
+               gets interrupted (and so cancelled, net scroll ~0) by the
+               page's own layout shifts as images/fonts finish loading --
+               confirmed by testing. This also matches how a native browser
+               fragment-jump behaves anyway (always instant, never smooth). */
+            hashTarget.scrollIntoView({ behavior: 'instant', block: 'start' });
+        }
+    }
+
     /* ---- Top-level nav: mark the current section's tab active ----
        Anchors (#foo) never change location.pathname, so a primary page's
        tab correctly stays active when the visitor jumps between its own
@@ -170,6 +193,37 @@ document.addEventListener('DOMContentLoaded', function () {
             if (!e.target.closest('.vsw-field-autocomplete')) { resultsBox.hidden = true; }
         });
 
+        /* ---- Visa Category: custom dropdown instead of a native <select>,
+           so the open list stays inside the search bar's own stacking
+           context (a native select's popup always paints above everything
+           else in the page, which looked like it was overlapping the stat
+           strip below). The real <select id="vsw-purpose"> stays in the DOM
+           (hidden) purely so the rest of this file's submit handler keeps
+           reading .value exactly as before. ---- */
+        var purposeSelect = document.getElementById('vsw-purpose');
+        var purposeTrigger = document.getElementById('vsw-purpose-trigger');
+        var purposeLabel = document.getElementById('vsw-purpose-label');
+        var purposeList = document.getElementById('vsw-purpose-list');
+        if (purposeSelect && purposeTrigger && purposeList) {
+            purposeTrigger.addEventListener('click', function (e) {
+                e.stopPropagation();
+                purposeList.hidden = !purposeList.hidden;
+            });
+            purposeList.querySelectorAll('button[data-value]').forEach(function (opt) {
+                opt.addEventListener('click', function () {
+                    purposeSelect.value = opt.getAttribute('data-value');
+                    purposeLabel.textContent = opt.textContent;
+                    purposeList.querySelectorAll('button[data-value]').forEach(function (o) {
+                        o.classList.toggle('is-active', o === opt);
+                    });
+                    purposeList.hidden = true;
+                });
+            });
+            document.addEventListener('click', function (e) {
+                if (!e.target.closest('.hr-hvs-field-dropdown')) { purposeList.hidden = true; }
+            });
+        }
+
         vswForm.addEventListener('submit', function (e) {
             e.preventDefault();
             if (!countrySlugField.value && countryInput.value.trim()) {
@@ -190,7 +244,7 @@ document.addEventListener('DOMContentLoaded', function () {
             }
             var purpose = document.getElementById('vsw-purpose').value;
             var result = document.getElementById('vsw-result');
-            var submitBtn = vswForm.querySelector('.vsw-submit');
+            var submitBtn = vswForm.querySelector('.hr-hvs-submit');
             submitBtn.disabled = true;
             var originalLabel = submitBtn.textContent;
             submitBtn.textContent = 'Checking…';
@@ -223,14 +277,19 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    /* ---- Document checklist widget (demo dataset, client-side only) ---- */
-    var checklistData = {
-        tourist: ['Valid passport (6+ months validity)', 'Passport-size photographs', 'Visa application form', 'Confirmed travel itinerary', 'Hotel/accommodation booking', 'Bank statements (last 3-6 months)', 'Proof of employment / business', 'Travel insurance'],
-        business: ['Valid passport (6+ months validity)', 'Invitation letter from host company', 'Company registration documents', 'Bank statements (last 3-6 months)', 'Cover letter explaining purpose of visit', 'Travel itinerary', 'Travel insurance'],
-        work: ['Valid passport (6+ months validity)', 'Employment contract / offer letter', 'Educational certificates', 'Experience letters', 'Medical examination report', 'Police clearance certificate', 'Passport-size photographs'],
-        family: ['Valid passport (6+ months validity)', 'Invitation letter from family member', 'Proof of relationship', 'Sponsor’s financial documents', 'Accommodation proof', 'Travel itinerary'],
-        transit: ['Valid passport (6+ months validity)', 'Onward journey ticket', 'Visa for final destination (if required)', 'Passport-size photographs'],
-        medical: ['Valid passport (6+ months validity)', 'Medical report / doctor’s letter', 'Hospital appointment confirmation', 'Proof of funds for treatment', 'Attendant’s documents (if applicable)']
+    /* ---- Document checklist widget: real per-country documents + application
+       channel (VFS/BLS/Consulate/Embassy direct) from visa-checklist-lookup,
+       with a generic fallback list if that specific country/category hasn't
+       been researched yet (keeps the tool useful instead of showing nothing) ---- */
+    var checklistFallback = {
+        'tourist-visa': ['Valid passport (6+ months validity)', 'Passport-size photographs', 'Visa application form', 'Confirmed travel itinerary', 'Hotel/accommodation booking', 'Bank statements (last 3-6 months)', 'Proof of employment / business', 'Travel insurance'],
+        'business-visa': ['Valid passport (6+ months validity)', 'Invitation letter from host company', 'Company registration documents', 'Bank statements (last 3-6 months)', 'Cover letter explaining purpose of visit', 'Travel itinerary', 'Travel insurance'],
+        'family-visa': ['Valid passport (6+ months validity)', 'Invitation letter from family member', 'Proof of relationship', 'Sponsor’s financial documents', 'Accommodation proof', 'Travel itinerary'],
+        'transit-visa': ['Valid passport (6+ months validity)', 'Onward journey ticket', 'Visa for final destination (if required)', 'Passport-size photographs'],
+        'medical-visa': ['Valid passport (6+ months validity)', 'Medical report / doctor’s letter', 'Hospital appointment confirmation', 'Proof of funds for treatment', 'Attendant’s documents (if applicable)'],
+        'sports-visa': ['Valid passport (6+ months validity)', 'Invitation/accreditation from the organising federation', 'Proof of sporting affiliation', 'Travel itinerary', 'Travel insurance'],
+        'crew-visa': ['Valid passport (6+ months validity)', 'Seafarer/crew identity document', 'Letter from the employer/shipping or airline company', 'Joining ticket or sign-on document'],
+        'visa-extension': ['Valid passport with current visa', 'Extension application form', 'Reason for extension (medical/travel disruption/etc.)', 'Proof of sufficient funds for the extended stay']
     };
 
     var checklistForm = document.getElementById('checklist-form');
@@ -248,24 +307,70 @@ document.addEventListener('DOMContentLoaded', function () {
                 return;
             }
             if (clError) { clError.hidden = true; }
-            var country = countryField.value;
-            var visaType = document.getElementById('cl-visa-type').value || 'tourist';
+            var countrySlug = countryField.value;
+            var countryLabel = countryField.selectedOptions[0].text;
+            var visaType = document.getElementById('cl-visa-type').value || 'tourist-visa';
             var visaTypeLabel = document.getElementById('cl-visa-type').selectedOptions[0].text;
-            var items = checklistData[visaType] || checklistData.tourist;
 
             var out = document.getElementById('checklist-output');
             var heading = document.getElementById('checklist-heading');
             var list = document.getElementById('checklist-items');
+            var whereBox = document.getElementById('checklist-where');
+            var whereText = document.getElementById('checklist-where-text');
+            var submitBtn = checklistForm.querySelector('button[type="submit"]');
+            var originalLabel = submitBtn.textContent;
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Checking…';
 
-            heading.textContent = 'Your ' + country + ' ' + visaTypeLabel + ' Checklist';
-            list.innerHTML = '';
-            items.forEach(function (item) {
-                var li = document.createElement('li');
-                li.innerHTML = '<i class="fa-solid fa-circle-check"></i> ' + item;
-                list.appendChild(li);
-            });
-            out.classList.add('show');
-            out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            var viewLink = document.getElementById('checklist-view-link');
+
+            function render(items, applicationNote, pageUrl) {
+                heading.textContent = 'Your ' + countryLabel + ' ' + visaTypeLabel + ' Checklist';
+                list.innerHTML = '';
+                items.forEach(function (item) {
+                    var label = typeof item === 'string' ? item : item.label;
+                    var level = typeof item === 'string' ? 'mandatory' : (item.requirement_level || 'mandatory');
+                    var li = document.createElement('li');
+                    if (level !== 'mandatory') { li.className = 'is-' + level; }
+                    li.innerHTML = '<i class="fa-solid fa-circle-check"></i> ' + label +
+                        (level !== 'mandatory' ? ' <span class="cl-tag">' + level + '</span>' : '');
+                    list.appendChild(li);
+                });
+                if (applicationNote) {
+                    whereText.textContent = applicationNote;
+                    whereBox.hidden = false;
+                } else {
+                    whereBox.hidden = true;
+                }
+                if (viewLink) {
+                    if (pageUrl) {
+                        viewLink.href = pageUrl;
+                        viewLink.hidden = false;
+                    } else {
+                        viewLink.hidden = true;
+                    }
+                }
+                out.classList.add('show');
+                out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                submitBtn.disabled = false;
+                submitBtn.textContent = originalLabel;
+            }
+
+            fetch('visa-checklist-lookup?country=' + encodeURIComponent(countrySlug) + '&category=' + encodeURIComponent(visaType))
+                .then(function (r) { return r.json(); })
+                .then(function (data) {
+                    if (data.ok && data.documents && data.documents.length) {
+                        var note = '';
+                        if (data.application_centre) { note += data.application_centre; }
+                        if (data.application_method) { note += (note ? ' — ' : '') + data.application_method; }
+                        render(data.documents, note, data.page_url);
+                    } else {
+                        render(checklistFallback[visaType] || checklistFallback['tourist-visa'], '', null);
+                    }
+                })
+                .catch(function () {
+                    render(checklistFallback[visaType] || checklistFallback['tourist-visa'], '', null);
+                });
         });
     }
 

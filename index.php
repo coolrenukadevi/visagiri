@@ -35,7 +35,18 @@ include __DIR__ . '/includes/header-home.php';
                             <div>
                                 <label for="vsw-passport">Current Location</label>
                                 <select id="vsw-passport">
-                                    <option>India &#x1F1EE;&#x1F1F3;</option>
+                                    <option value="india" selected>India &#x1F1EE;&#x1F1F3;</option>
+                                    <option value="uae">UAE &#x1F1E6;&#x1F1EA;</option>
+                                    <option value="saudi-arabia">Saudi Arabia &#x1F1F8;&#x1F1E6;</option>
+                                    <option value="qatar">Qatar &#x1F1F6;&#x1F1E6;</option>
+                                    <option value="kuwait">Kuwait &#x1F1F0;&#x1F1FC;</option>
+                                    <option value="oman">Oman &#x1F1F4;&#x1F1F2;</option>
+                                    <option value="bahrain">Bahrain &#x1F1E7;&#x1F1ED;</option>
+                                    <option value="singapore">Singapore &#x1F1F8;&#x1F1EC;</option>
+                                    <option value="united-states">United States &#x1F1FA;&#x1F1F8;</option>
+                                    <option value="united-kingdom">United Kingdom &#x1F1EC;&#x1F1E7;</option>
+                                    <option value="canada">Canada &#x1F1E8;&#x1F1E6;</option>
+                                    <option value="australia">Australia &#x1F1E6;&#x1F1FA;</option>
                                 </select>
                             </div>
                         </div>
@@ -49,11 +60,20 @@ include __DIR__ . '/includes/header-home.php';
                                 <span class="vsw-field-error" id="vsw-country-error"></span>
                             </div>
                         </div>
-                        <div class="hr-hvs-field">
+                        <div class="hr-hvs-field hr-hvs-field-dropdown">
                             <i class="fa-solid fa-layer-group"></i>
                             <div>
-                                <label for="vsw-purpose">Visa Category</label>
-                                <select id="vsw-purpose">
+                                <label for="vsw-purpose-trigger">Visa Category</label>
+                                <button type="button" id="vsw-purpose-trigger" class="hr-hvs-dropdown-trigger">
+                                    <span id="vsw-purpose-label"><?php echo htmlspecialchars(VISA_CATEGORY_DEFS[0]['name']); ?></span>
+                                    <i class="fa-solid fa-chevron-down"></i>
+                                </button>
+                                <div id="vsw-purpose-list" class="hr-hvs-dropdown-list vsw-autocomplete-results" hidden>
+                                    <?php foreach (VISA_CATEGORY_DEFS as $i => $cat): ?>
+                                    <button type="button" class="<?php echo $i === 0 ? 'is-active' : ''; ?>" data-value="<?php echo htmlspecialchars($cat['slug']); ?>"><?php echo htmlspecialchars($cat['name']); ?></button>
+                                    <?php endforeach; ?>
+                                </div>
+                                <select id="vsw-purpose" hidden aria-hidden="true" tabindex="-1">
                                     <?php foreach (VISA_CATEGORY_DEFS as $cat): ?>
                                     <option value="<?php echo htmlspecialchars($cat['slug']); ?>"><?php echo htmlspecialchars($cat['name']); ?></option>
                                     <?php endforeach; ?>
@@ -252,16 +272,13 @@ include __DIR__ . '/includes/header-home.php';
                             <select id="cl-country">
                                 <option value="">Select Country</option>
                                 <?php foreach ($VISA_AGENCY_COUNTRIES as $c): ?>
-                                <option value="<?php echo htmlspecialchars($c['name']); ?>"><?php echo $c['flag'] . ' ' . htmlspecialchars($c['name']); ?></option>
+                                <option value="<?php echo htmlspecialchars($c['slug']); ?>"><?php echo $c['flag'] . ' ' . htmlspecialchars($c['name']); ?></option>
                                 <?php endforeach; ?>
                             </select>
                             <select id="cl-visa-type">
-                                <option value="tourist">Tourist Visa</option>
-                                <option value="business">Business Visa</option>
-                                <option value="work">Work Visa</option>
-                                <option value="family">Family Visa</option>
-                                <option value="transit">Transit Visa</option>
-                                <option value="medical">Medical Visa</option>
+                                <?php foreach (VISA_CATEGORY_DEFS as $cat): ?>
+                                <option value="<?php echo htmlspecialchars($cat['slug']); ?>"><?php echo htmlspecialchars($cat['name']); ?></option>
+                                <?php endforeach; ?>
                             </select>
                             <select id="cl-profile">
                                 <option>Indian Passport</option>
@@ -274,8 +291,13 @@ include __DIR__ . '/includes/header-home.php';
                         <p id="cl-error" class="checklist-error" hidden>Please select a country to continue.</p>
                         <div id="checklist-output" class="checklist-output">
                             <h4 id="checklist-heading">Your Checklist</h4>
+                            <div id="checklist-where" class="checklist-where" hidden>
+                                <strong><i class="fa-solid fa-building-columns"></i> Where You'll Apply</strong>
+                                <p id="checklist-where-text"></p>
+                            </div>
                             <ul id="checklist-items" class="checklist-items"></ul>
                             <div class="checklist-actions">
+                                <a id="checklist-view-link" href="#" hidden><i class="fa-solid fa-arrow-up-right-from-square"></i> View Full Requirements</a>
                                 <a href="contact"><i class="fa-solid fa-paper-plane"></i> Start Enquiry</a>
                                 <a href="https://wa.me/917844819819" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Send on WhatsApp</a>
                                 <button type="button" onclick="window.print()"><i class="fa-solid fa-download"></i> Download / Print</button>
