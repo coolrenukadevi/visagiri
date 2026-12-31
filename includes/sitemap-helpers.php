@@ -67,7 +67,6 @@ function sitemap_static_pages(): array
         ['visa-services', 'weekly', '0.95'],
         ['visa-tourist', 'weekly', '0.85'],
         ['visa-business', 'weekly', '0.85'],
-        ['visa-work', 'weekly', '0.85'],
         ['visa-family', 'weekly', '0.85'],
         ['visa-transit', 'monthly', '0.75'],
         ['visa-medical', 'monthly', '0.75'],

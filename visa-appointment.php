@@ -48,7 +48,6 @@ include __DIR__ . '/includes/header.php';
                                 <select id="serviceType">
                                     <option>Tourist Visa</option>
                                     <option>Business Visa</option>
-                                    <option>Work Visa</option>
                                     <option>Family Visa</option>
                                     <option>Medical Visa</option>
                                     <option>Apostille &amp; Attestation</option>

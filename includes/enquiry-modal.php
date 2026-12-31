@@ -94,7 +94,6 @@
                                     <option>Tourist Visa</option>
                                     <option>Business Visa</option>
                                     <option>Student Visa</option>
-                                    <option>Work Visa</option>
                                     <option>Transit Visa</option>
                                     <option>Family Visa</option>
                                     <option>Sports Visa</option>
@@ -137,7 +136,6 @@
                                 <option>Tourist Visa</option>
                                 <option>Business Visa</option>
                                 <option>Student Visa</option>
-                                <option>Work Visa</option>
                                 <option>Transit Visa</option>
                                 <option>Family Visa</option>
                                 <option>Sports Visa</option>

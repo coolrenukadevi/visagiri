@@ -49,10 +49,6 @@ foreach ($navForexRates as $navRateRow) {
                                     <span class="mega-icon-badge-sm"><i class="fa-solid fa-briefcase"></i></span>
                                     <span class="mega-icon-text-sm"><strong>Business Visa</strong></span>
                                 </a>
-                                <a href="visa-work" class="mega-icon-link-sm">
-                                    <span class="mega-icon-badge-sm"><i class="fa-solid fa-user-tie"></i></span>
-                                    <span class="mega-icon-text-sm"><strong>Work Visa</strong></span>
-                                </a>
                                 <a href="visa-family" class="mega-icon-link-sm">
                                     <span class="mega-icon-badge-sm"><i class="fa-solid fa-people-roof"></i></span>
                                     <span class="mega-icon-text-sm"><strong>Family &amp; Dependent Visa</strong></span>

@@ -26,7 +26,6 @@
                             <ul>
                                 <li><a href="visa-tourist">Tourist Visa</a></li>
                                 <li><a href="visa-business">Business Visa</a></li>
-                                <li><a href="visa-work">Work Visa</a></li>
                                 <li><a href="visa-family">Family Visa</a></li>
                                 <li><a href="visa-transit">Transit Visa</a></li>
                                 <li><a href="visa-sports">Sports Visa</a></li>

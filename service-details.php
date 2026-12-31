@@ -3,7 +3,7 @@
  * Generic, non-parameterized service detail template — every link into
  * this page shows the exact same content regardless of which service was
  * clicked, so it can't carry unique per-service metadata. Noindexed until
- * each service gets its own dedicated page (see visa-work.php etc.).
+ * each service gets its own dedicated page.
  */
 $page_title = "Service Details &ndash; Visa Agency";
 $page_description = "Detailed visa services offered by Visa Agency.";
@@ -53,16 +53,16 @@ include __DIR__ . '/includes/header.php';
                 <div class="row">
                     <div class="col-xl-12">
                         <div class="service-details-post">
-                            <h2>Work Visa Consultancy</h2>
+                            <h2>Visa Consultancy</h2>
                             <p class="mt-2">
-                                We help professionals unlock overseas job opportunities with the right documentation and guidance. Our expert advisors guide you through eligibility checks, employer/sponsor requirements, and the documents needed for your chosen destination. From preparing a strong application to meeting embassy requirements, we help you present your case clearly.
+                                We help applicants identify the right visa category, assist with documentation, and provide expert guidance to maximize the chances of a smooth application.
                             </p>
                             <div class="details-image">
                                 <img src="assets/img/inner-page/service-details/details-1.jpg" alt="img">
                             </div>
                             <h3 class="text">Service Overview</h3>
                             <p class="mt-3 mb-3">
-                                Our Work Visa Consultancy is dedicated to guiding professionals toward their overseas career goals. We provide complete support including eligibility checks, application assistance, documentation guidance and interview preparation. With our experienced consultants and technology-enabled process, we help make the transition abroad smoother.
+                                Our visa consultancy is dedicated to guiding applicants toward their travel, business or family goals abroad. We provide complete support including eligibility checks, application assistance, documentation guidance and interview preparation. With our experienced consultants and technology-enabled process, we help make the process smoother.
                             </p>
                             <p class="mb-4">
                                 From start to finish, we are committed to turning your career move into a successful international experience.
@@ -78,7 +78,7 @@ include __DIR__ . '/includes/header.php';
                                             </li>
                                             <li>
                                                 <i class="fa-solid fa-chevrons-right"></i>
-                                                <span>Experienced Consultants -</span> Team with global work visa and immigration knowledge.
+                                                <span>Experienced Consultants -</span> Team with global visa and immigration knowledge.
                                             </li>
                                             <li>
                                                 <i class="fa-solid fa-chevrons-right"></i>

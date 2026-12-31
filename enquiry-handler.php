@@ -99,7 +99,7 @@ if (!in_array($contactMethod, ['Phone', 'WhatsApp', 'Email'], true)) {
     $contactMethod = '';
 }
 
-$serviceOptions = ['Tourist Visa', 'Business Visa', 'Student Visa', 'Work Visa', 'Transit Visa', 'Family Visa', 'Sports Visa', 'Medical Visa', 'Crew Visa', 'Visa Extension', 'Other'];
+$serviceOptions = ['Tourist Visa', 'Business Visa', 'Student Visa', 'Transit Visa', 'Family Visa', 'Sports Visa', 'Medical Visa', 'Crew Visa', 'Visa Extension', 'Other'];
 $nonVisaServiceOptions = ['General Enquiry', 'Apostille & Attestation', 'Forex Assistance', 'Travel Insurance', 'Flight & Hotel Assistance', 'Other Services'];
 $serviceRequired = trim($_POST['service_required'] ?? '');
 $isNonVisaService = in_array($serviceRequired, $nonVisaServiceOptions, true);

@@ -56,7 +56,6 @@ include __DIR__ . '/includes/header.php';
                                             <select id="ctService" name="service">
                                                 <option>Tourist Visa</option>
                                                 <option>Business Visa</option>
-                                                <option>Work Visa</option>
                                                 <option>Family Visa</option>
                                                 <option>Medical Visa</option>
                                                 <option>Transit Visa</option>

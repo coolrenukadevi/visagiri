@@ -71,27 +71,6 @@ include __DIR__ . '/includes/header.php';
                                 </a>
                             </div>
                         </div>
-                        <div class="service-main-item-3 style-2 fade-up-anim">
-                            <div class="service-button">
-                                <a href="visa-work" class="theme-btn">
-                                    read more
-                                    <i class="fa-solid fa-arrow-right"></i>
-                                </a>
-                            </div>
-                            <div class="service-left">
-                                <div class="content">
-                                    <h3>
-                                        <a href="visa-work">Work Visa Consultancy</a>
-                                    </h3>
-                                    <p>
-                                        We help applicants identify the right visa category, assist with documentation, and provide expert guidance to maximize the chances of a smooth application.
-                                    </p>
-                                </div>
-                                <div class="service-image">
-                                    <img src="assets/img/home-3/service/02.jpg" alt="img">
-                                </div>
-                            </div>
-                        </div>
                         <div class="service-main-item-3 fade-up-anim">
                             <div class="service-left">
                                 <div class="service-image">
@@ -262,21 +241,9 @@ include __DIR__ . '/includes/header.php';
                         </p>
                         <a href="visa-family" class="service-button">Learn More</a>
                     </div>
-                    <div class="service-visa-items style-2">
-                        <div class="top-item">
-                            <h4 class="number">02</h4>
-                            <h3>
-                                <a href="visa-work">Work Visa</a>
-                            </h3>
-                        </div>
-                        <p>
-                            Employer sponsorship paperwork and labour-market documentation for employment-based moves abroad.
-                        </p>
-                        <a href="visa-work" class="service-button">Learn More</a>
-                    </div>
                      <div class="service-visa-items style-2">
                         <div class="top-item">
-                            <h4 class="number">03</h4>
+                            <h4 class="number">02</h4>
                             <h3>
                                 <a href="visa-business">Business Visa</a>
                             </h3>

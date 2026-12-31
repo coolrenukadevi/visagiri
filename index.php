@@ -394,7 +394,7 @@ include __DIR__ . '/includes/header-home.php';
                     <article class="hr-test-card">
                         <span class="hr-test-stamp">Approved</span>
                         <blockquote>&ldquo;From document checklist to embassy submission, everything was handled smoothly. The consultant flagged an issue with my paperwork before it became a problem &mdash; saved me weeks of delay.&rdquo;</blockquote>
-                        <div class="hr-test-who"><b>Ananya Sharma</b>Work Visa, Germany</div>
+                        <div class="hr-test-who"><b>Ananya Sharma</b>Business Visa, Germany</div>
                     </article>
 
                     <article class="hr-test-card">

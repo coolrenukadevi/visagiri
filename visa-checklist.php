@@ -49,7 +49,6 @@ include __DIR__ . '/includes/header.php';
                                     <option value="tourist">Tourist Visa</option>
                                     <option value="business">Business Visa</option>
                                     <option value="family">Family Visa</option>
-                                    <option value="work">Work Visa</option>
                                     <option value="medical">Medical Visa</option>
                                     <option value="transit">Transit Visa</option>
                                 </select>
