@@ -1,8 +1,79 @@
 <?php
 $page_title = "Visa Agency &ndash; Trusted Visa Consultant in Patna, Ranchi, Raipur & Bhopal";
 $page_description = "Visa Agency is a Ministry of Tourism recognised visa consultancy offering fast, reliable and hassle-free visa solutions in Patna, Ranchi, Raipur and Bhopal.";
+require_once __DIR__ . '/includes/visa-content-db.php';
+$vswPdo = visa_content_db();
+$vswCountries = $vswPdo->query("SELECT name, slug, flag, iso2, iso3 FROM countries WHERE is_active = 1 ORDER BY popularity DESC, name ASC")->fetchAll(PDO::FETCH_ASSOC);
 include __DIR__ . '/includes/header-home.php';
 ?>
+
+        <!-- ============ HERO ============ -->
+        <section class="hr-hero-v2">
+            <div class="hr-hero-v2-bg" style="background-image:url('assets/img/visaagency-hero.webp')"></div>
+            <div class="container">
+                <div class="hr-hero-v2-inner">
+                <p class="hr-eyebrow">Case Intake</p>
+                <h1>We don't simplify visas. <em>We handle them.</em></h1>
+                <p class="hr-hero-sub">One consultant owns your case from first document to final stamp &mdash; across 200+ countries, apostille &amp; attestation, and outward forex.</p>
+                <ul class="hr-hero-v2-checks">
+                    <li><i class="fa-solid fa-circle-check"></i> End-to-End Visa Assistance</li>
+                    <li><i class="fa-solid fa-circle-check"></i> Documentation &amp; Filing Support</li>
+                </ul>
+                </div>
+
+                <div class="hr-hero-v2-search" id="visa-search">
+                    <div class="hr-hvs-tab">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <div>
+                            <strong>Check Your Visa Route</strong>
+                            <span>Get the latest requirements in seconds</span>
+                        </div>
+                    </div>
+                    <form id="visa-search-form" class="hr-hvs-fields" autocomplete="off">
+                        <div class="hr-hvs-field">
+                            <i class="fa-solid fa-location-dot"></i>
+                            <div>
+                                <label for="vsw-passport">Current Location</label>
+                                <select id="vsw-passport">
+                                    <option>India &#x1F1EE;&#x1F1F3;</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="hr-hvs-field hr-hvs-field-autocomplete vsw-field-autocomplete">
+                            <i class="fa-solid fa-earth-americas"></i>
+                            <div>
+                                <label for="vsw-country-input">Destination Country</label>
+                                <input type="text" id="vsw-country-input" placeholder="Select Country" required>
+                                <input type="hidden" id="vsw-country-slug" name="country_slug">
+                                <div id="vsw-country-results" class="vsw-autocomplete-results" hidden></div>
+                                <span class="vsw-field-error" id="vsw-country-error"></span>
+                            </div>
+                        </div>
+                        <div class="hr-hvs-field">
+                            <i class="fa-solid fa-layer-group"></i>
+                            <div>
+                                <label for="vsw-purpose">Visa Category</label>
+                                <select id="vsw-purpose">
+                                    <?php foreach (VISA_CATEGORY_DEFS as $cat): ?>
+                                    <option value="<?php echo htmlspecialchars($cat['slug']); ?>"><?php echo htmlspecialchars($cat['name']); ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" class="hr-hvs-submit"><i class="fa-solid fa-magnifying-glass"></i> Find Visa Requirements <i class="fa-solid fa-arrow-right"></i></button>
+                    </form>
+                    <div id="vsw-result" class="vsw-result"></div>
+                    <script>window.VSW_COUNTRIES = <?php echo json_encode($vswCountries, JSON_UNESCAPED_SLASHES); ?>;</script>
+                </div>
+
+                <div class="hr-hero-v2-stats">
+                    <span><i class="fa-solid fa-earth-americas"></i> <?php echo count($VISA_AGENCY_COUNTRIES); ?>+ Destination Countries</span>
+                    <span><i class="fa-solid fa-building"></i> 4 City Offices <small>(Patna, Ranchi, Raipur, Bhopal)</small></span>
+                    <span><i class="fa-solid fa-user-tie"></i> Dedicated Case Manager</span>
+                    <span><i class="fa-solid fa-award"></i> Ministry of Tourism Recognised</span>
+                </div>
+            </div>
+        </section>
 
         <!-- ============ SERVICES ============ -->
         <section class="hr-section" id="services">
