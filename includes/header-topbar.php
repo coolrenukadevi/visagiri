@@ -29,6 +29,10 @@ $headerWhatsappMsg = rawurlencode('Hello VisaAgency.in, I need assistance with m
         <i class="fa-solid fa-phone" aria-hidden="true"></i>
         <span><?php echo htmlspecialchars($site_phone_display); ?></span>
     </a>
+    <a class="header-support-link header-support-link-email" href="mailto:<?php echo htmlspecialchars($site_email); ?>" aria-label="Email <?php echo htmlspecialchars($site_email); ?>">
+        <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+        <span><?php echo htmlspecialchars($site_email); ?></span>
+    </a>
     <span class="header-topbar-divider" aria-hidden="true"></span>
     <div class="header-login-dropdown" id="headerLoginDropdown">
         <button type="button" class="header-login-toggle" id="headerLoginToggle" aria-haspopup="true" aria-expanded="false" aria-controls="headerLoginPanel">

@@ -55,3 +55,63 @@ document.addEventListener('DOMContentLoaded', function () {
         setInterval(function () { refresh(widget); }, REFRESH_INTERVAL_MS);
     });
 });
+
+/**
+ * Forex mega-menu (every page, via nav.php): the "Live Exchange Rates"
+ * table and the calculator are server-rendered from whatever was
+ * already cached at page-render time, which can be empty on a cold
+ * cache (no pair has ever been polled yet) since exchange_rate_get()
+ * -- the one that actually calls the live API -- deliberately never
+ * runs on a normal page load. This is the one place that DOES ask the
+ * (already cached-aside) endpoint for every configured pair, exactly
+ * like a visitor's browser naturally would for the header ticker, so
+ * the mega menu's rates fill in -- and every pair's cache gets warmed
+ * -- within moments of the first visit after a cache expiry, without
+ * ever blocking a page render on an outbound API call.
+ */
+document.addEventListener('DOMContentLoaded', function () {
+    var table = document.querySelector('.mega-rates-table');
+    var calc = document.querySelector('[data-mega-forex-calc]');
+    if (!table && !calc) { return; }
+
+    var pairs = (window.MEGA_FOREX_PAIRS || ['USD_INR', 'EUR_INR', 'GBP_INR', 'AED_INR', 'SGD_INR']);
+    var rates = Object.assign({}, window.MEGA_FOREX_RATES || {});
+
+    function renderTable() {
+        window.MEGA_FOREX_RATES = rates;
+        document.dispatchEvent(new CustomEvent('mega-forex-rates-updated'));
+        if (!table) { return; }
+        var rows = table.querySelectorAll('tbody tr[data-pair]');
+        rows.forEach(function (row) {
+            var pair = row.getAttribute('data-pair');
+            if (rates[pair]) {
+                var cell = row.querySelector('[data-rate-cell]');
+                if (cell) { cell.textContent = Number(rates[pair].rate).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+            }
+        });
+        var updatedEl = document.querySelector('[data-rates-updated]');
+        if (updatedEl) {
+            var latest = null;
+            Object.keys(rates).forEach(function (k) {
+                var t = new Date(rates[k].updated_at).getTime();
+                if (!latest || t > latest) { latest = t; }
+            });
+            if (latest) {
+                updatedEl.textContent = 'Updated: ' + new Date(latest).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' IST';
+            }
+        }
+    }
+
+    function refreshPair(pair) {
+        return fetch('exchange-rate?pair=' + encodeURIComponent(pair), { credentials: 'same-origin' })
+            .then(function (res) { return res.json(); })
+            .then(function (data) {
+                if (data && data.success !== false) {
+                    rates[pair] = { rate: data.rate, updated_at: data.updated_at, stale: data.stale };
+                }
+            })
+            .catch(function () { /* keep whatever we already had, if anything */ });
+    }
+
+    Promise.all(pairs.map(refreshPair)).then(renderTable);
+});

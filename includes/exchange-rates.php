@@ -19,9 +19,10 @@
 
 const EXCHANGE_RATE_PAIRS = [
     'USD_INR' => ['from' => 'USD', 'to' => 'INR', 'label' => 'USD &rarr; INR'],
-    // Add more pairs here later — nothing else needs to change:
-    // 'EUR_INR' => ['from' => 'EUR', 'to' => 'INR', 'label' => 'EUR &rarr; INR'],
-    // 'GBP_INR' => ['from' => 'GBP', 'to' => 'INR', 'label' => 'GBP &rarr; INR'],
+    'EUR_INR' => ['from' => 'EUR', 'to' => 'INR', 'label' => 'EUR &rarr; INR'],
+    'GBP_INR' => ['from' => 'GBP', 'to' => 'INR', 'label' => 'GBP &rarr; INR'],
+    'AED_INR' => ['from' => 'AED', 'to' => 'INR', 'label' => 'AED &rarr; INR'],
+    'SGD_INR' => ['from' => 'SGD', 'to' => 'INR', 'label' => 'SGD &rarr; INR'],
 ];
 
 const EXCHANGE_RATE_MAX_AGE = 1800; // re-check the live API at most every 30 minutes

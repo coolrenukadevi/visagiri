@@ -784,7 +784,7 @@ document.addEventListener('DOMContentLoaded', function () {
    within the viewport (a trigger near the right edge would otherwise
    push the panel off-screen or behind the header's own buttons). ---- */
 (function () {
-    var WIDE_PANEL_SELECTOR = '.mega-panel-visa-services, .mega-panel-countries, .mega-panel-apostille, .mega-panel-company';
+    var WIDE_PANEL_SELECTOR = '.mega-panel-visa-services, .mega-panel-countries, .mega-panel-apostille, .mega-panel-company, .mega-panel-locations, .mega-panel-forex, .mega-panel-resources';
     var EDGE_MARGIN = 20;
 
     function clamp(li, panel) {
@@ -838,5 +838,105 @@ document.addEventListener('DOMContentLoaded', function () {
         document.addEventListener('DOMContentLoaded', initMegaPanelClamp);
     } else {
         initMegaPanelClamp();
+    }
+})();
+
+/* ---- Mega menu: click-to-open (in addition to the existing CSS-only
+   hover reveal), Escape to close, click-outside to close, and opening
+   one menu closes any other that was already open. Hover itself needs
+   no JS (plain :hover in custom.css already does it); this only adds
+   the behaviours :hover structurally cannot: a tap/click staying open
+   until dismissed, and a single global Escape handler. ---- */
+(function () {
+    function initMegaMenuControls() {
+        var triggers = document.querySelectorAll('.header-main .main-menu ul > li.has-dropdown');
+        if (!triggers.length) {
+            return;
+        }
+
+        function closeAll(except) {
+            triggers.forEach(function (li) {
+                if (li !== except) {
+                    li.classList.remove('is-open');
+                    var link = li.querySelector(':scope > a');
+                    if (link) { link.setAttribute('aria-expanded', 'false'); }
+                }
+            });
+        }
+
+        triggers.forEach(function (li) {
+            var link = li.querySelector(':scope > a');
+            var panel = li.querySelector(':scope > .submenu');
+            if (!link || !panel) { return; }
+            link.setAttribute('aria-haspopup', 'true');
+            link.setAttribute('aria-expanded', 'false');
+            link.addEventListener('click', function (e) {
+                // A plain top-level link (Visa Services, Countries, ...) still
+                // navigates on a second click/tap once its panel is already
+                // open, exactly like hovering away and clicking would; the
+                // first click only opens the panel instead of following the
+                // link straight away, since on touch there is no hover at all.
+                if (!li.classList.contains('is-open')) {
+                    e.preventDefault();
+                    closeAll(li);
+                    li.classList.add('is-open');
+                    link.setAttribute('aria-expanded', 'true');
+                }
+            });
+        });
+
+        document.addEventListener('click', function (e) {
+            if (!e.target.closest('.header-main .main-menu ul > li.has-dropdown')) {
+                closeAll(null);
+            }
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') { closeAll(null); }
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initMegaMenuControls);
+    } else {
+        initMegaMenuControls();
+    }
+})();
+
+/* ---- Forex mega-menu calculator: amount x selected currency's cached
+   INR rate (assets/js/currency-rate.js keeps window.MEGA_FOREX_RATES
+   current -- see that file for where the data comes from and why it's
+   never fabricated). Recomputes on input, on currency change, and
+   whenever fresher rates arrive asynchronously. ---- */
+(function () {
+    function initForexCalc() {
+        var calc = document.querySelector('[data-mega-forex-calc]');
+        if (!calc) { return; }
+        var select = calc.querySelector('[data-fc-currency]');
+        var amountInput = calc.querySelector('[data-fc-amount]');
+        var resultEl = calc.querySelector('[data-fc-result]');
+        if (!select || !amountInput || !resultEl) { return; }
+
+        function recompute() {
+            var rates = window.MEGA_FOREX_RATES || {};
+            var pair = rates[select.value];
+            var amount = parseFloat(amountInput.value);
+            if (!pair || !isFinite(amount) || amount < 0) {
+                resultEl.textContent = '\u2026';
+                return;
+            }
+            var result = amount * Number(pair.rate);
+            resultEl.textContent = result.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        select.addEventListener('change', recompute);
+        amountInput.addEventListener('input', recompute);
+        document.addEventListener('mega-forex-rates-updated', recompute);
+        recompute();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initForexCalc);
+    } else {
+        initForexCalc();
     }
 })();

@@ -244,12 +244,18 @@
 .header-main .main-menu ul li {
     margin-inline-end: 26px !important;
 }
-.header-main .main-menu ul li a {
+/* `> li > a` (not the looser `ul li a`) so this only ever matches the
+   eight actual top-level nav links -- a bare descendant match would
+   also catch every link buried inside a mega panel's own column
+   markup (those are many div-levels below their shared <li>, never a
+   direct child of one), silently clobbering each mega-panel link
+   class's own padding/color with !important. */
+.header-main .main-menu ul > li > a {
     font-size: 14.5px !important;
     padding: 10px 0 !important;
     color: var(--va-navy) !important;
 }
-.header-main .main-menu ul li a:hover,
+.header-main .main-menu ul > li > a:hover,
 .header-main .main-menu ul li.active > a {
     color: var(--va-royal) !important;
 }
@@ -257,7 +263,7 @@
     .header-main .main-menu ul li {
         margin-inline-end: 18px !important;
     }
-    .header-main .main-menu ul li a {
+    .header-main .main-menu ul > li > a {
         font-size: 13.5px !important;
     }
 }
@@ -545,6 +551,12 @@
 
 /* ---- Topbar responsive: stack, hide low-priority pieces before any
    horizontal overflow can occur ---- */
+@media (max-width: 1300px) {
+    /* The email address is the lowest-priority item in the topbar (the
+       WhatsApp/phone links next to it reach the same team faster) --
+       drop it first, before the topbar's text starts getting cramped. */
+    .header-support-link-email { display: none; }
+}
 @media (max-width: 767px) {
     .header-top-wrapper-unified {
         justify-content: space-between;
@@ -596,6 +608,7 @@
 .header-track-link {
     display: inline-flex;
     align-items: center;
+    gap: 7px;
     font-size: 13px;
     font-weight: 600;
     color: var(--va-royal) !important;
@@ -766,17 +779,21 @@
     color: var(--white);
 }
 
-/* ---- Mega menu panels: compact floating card ---- */
+/* ---- Mega menu panels: one unified floating-card design system
+   shared by all eight top-level menus (Visa Services, Countries,
+   Locations, Apostille & Attestation, Forex, Travel Services,
+   Resources, Company) -- same outer dimensions, radius, border and
+   shadow everywhere; only the inner column content differs per menu. ---- */
 .mega-panel {
-    width: 660px !important;
+    width: min(94vw, 1600px) !important;
     left: 0 !important;
     top: 100% !important;
     margin-top: 14px !important;
-    max-width: calc(100vw - 48px) !important;
+    max-width: 94vw !important;
     padding: 0 !important;
     border-top: none !important;
-    border: 1px solid var(--border);
-    border-radius: 16px !important;
+    border: 1.5px solid var(--va-gold-muted) !important;
+    border-radius: 26px !important;
     box-shadow: 0 20px 50px rgba(16, 24, 40, 0.16) !important;
     overflow: hidden;
     isolation: isolate;
@@ -900,16 +917,10 @@
 .mega-cta-btn:hover {
     background: var(--va-royal);
 }
-/* Restrained gold accent: thin top stripe on every mega panel */
-.mega-panel {
-    border-top: 3px solid var(--va-gold-muted) !important;
-}
-
-/* ---- Forex mega panel: premium 2x2 icon-card grid, distinct from the
-   plain text-link panels used elsewhere ---- */
-.mega-panel-forex {
-    width: 600px !important;
-}
+/* ---- Forex / Travel Services mega panels: premium 2x2 icon-card grid
+   fallback (kept for any older content still using it), plus the
+   shared 5-column intro+content+promo layout used by the current
+   Forex and Travel Services menus (see .mega-cols-5 below). ---- */
 .mega-panel-inner-icons {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -968,15 +979,28 @@
     white-space: normal !important;
 }
 
-/* ---- Resources mega panel: 4-column Guides / Updates / Tools / Help ---- */
-.mega-panel-resources {
-    width: 780px !important;
-}
+/* ---- Resources mega panel: 4-column Guides / Updates / Tools / Help
+   (legacy 4-column layout, kept for safety); the current Resources
+   menu uses the 5-column intro+content+promo layout below instead. ---- */
 .mega-panel-inner-resources {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 0;
     padding: 22px 20px 8px;
+}
+.mega-panel-inner-resources.mega-panel-inner-resources-5 {
+    grid-template-columns: 0.85fr 1fr 1fr 1.05fr 0.95fr;
+}
+@media (max-width: 1150px) {
+    .mega-panel-inner-resources.mega-panel-inner-resources-5 {
+        grid-template-columns: 1fr 1fr;
+        gap: 18px 0;
+    }
+}
+@media (max-width: 700px) {
+    .mega-panel-inner-resources.mega-panel-inner-resources-5 {
+        grid-template-columns: 1fr;
+    }
 }
 .mega-col-icons {
     padding: 0 10px;
@@ -1075,9 +1099,6 @@
     background: rgba(255, 255, 255, 0.7);
 }
 @media (max-width: 1024px) {
-    .mega-panel-resources {
-        width: calc(100vw - 48px) !important;
-    }
     .mega-panel-inner-resources {
         grid-template-columns: 1fr 1fr;
         gap: 18px 0;
@@ -1093,55 +1114,55 @@
     }
 }
 
-/* ---- Visa Services mega panel: 4-column Explore Visa Types /
-   Before You Apply / Popular Destinations / Get Expert Assistance,
-   plus a bottom trust-stat strip ---- */
-.mega-panel-visa-services,
-.mega-panel-countries {
-    width: 980px !important;
-}
-/* ---- Apostille & Attestation mega panel: reuses the same 4-column
-   grid, icon-list columns and CTA/stat-strip styling as Visa Services ---- */
-.mega-panel-apostille {
-    width: 980px !important;
-}
-/* ---- Company mega panel: same 4-column grid/icon-list columns as
-   the panels above, used for Company / Our Process / Trust &
-   Information / Get In Touch rather than a promo layout. ---- */
-.mega-panel-company {
-    width: 980px !important;
-}
-/* These panels are wider (980px) than the nav items that trigger them
-   have room for on either side. They stay anchored to the triggering
-   <li> like every other dropdown on the site; assets/js/custom.js
-   additionally nudges the panel left/right by the minimum amount
-   needed to keep it fully on-screen (--mega-shift, set on hover).
-   This works even if that script fails to load/run: Company is the
-   last top-level item, so it is right-anchored by default (like
-   Forex/Travel Services/Resources further right), and every panel
-   narrows below 1400px so a left- or right-anchored 760px-wide panel
-   still fits at common laptop widths without any JS involved. */
+/* ---- All eight mega panels share one floating-card system (see the
+   unified .mega-panel rule above for the common width/radius/border/
+   shadow). This block only handles the one thing that legitimately
+   differs per panel: which side of its own trigger <li> it anchors
+   to, and the horizontal edge-clamp nudge assets/js/custom.js applies
+   via --mega-shift so a wide panel never runs off either side of the
+   viewport, whichever item triggered it. Every wide panel listed here
+   is also the WIDE_PANEL_SELECTOR custom.js measures and clamps. ---- */
 .mega-panel-visa-services,
 .mega-panel-countries,
-.mega-panel-apostille {
+.mega-panel-locations,
+.mega-panel-apostille,
+.mega-panel-forex,
+.mega-panel-resources,
+.mega-panel-company {
     left: 0 !important;
     transform: translateX(var(--mega-shift, 0px)) scaleY(0) translateZ(100px) !important;
 }
-.mega-panel-company {
+.mega-panel-resources.mega-align-right,
+.mega-panel-forex.mega-align-right,
+.mega-panel-company.mega-align-right {
     left: auto !important;
     right: 0 !important;
-    transform: translateX(var(--mega-shift, 0px)) scaleY(0) translateZ(100px) !important;
 }
+.header-main .main-menu ul li.is-open > .mega-panel-visa-services,
+.header-main .main-menu ul li.is-open > .mega-panel-countries,
+.header-main .main-menu ul li.is-open > .mega-panel-locations,
+.header-main .main-menu ul li.is-open > .mega-panel-apostille,
+.header-main .main-menu ul li.is-open > .mega-panel-forex,
+.header-main .main-menu ul li.is-open > .mega-panel-resources,
+.header-main .main-menu ul li.is-open > .mega-panel-company,
 .header-main .main-menu ul li:hover > .mega-panel-visa-services,
 .header-main .main-menu ul li:hover > .mega-panel-countries,
+.header-main .main-menu ul li:hover > .mega-panel-locations,
 .header-main .main-menu ul li:hover > .mega-panel-apostille,
+.header-main .main-menu ul li:hover > .mega-panel-forex,
+.header-main .main-menu ul li:hover > .mega-panel-resources,
 .header-main .main-menu ul li:hover > .mega-panel-company {
     transform: translateX(var(--mega-shift, 0px)) scaleY(1) translateZ(0px) !important;
+    visibility: visible !important;
+    opacity: 1 !important;
 }
 @media (max-width: 1550px) {
     .mega-panel-visa-services,
     .mega-panel-countries,
+    .mega-panel-locations,
     .mega-panel-apostille,
+    .mega-panel-forex,
+    .mega-panel-resources,
     .mega-panel-company {
         width: 680px !important;
     }
@@ -1151,6 +1172,41 @@
     grid-template-columns: 1.05fr 1fr 1.05fr 0.95fr;
     gap: 0;
     padding: 22px 20px 10px;
+}
+/* Column-count modifiers: Column 1 is always the visual-intro column
+   (image + heading + description) that every menu now has; the
+   remaining columns are the per-menu content, with the last one
+   always the promo panel. Used instead of hand-tuning each menu's own
+   grid-template-columns so every panel's column rhythm stays visibly
+   related, per the brief's "unified design system" requirement. */
+.mega-panel-inner-visa.mega-cols-5 {
+    grid-template-columns: 0.85fr 1fr 0.95fr 1fr 0.9fr;
+}
+.mega-panel-inner-visa.mega-cols-4 {
+    grid-template-columns: 0.9fr 1.15fr 1.15fr 0.9fr;
+}
+.mega-col-intro {
+    display: flex;
+    flex-direction: column;
+}
+.mega-col-intro img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: 14px;
+    margin-bottom: 12px;
+}
+.mega-col-intro h4 {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: var(--va-royal);
+    margin: 0 0 6px;
+}
+.mega-col-intro p {
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--text);
+    margin: 0;
 }
 .mega-panel-inner-visa > div {
     padding: 0 14px;
@@ -1179,6 +1235,9 @@
     grid-template-columns: repeat(3, 1fr);
     gap: 6px;
     margin-bottom: 12px;
+}
+.mega-destinations-grid.mega-destinations-grid-narrow {
+    grid-template-columns: repeat(2, 1fr);
 }
 .mega-dest-chip {
     display: flex !important;
@@ -1307,6 +1366,9 @@
     white-space: normal !important;
 }
 .mega-cta-whatsapp i {
+    color: var(--brand-gold);
+}
+.mega-cta-whatsapp i.fa-whatsapp {
     color: #25D366;
 }
 .mega-cta-whatsapp:hover {
@@ -1348,11 +1410,276 @@
     color: var(--va-royal);
     font-weight: 800;
 }
+
+/* ---- Non-interactive rows inside an icon-link list (e.g. Locations'
+   "Visit Our Offices" checklist, Forex's "Why Choose Our Forex",
+   Travel Services' "Business Travel Solutions") -- same visual rhythm
+   as .mega-icon-link-sm, but a <span>, not a link: no hover state, no
+   pointer cursor. ---- */
+.mega-icon-links-plain .mega-icon-link-static {
+    display: flex !important;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 7px 8px !important;
+    margin: 0 -8px !important;
+    cursor: default;
+}
+.mega-icon-links-plain .mega-icon-link-static .mega-icon-badge-sm {
+    background: var(--brand-blue-light);
+    color: var(--va-royal);
+    box-shadow: none;
+}
+.mega-icon-links-plain .mega-icon-link-static .mega-icon-text-sm {
+    font-size: 12.5px;
+    color: var(--header);
+}
+.mega-dest-viewall-sub {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 8px;
+    width: auto !important;
+    padding: 0 !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    color: var(--va-royal) !important;
+    text-transform: none !important;
+    white-space: nowrap !important;
+    margin-top: 10px;
+}
+.mega-dest-viewall-sub:hover {
+    text-decoration: underline;
+}
+
+/* ---- Forex "Live Exchange Rates" table + "Updated:" line ---- */
+.mega-rates-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 10px;
+    font-size: 12.5px;
+}
+.mega-rates-table th {
+    text-align: left;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    color: var(--text);
+    padding: 0 0 6px;
+    border-bottom: 1px solid var(--border);
+}
+.mega-rates-table td {
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+    color: var(--header);
+    font-weight: 600;
+}
+.mega-rates-table tr:last-child td {
+    border-bottom: none;
+}
+.mega-rates-table .flag {
+    margin-right: 6px;
+}
+.mega-rates-updated {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text);
+    margin-bottom: 12px;
+}
+.mega-rates-empty {
+    font-size: 12px;
+    color: var(--text);
+    line-height: 1.5;
+}
+
+/* ---- Forex calculator (compact, inside the Column 5 promo card) ---- */
+.mega-forex-calc {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 12px;
+}
+.mega-forex-calc label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.8);
+    margin-bottom: 8px;
+}
+.mega-forex-calc select,
+.mega-forex-calc input {
+    display: block;
+    width: 100%;
+    margin-top: 4px;
+    padding: 8px 10px;
+    border: none;
+    border-radius: 7px;
+    background: #fff;
+    color: var(--header);
+    font-size: 13px;
+    font-weight: 700;
+}
+.mega-forex-calc-result {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 10px;
+    border-top: 1px dashed rgba(255, 255, 255, 0.3);
+    font-size: 11.5px;
+    color: rgba(255, 255, 255, 0.85);
+}
+.mega-forex-calc-result strong {
+    font-size: 16px;
+    color: var(--brand-gold);
+}
+.mega-forex-calc-empty {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.85);
+    line-height: 1.5;
+    margin-bottom: 12px;
+}
+
+/* ---- Travel Services "Explore Tour Packages" column ---- */
+.mega-tour-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+.mega-tour-card {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    gap: 2px;
+    width: auto !important;
+    padding: 12px !important;
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--header) !important;
+    text-transform: none !important;
+    white-space: normal !important;
+}
+.mega-tour-card span {
+    font-size: 12.5px;
+    font-weight: 700;
+}
+.mega-tour-card small {
+    font-size: 11px;
+    color: var(--text);
+}
+.mega-tour-card:hover {
+    background: var(--brand-blue-light);
+}
+.mega-tour-chip-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+.mega-tour-chip-grid a {
+    display: inline-flex !important;
+    width: auto !important;
+    justify-content: center !important;
+    padding: 6px 11px !important;
+    border-radius: 999px !important;
+    border: 1px solid var(--border) !important;
+    font-size: 11.5px !important;
+    font-weight: 600 !important;
+    color: var(--header) !important;
+    text-transform: none !important;
+    white-space: nowrap !important;
+}
+.mega-tour-chip-grid a:hover {
+    border-color: var(--va-royal);
+    color: var(--va-royal) !important;
+}
+
+/* ---- Resources "Updates & Insights" column: small image cards ---- */
+.mega-update-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+.mega-update-card {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 10px;
+    width: auto !important;
+    padding: 6px !important;
+    border-radius: 10px;
+    text-transform: none !important;
+    white-space: normal !important;
+}
+.mega-update-card:hover {
+    background: var(--bg);
+}
+.mega-update-card img {
+    flex: none;
+    width: 46px;
+    height: 46px;
+    border-radius: 8px;
+    object-fit: cover;
+}
+.mega-update-card span {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+.mega-update-card strong {
+    font-size: 12.5px;
+    color: var(--header);
+}
+.mega-update-card small {
+    font-size: 11px;
+    color: var(--text);
+    line-height: 1.3;
+}
+
+/* ---- Plain link list inside a dark promo card (Travel Services'
+   "Plan Your Trip", Resources' "Quick Links") -- lighter-weight than
+   the icon-badge rows used elsewhere, matching the reference design's
+   simple check/arrow list look on a solid brand background. ---- */
+.mega-cta-link-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-bottom: 12px;
+}
+.mega-cta-link-list a {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 8px;
+    width: auto !important;
+    padding: 6px 0 !important;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    color: rgba(255, 255, 255, 0.92) !important;
+    text-transform: none !important;
+    white-space: normal !important;
+    line-height: normal !important;
+}
+.mega-cta-link-list a i {
+    color: var(--brand-gold);
+    font-size: 11px;
+    flex: none;
+}
+.mega-cta-link-list a:hover {
+    color: #fff !important;
+    text-decoration: underline;
+}
+
 @media (max-width: 1150px) {
-    .mega-panel-visa-services {
-        width: calc(100vw - 48px) !important;
-    }
-    .mega-panel-inner-visa {
+    .mega-panel-inner-visa,
+    .mega-panel-inner-visa.mega-cols-5,
+    .mega-panel-inner-visa.mega-cols-4 {
         grid-template-columns: 1fr 1fr;
         gap: 18px 0;
     }
@@ -1367,8 +1694,13 @@
     }
 }
 @media (max-width: 700px) {
-    .mega-panel-inner-visa {
+    .mega-panel-inner-visa,
+    .mega-panel-inner-visa.mega-cols-5,
+    .mega-panel-inner-visa.mega-cols-4 {
         grid-template-columns: 1fr;
+    }
+    .mega-col-intro img {
+        max-width: 140px;
     }
 }
 
