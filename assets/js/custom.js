@@ -940,3 +940,45 @@ document.addEventListener('DOMContentLoaded', function () {
         initForexCalc();
     }
 })();
+
+/* ---- Country x visa-category checklist page: highlight the matching
+   tab while the user scrolls, and on click (sections can also be
+   scrolled into view directly by any other #anchor link site-wide). ---- */
+(function () {
+    function initChecklistTabs() {
+        var tabs = document.querySelectorAll('.vcp-tab-nav .vcp-tab');
+        if (!tabs.length) { return; }
+        var sections = [];
+        tabs.forEach(function (tab) {
+            var id = tab.getAttribute('href').replace('#', '');
+            var section = document.getElementById(id);
+            if (section) { sections.push({ tab: tab, section: section }); }
+        });
+        if (!sections.length) { return; }
+
+        function setActive(tab) {
+            tabs.forEach(function (t) { t.classList.toggle('is-active', t === tab); });
+        }
+
+        tabs.forEach(function (tab) {
+            tab.addEventListener('click', function () { setActive(tab); });
+        });
+
+        if (!('IntersectionObserver' in window)) { return; }
+        var observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    var match = sections.find(function (s) { return s.section === entry.target; });
+                    if (match) { setActive(match.tab); }
+                }
+            });
+        }, { rootMargin: '-120px 0px -70% 0px', threshold: 0 });
+        sections.forEach(function (s) { observer.observe(s.section); });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initChecklistTabs);
+    } else {
+        initChecklistTabs();
+    }
+})();

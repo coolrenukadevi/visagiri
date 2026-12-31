@@ -7678,3 +7678,500 @@ table.pp-table tr:hover td { background: var(--bg); }
         background: linear-gradient(180deg, var(--brand-blue-light, #FFF8E6) 60%, rgba(255, 248, 230, 0.4));
     }
 }
+
+/* ============================================================
+   Country x visa-category checklist page ("Template 01") --
+   includes/visa-content/country-visa-page.php, served at every
+   /{country}/{category} URL (e.g. /japan/tourist-visa).
+   ============================================================ */
+
+/* ---- Hero: no per-destination photography (none exists for 203
+   countries without inventing/mis-sourcing it) -- a premium brand
+   gradient plus the country's own real flag carries the destination
+   identity instead, with a gold curved lower border matching the
+   approved design reference. ---- */
+.vcp-hero {
+    position: relative;
+    background: linear-gradient(135deg, var(--va-navy) 0%, var(--va-royal) 55%, var(--theme-2-light, var(--va-royal)) 100%);
+    padding: 56px 0 46px;
+    text-align: center;
+    color: #fff;
+    border-radius: 0 0 50% 50% / 0 0 28px 28px;
+    box-shadow: 0 6px 0 var(--brand-gold);
+}
+.vcp-hero-flag {
+    font-size: 54px;
+    line-height: 1;
+    margin-bottom: 14px;
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.25));
+}
+.vcp-hero-title {
+    font-size: 34px;
+    font-weight: 800;
+    color: #fff;
+    margin: 0 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+.vcp-hero-divider {
+    width: 1.5px;
+    height: 26px;
+    background: rgba(255, 255, 255, 0.35);
+}
+.vcp-hero-category {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--brand-gold);
+}
+.vcp-hero-subtitle {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.75);
+    margin: 0 0 10px;
+}
+.vcp-hero-lede {
+    max-width: 680px;
+    margin: 0 auto 18px;
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.9);
+}
+.vcp-breadcrumb-list {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    font-size: 12.5px;
+    color: rgba(255, 255, 255, 0.75);
+}
+.vcp-breadcrumb-list a {
+    color: rgba(255, 255, 255, 0.92);
+}
+.vcp-breadcrumb-list a:hover {
+    color: var(--brand-gold);
+}
+.vcp-breadcrumb-list i {
+    font-size: 9px;
+    color: rgba(255, 255, 255, 0.5);
+}
+@media (max-width: 600px) {
+    .vcp-hero { padding: 40px 0 34px; border-radius: 0 0 24px 24px; }
+    .vcp-hero-flag { font-size: 42px; }
+    .vcp-hero-title { font-size: 24px; gap: 10px; }
+    .vcp-hero-category { font-size: 16px; }
+    .vcp-hero-divider { display: none; }
+}
+
+/* ---- Horizontal section-tab navigation ---- */
+.vcp-tab-nav {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 6px;
+    padding: 14px 24px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+}
+.vcp-tab {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: #fff;
+    border: 1px solid var(--border);
+    color: var(--header);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.vcp-tab i {
+    font-size: 12px;
+    color: var(--va-royal);
+}
+.vcp-tab:hover {
+    border-color: var(--va-royal);
+}
+.vcp-tab.is-active {
+    background: var(--va-royal);
+    border-color: var(--va-royal);
+    color: #fff;
+}
+.vcp-tab.is-active i {
+    color: var(--brand-gold);
+}
+
+/* ---- Two-column layout: checklist/content (main) + application
+   details/key info (sidebar) ---- */
+.vcp-layout {
+    display: grid;
+    grid-template-columns: 1.85fr 1fr;
+    gap: 28px;
+    align-items: start;
+}
+.vcp-main {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    min-width: 0;
+}
+.vcp-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 26px 28px;
+    box-shadow: 0 4px 18px rgba(16, 24, 40, 0.05);
+}
+.vcp-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+}
+.vcp-card-head h2 {
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--header);
+    margin: 0 0 4px;
+}
+.vcp-card-head p {
+    font-size: 13px;
+    color: var(--text);
+    margin: 0;
+}
+.vcp-updated-badge {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    background: var(--brand-blue-light);
+    color: var(--va-royal);
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.vcp-doc-group-title {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    color: var(--va-royal);
+    margin: 18px 0 10px;
+}
+.vcp-card .vcp-doc-group-title:first-of-type {
+    margin-top: 2px;
+}
+.vcp-doc-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--border);
+}
+.vcp-doc-row:last-child {
+    border-bottom: none;
+}
+.vcp-doc-icon {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    background: var(--brand-blue-light);
+    color: var(--va-royal);
+    font-size: 13px;
+    margin-top: 1px;
+}
+.vcp-doc-text {
+    flex: 1;
+    min-width: 0;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--header);
+}
+.vcp-doc-badge {
+    flex: none;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    margin-top: 2px;
+}
+.visa-doc-badge-mandatory {
+    background: var(--va-royal);
+    color: #fff;
+}
+.visa-doc-badge-conditional {
+    background: var(--brand-blue-light);
+    color: var(--va-royal);
+    border: 1px solid var(--brand-gold);
+}
+.visa-doc-badge-recommended {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+.vcp-doc-footnote {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 16px 0 0;
+    padding: 12px 14px;
+    background: var(--bg);
+    border-radius: 10px;
+    font-size: 12.5px;
+    color: var(--text);
+    line-height: 1.5;
+}
+.vcp-doc-footnote i {
+    color: var(--va-royal);
+    margin-top: 2px;
+}
+.vcp-prose {
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: var(--text);
+}
+.vcp-prose p {
+    margin: 0 0 12px;
+}
+
+/* ---- Sidebar ---- */
+.vcp-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    position: sticky;
+    top: 100px;
+}
+.vcp-side-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: 0 4px 18px rgba(16, 24, 40, 0.05);
+}
+.vcp-side-card h3 {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--va-royal);
+    margin: 0 0 16px;
+}
+.vcp-detail-list {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    margin: 0 0 16px;
+}
+.vcp-detail-list > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+}
+.vcp-detail-list dt {
+    flex: none;
+    font-size: 11.5px;
+    color: var(--text);
+    font-weight: 600;
+}
+.vcp-detail-list dd {
+    margin: 0;
+    text-align: right;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--header);
+}
+.vcp-detail-list-compact dt {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.vcp-detail-list-compact dt i {
+    color: var(--va-royal);
+    font-size: 11px;
+}
+.vcp-detail-list-compact > div {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 3px;
+}
+.vcp-detail-list-compact dd {
+    text-align: left;
+    font-weight: 600;
+    font-size: 12.5px;
+    line-height: 1.5;
+}
+.vcp-change-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px dashed var(--border);
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--va-royal);
+}
+.vcp-change-link:hover {
+    background: var(--bg);
+    border-color: var(--va-royal);
+}
+.vcp-cta-primary,
+.vcp-cta-secondary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px 18px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    font-weight: 700;
+    text-align: center;
+}
+.vcp-cta-primary {
+    background: var(--brand-gold);
+    color: var(--theme-2-dark, #2D000B);
+    box-shadow: 0 10px 24px rgba(212, 165, 44, 0.3);
+}
+.vcp-cta-primary:hover {
+    filter: brightness(1.05);
+    color: var(--theme-2-dark, #2D000B);
+}
+.vcp-cta-secondary {
+    background: #fff;
+    border: 1.5px solid var(--va-royal);
+    color: var(--va-royal);
+}
+.vcp-cta-secondary:hover {
+    background: var(--va-royal);
+    color: #fff;
+}
+
+/* ---- Support footer CTA band ---- */
+.vcp-support-cta {
+    background: var(--brand-blue-light);
+    padding: 36px 0;
+}
+.vcp-support-inner {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    flex-wrap: wrap;
+}
+.vcp-support-icon {
+    flex: none;
+    width: 54px;
+    height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--va-royal);
+    color: #fff;
+    font-size: 20px;
+}
+.vcp-support-text {
+    flex: 1;
+    min-width: 220px;
+}
+.vcp-support-text h3 {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--header);
+    margin: 0 0 4px;
+}
+.vcp-support-text p {
+    font-size: 13px;
+    color: var(--text);
+    margin: 0;
+}
+.vcp-support-actions {
+    flex: none;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.vcp-cta-whatsapp,
+.vcp-cta-book {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.vcp-cta-whatsapp {
+    background: #25D366;
+    color: #fff;
+}
+.vcp-cta-whatsapp:hover {
+    filter: brightness(0.95);
+    color: #fff;
+}
+.vcp-cta-book {
+    background: var(--va-royal);
+    color: #fff;
+}
+.vcp-cta-book:hover {
+    background: var(--va-navy);
+    color: #fff;
+}
+
+@media (max-width: 991px) {
+    .vcp-layout {
+        grid-template-columns: 1fr;
+    }
+    .vcp-sidebar {
+        position: static;
+        order: -1;
+    }
+}
+@media (max-width: 600px) {
+    .vcp-card {
+        padding: 20px 18px;
+    }
+    .vcp-doc-row {
+        flex-wrap: wrap;
+    }
+    .vcp-doc-badge {
+        margin-left: 42px;
+    }
+    .vcp-support-inner {
+        text-align: center;
+        justify-content: center;
+    }
+    .vcp-support-actions {
+        width: 100%;
+        justify-content: center;
+    }
+}

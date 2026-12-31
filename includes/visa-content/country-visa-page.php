@@ -9,6 +9,20 @@ $countryName = $page['country_name'];
 $categoryName = $page['category_name'];
 $titleBase = "{$countryName} {$categoryName}";
 
+$categoryIcon = 'fa-passport';
+foreach (VISA_CATEGORY_DEFS as $catDef) {
+    if ($catDef['slug'] === $page['category_slug']) {
+        $categoryIcon = $catDef['icon'];
+        break;
+    }
+}
+
+$requirementLevelLabels = ['mandatory' => 'Mandatory', 'conditional' => 'Conditional', 'recommended' => 'Recommended'];
+function visa_requirement_badge_class(string $level): string
+{
+    return 'visa-doc-badge-' . ($level === 'mandatory' ? 'mandatory' : ($level === 'conditional' ? 'conditional' : 'recommended'));
+}
+
 $docsStmt = $pdo->prepare('SELECT * FROM visa_documents WHERE country_visa_page_id = ? ORDER BY category, sort_order');
 $docsStmt->execute([$page['id']]);
 $documentsByCategory = [];
@@ -65,50 +79,30 @@ $page_og_title = $page['og_title'] ?: $page_title;
 $page_og_description = $page['og_description'] ?: $page_description;
 include __DIR__ . '/../header.php';
 ?>
-        <section class="breadcrumb-wrapper fix bg-cover" style="background-image: url(assets/img/inner-page/breadcrumb.jpg);">
-            <div class="shape"><img src="assets/img/inner-page/shape.png" alt="img"></div>
+        <!-- Hero: destination-specific (flag, country, category) -->
+        <section class="vcp-hero">
             <div class="container">
-                <div class="page-heading">
-                    <h1 class="breadcrumb-title"><?php echo htmlspecialchars($titleBase); ?></h1>
-                    <ul class="breadcrumb-list">
-                        <li><a href="/">Home</a></li>
-                        <li><i class="fa-solid fa-chevron-right"></i></li>
-                        <li><a href="country-list">Countries</a></li>
-                        <li><i class="fa-solid fa-chevron-right"></i></li>
-                        <li><a href="country-<?php echo htmlspecialchars($page['country_slug']); ?>"><?php echo htmlspecialchars($countryName); ?></a></li>
-                        <li><i class="fa-solid fa-chevron-right"></i></li>
-                        <li><?php echo htmlspecialchars($categoryName); ?></li>
-                    </ul>
-                </div>
-            </div>
-        </section>
-
-        <!-- Hero / overview -->
-        <section class="service-section section-padding fix section-bg-1">
-            <div class="container">
-                <div class="section-title text-center">
-                    <span class="sub-title-2 wow fadeInUp"><?php echo htmlspecialchars($page['country_flag'] ?: ''); ?> <?php echo htmlspecialchars($countryName); ?></span>
-                    <h2 class="split-text-right split-text-in-right"><?php echo htmlspecialchars($titleBase); ?></h2>
-                </div>
-                <p class="svc-lede">
-                    Apply for <?php echo htmlspecialchars($titleBase); ?> from India with professional visa assistance.
-                    <?php echo $page['intro_html'] ?: ''; ?>
+                <div class="vcp-hero-flag"><?php echo htmlspecialchars($page['country_flag'] ?: ''); ?></div>
+                <h1 class="vcp-hero-title">
+                    <?php echo htmlspecialchars($countryName); ?>
+                    <span class="vcp-hero-divider"></span>
+                    <span class="vcp-hero-category"><i class="fa-solid <?php echo htmlspecialchars($categoryIcon); ?>"></i> <?php echo htmlspecialchars($categoryName); ?></span>
+                </h1>
+                <p class="vcp-hero-subtitle">Document Checklist</p>
+                <p class="vcp-hero-lede">
+                    Complete list of documents, requirements and guidelines for <?php echo htmlspecialchars($titleBase); ?> for Indian citizens applying from India.
                 </p>
-                <div class="svc-stat-strip">
-                    <div><span class="num"><?php echo htmlspecialchars($countryName); ?></span><span class="lbl">Country</span></div>
-                    <div><span class="num"><?php echo htmlspecialchars($categoryName); ?></span><span class="lbl">Visa Type</span></div>
-                    <div><span class="num">Indian</span><span class="lbl">Passport Holder</span></div>
-                    <div><span class="num"><?php echo htmlspecialchars($page['official_visa_name'] ?: $categoryName); ?></span><span class="lbl">Official Visa Name</span></div>
-                </div>
-                <div class="mt-4 d-flex flex-wrap gap-3 justify-content-center">
-                    <a href="#eligibility" class="theme-btn style-2">Check Eligibility</a>
-                    <a href="contact" class="theme-btn" data-open-enquiry
-                       data-country="<?php echo htmlspecialchars($countryName); ?>"
-                       data-visa-type="<?php echo htmlspecialchars($categoryName); ?>"
-                       data-purpose="<?php echo htmlspecialchars($categoryName); ?> &ndash; <?php echo htmlspecialchars($countryName); ?>">Start Visa Enquiry <i class="fa-solid fa-arrow-right"></i></a>
-                    <a href="#documents" class="theme-btn style-2">Document Checklist</a>
-                    <a href="tel:+917844819819" class="theme-btn style-2">Talk to a Consultant</a>
-                </div>
+                <ul class="vcp-breadcrumb-list">
+                    <li><a href="/">Home</a></li>
+                    <li><i class="fa-solid fa-chevron-right"></i></li>
+                    <li><a href="country-list">Countries</a></li>
+                    <li><i class="fa-solid fa-chevron-right"></i></li>
+                    <li><a href="country-<?php echo htmlspecialchars($page['country_slug']); ?>"><?php echo htmlspecialchars($countryName); ?></a></li>
+                    <li><i class="fa-solid fa-chevron-right"></i></li>
+                    <li><?php echo htmlspecialchars($categoryName); ?></li>
+                    <li><i class="fa-solid fa-chevron-right"></i></li>
+                    <li>Checklist</li>
+                </ul>
             </div>
         </section>
 
@@ -124,179 +118,168 @@ include __DIR__ . '/../header.php';
             </div>
         </nav>
 
-        <!-- Quick visa information -->
+        <!-- Horizontal section-tab navigation -->
+        <nav class="vcp-tab-nav" aria-label="Checklist page sections">
+            <a href="#documents" class="vcp-tab is-active"><i class="fa-solid fa-clipboard-list"></i> Document Checklist</a>
+            <a href="#eligibility" class="vcp-tab"><i class="fa-solid fa-circle-info"></i> Visa Requirements</a>
+            <a href="#process" class="vcp-tab"><i class="fa-solid fa-layer-group"></i> Application Process</a>
+            <a href="#key-info" class="vcp-tab"><i class="fa-solid fa-clock"></i> Processing Time</a>
+            <a href="#fees" class="vcp-tab"><i class="fa-solid fa-coins"></i> Visa Fees</a>
+            <a href="#visa-faq" class="vcp-tab"><i class="fa-solid fa-circle-question"></i> FAQs</a>
+        </nav>
+
+        <!-- Main two-column layout: checklist + eligibility + process + fees + faqs (left), application details + key info (right) -->
         <section class="section-padding fix">
             <div class="container">
-                <div class="section-title text-center">
-                    <span class="sub-title-2 wow fadeInUp">At A Glance</span>
-                    <h2 class="split-text-right split-text-in-right">Quick Visa Information</h2>
-                </div>
-                <div class="visa-info-card">
-                    <div><label>Visa Type</label><span><?php echo htmlspecialchars($categoryName); ?></span></div>
-                    <div><label>Official Visa Name</label><span><?php echo htmlspecialchars(visa_field_or_fallback($page['official_visa_name'])); ?></span></div>
-                    <?php if ($page['visa_subclass_code']): ?>
-                    <div><label>Subclass / Category Code</label><span><?php echo htmlspecialchars($page['visa_subclass_code']); ?></span></div>
-                    <?php endif; ?>
-                    <div><label>Typical Stay</label><span><?php echo htmlspecialchars(visa_field_or_fallback($page['typical_stay'])); ?></span></div>
-                    <div><label>Entry Type</label><span><?php echo htmlspecialchars(visa_field_or_fallback($page['entry_type'])); ?></span></div>
-                    <div><label>Processing Time</label><span><?php echo htmlspecialchars(visa_field_or_fallback($page['processing_time_text'], 'Check current official requirements before applying.')); ?></span></div>
-                    <div><label>Visa Validity</label><span><?php echo htmlspecialchars(visa_field_or_fallback($page['validity_text'])); ?></span></div>
-                    <div><label>Application Method</label><span><?php echo htmlspecialchars(visa_field_or_fallback($page['application_method'])); ?></span></div>
-                    <div><label>Interview Required</label><span><?php echo htmlspecialchars(visa_field_or_fallback($page['interview_required'])); ?></span></div>
-                    <div><label>Biometric Requirement</label><span><?php echo htmlspecialchars(visa_field_or_fallback($page['biometric_required'])); ?></span></div>
-                    <div><label>Approx. Government Fee</label><span><?php echo htmlspecialchars(visa_field_or_fallback($page['government_fee_text'], 'Check current official fee before applying.')); ?></span></div>
-                    <div><label>Application Centre</label><span><?php echo htmlspecialchars(visa_field_or_fallback($page['application_centre'])); ?></span></div>
-                    <div><label>Official Immigration Authority</label><span><?php if ($page['authority_url']): ?><a href="<?php echo htmlspecialchars($page['authority_url']); ?>" target="_blank" rel="noopener nofollow"><?php echo htmlspecialchars(visa_field_or_fallback($page['authority_name'])); ?></a><?php else: echo htmlspecialchars(visa_field_or_fallback($page['authority_name'])); endif; ?></span></div>
-                </div>
-                <p class="visa-info-note">Information above reflects the visa category in general. Exact requirements can vary by applicant profile &mdash; where details vary, this is noted rather than assumed.</p>
-            </div>
-        </section>
+                <div class="vcp-layout">
+                    <div class="vcp-main">
 
-        <!-- Eligibility -->
-        <?php if ($page['eligibility_html']): ?>
-        <section id="eligibility" class="section-padding fix section-bg-1">
-            <div class="container">
-                <div class="section-title text-center">
-                    <span class="sub-title-2 wow fadeInUp">Eligibility</span>
-                    <h2 class="split-text-right split-text-in-right">Who Can Apply for <?php echo htmlspecialchars($titleBase); ?>?</h2>
-                </div>
-                <div class="svc-lede" style="text-align:left;max-width:900px;">
-                    <?php echo $page['eligibility_html']; ?>
-                </div>
-            </div>
-        </section>
-        <?php endif; ?>
-
-        <!-- Documents -->
-        <section id="documents" class="section-padding fix">
-            <div class="container">
-                <div class="section-title text-center">
-                    <span class="sub-title-2 wow fadeInUp">Document Checklist</span>
-                    <h2 class="split-text-right split-text-in-right">Documents You'll Need</h2>
-                </div>
-                <?php if ($documentsByCategory): ?>
-                <div class="visa-doc-groups">
-                    <?php foreach ($docCategoryOrder as $catLabel): if (empty($documentsByCategory[$catLabel])) continue; ?>
-                    <div class="visa-doc-group">
-                        <h4><?php echo htmlspecialchars($catLabel); ?></h4>
-                        <div class="svc-checklist">
-                            <?php foreach ($documentsByCategory[$catLabel] as $doc): ?>
-                            <div class="svc-checklist-item"><div class="tick"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></div><span class="txt"><?php echo htmlspecialchars($doc['label']); ?></span></div>
-                            <?php endforeach; ?>
-                        </div>
-                    </div>
-                    <?php endforeach; ?>
-                </div>
-                <?php else: ?>
-                <p class="svc-lede">Document checklist for this visa category is being finalised. Contact us for the current requirements.</p>
-                <?php endif; ?>
-            </div>
-        </section>
-
-        <!-- Application process -->
-        <section class="section-padding fix section-bg-1">
-            <div class="container">
-                <div class="section-title text-center">
-                    <span class="sub-title-2 wow fadeInUp">Step By Step</span>
-                    <h2 class="split-text-right split-text-in-right">Application Process</h2>
-                </div>
-                <div class="svc-steps">
-                    <?php foreach ($steps as $i => $step): ?>
-                    <div class="svc-step-row">
-                        <div class="svc-step-marker"><div class="svc-step-num"><?php echo $i + 1; ?></div><div class="svc-step-line"></div></div>
-                        <div class="svc-step-body"><h3><?php echo htmlspecialchars($step['title']); ?></h3><p><?php echo htmlspecialchars($step['description']); ?></p></div>
-                    </div>
-                    <?php endforeach; ?>
-                </div>
-            </div>
-        </section>
-
-        <!-- Fees -->
-        <section class="section-padding fix">
-            <div class="container">
-                <div class="section-title text-center">
-                    <span class="sub-title-2 wow fadeInUp">Visa Fees</span>
-                    <h2 class="split-text-right split-text-in-right"><?php echo htmlspecialchars($titleBase); ?> Fees</h2>
-                </div>
-                <div class="visa-fee-cols">
-                    <div class="visa-fee-col">
-                        <h4>Government / Application Fees</h4>
-                        <?php if ($govFees): foreach ($govFees as $f): ?>
-                        <div class="visa-fee-row"><span><?php echo htmlspecialchars($f['label']); ?></span><strong><?php echo htmlspecialchars($f['amount_display']); ?></strong></div>
-                        <?php endforeach; else: ?>
-                        <p class="visa-info-note">Check current official fee before applying.</p>
-                        <?php endif; ?>
-                    </div>
-                    <div class="visa-fee-col">
-                        <h4>Visa Agency Service Fee</h4>
-                        <?php if ($serviceFees): foreach ($serviceFees as $f): ?>
-                        <div class="visa-fee-row"><span><?php echo htmlspecialchars($f['label']); ?></span><strong><?php echo htmlspecialchars($f['amount_display']); ?></strong></div>
-                        <?php endforeach; else: ?>
-                        <p class="visa-info-note">Contact us for our current service fee for this visa category.</p>
-                        <?php endif; ?>
-                    </div>
-                </div>
-                <p class="visa-info-note">Visa fees may change without notice. Applicants should verify the latest fee with the relevant government authority before submission.</p>
-            </div>
-        </section>
-
-        <!-- Authority -->
-        <section class="section-padding fix section-bg-1">
-            <div class="container">
-                <div class="section-title text-center">
-                    <span class="sub-title-2 wow fadeInUp">Where It's Decided</span>
-                    <h2 class="split-text-right split-text-in-right">Official Immigration Authority</h2>
-                </div>
-                <div class="visa-info-card" style="max-width:640px;margin:0 auto;">
-                    <div><label>Authority</label><span><?php echo htmlspecialchars(visa_field_or_fallback($page['authority_name'])); ?></span></div>
-                    <?php if ($page['authority_url']): ?>
-                    <div><label>Official Website</label><span><a href="<?php echo htmlspecialchars($page['authority_url']); ?>" target="_blank" rel="noopener nofollow"><?php echo htmlspecialchars($page['authority_url']); ?></a></span></div>
-                    <?php endif; ?>
-                    <div><label>Application Centre</label><span><?php echo htmlspecialchars(visa_field_or_fallback($page['application_centre'])); ?></span></div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Indian applicant information -->
-        <?php if ($page['indian_applicant_html']): ?>
-        <section class="section-padding fix">
-            <div class="container">
-                <div class="section-title text-center">
-                    <span class="sub-title-2 wow fadeInUp">For Indian Citizens</span>
-                    <h2 class="split-text-right split-text-in-right"><?php echo htmlspecialchars($titleBase); ?> for Indian Citizens</h2>
-                </div>
-                <div class="svc-lede" style="text-align:left;max-width:900px;">
-                    <?php echo $page['indian_applicant_html']; ?>
-                </div>
-            </div>
-        </section>
-        <?php endif; ?>
-
-        <!-- FAQs -->
-        <?php if ($faqs): ?>
-        <section id="visa-faq" class="section-padding fix section-bg-1">
-            <div class="container">
-                <div class="row g-5 align-items-start">
-                    <div class="col-lg-4">
-                        <div class="section-title mb-0">
-                            <span class="sub-title-2 wow fadeInUp">FAQs</span>
-                            <h2 class="split-text-right split-text-in-right"><?php echo htmlspecialchars($titleBase); ?>, Answered</h2>
-                        </div>
-                    </div>
-                    <div class="col-lg-8">
-                        <div class="faq-accordion">
-                            <?php foreach ($faqs as $i => $faq): ?>
-                            <div class="faq-item<?php echo $i === 0 ? ' active' : ''; ?>">
-                                <div class="faq-question"><?php echo htmlspecialchars($faq['question']); ?> <i class="fa-solid fa-plus"></i></div>
-                                <div class="faq-answer"><p><?php echo $faq['answer']; ?></p></div>
+                        <!-- Documents -->
+                        <div id="documents" class="vcp-card">
+                            <div class="vcp-card-head">
+                                <div>
+                                    <h2><?php echo htmlspecialchars($categoryName); ?> &ndash; Required Documents</h2>
+                                    <p>Documents to be submitted for a <?php echo htmlspecialchars($titleBase); ?> (Indian passport, applying from India).</p>
+                                </div>
+                                <?php if ($page['last_reviewed_date']): ?>
+                                <span class="vcp-updated-badge"><i class="fa-solid fa-calendar-check"></i> Last Updated: <?php echo htmlspecialchars(date('d M Y', strtotime($page['last_reviewed_date']))); ?></span>
+                                <?php endif; ?>
+                            </div>
+                            <?php if ($documentsByCategory): ?>
+                            <?php foreach ($docCategoryOrder as $catLabel): if (empty($documentsByCategory[$catLabel])) continue; ?>
+                            <h4 class="vcp-doc-group-title"><?php echo htmlspecialchars($catLabel); ?></h4>
+                            <?php foreach ($documentsByCategory[$catLabel] as $doc): $reqLevel = $doc['requirement_level'] ?: 'mandatory'; ?>
+                            <div class="vcp-doc-row">
+                                <div class="vcp-doc-icon"><i class="fa-solid fa-file-lines"></i></div>
+                                <div class="vcp-doc-text"><?php echo htmlspecialchars($doc['label']); ?></div>
+                                <span class="vcp-doc-badge <?php echo visa_requirement_badge_class($reqLevel); ?>"><?php echo htmlspecialchars($requirementLevelLabels[$reqLevel] ?? 'Mandatory'); ?></span>
                             </div>
                             <?php endforeach; ?>
+                            <?php endforeach; ?>
+                            <p class="vcp-doc-footnote"><i class="fa-solid fa-circle-info"></i> The embassy/consulate may ask for additional documents based on your profile or travel purpose.</p>
+                            <?php else: ?>
+                            <p class="svc-lede">Document checklist for this visa category is being finalised. <a href="contact" data-open-enquiry data-country="<?php echo htmlspecialchars($countryName); ?>" data-visa-type="<?php echo htmlspecialchars($categoryName); ?>">Contact us</a> for the current requirements &mdash; we never substitute another category's checklist here.</p>
+                            <?php endif; ?>
                         </div>
+
+                        <!-- Eligibility / Visa Requirements -->
+                        <?php if ($page['eligibility_html'] || $page['indian_applicant_html']): ?>
+                        <div id="eligibility" class="vcp-card">
+                            <div class="vcp-card-head"><div><h2>Who Can Apply for <?php echo htmlspecialchars($titleBase); ?>?</h2></div></div>
+                            <?php if ($page['eligibility_html']): ?>
+                            <div class="vcp-prose"><?php echo $page['eligibility_html']; ?></div>
+                            <?php endif; ?>
+                            <?php if ($page['indian_applicant_html']): ?>
+                            <h4 class="vcp-doc-group-title">For Indian Citizens</h4>
+                            <div class="vcp-prose"><?php echo $page['indian_applicant_html']; ?></div>
+                            <?php endif; ?>
+                        </div>
+                        <?php endif; ?>
+
+                        <!-- Application process -->
+                        <div id="process" class="vcp-card">
+                            <div class="vcp-card-head"><div><h2>Application Process</h2></div></div>
+                            <div class="svc-steps">
+                                <?php foreach ($steps as $i => $step): ?>
+                                <div class="svc-step-row">
+                                    <div class="svc-step-marker"><div class="svc-step-num"><?php echo $i + 1; ?></div><div class="svc-step-line"></div></div>
+                                    <div class="svc-step-body"><h3><?php echo htmlspecialchars(html_entity_decode($step['title'])); ?></h3><p><?php echo htmlspecialchars(html_entity_decode($step['description'])); ?></p></div>
+                                </div>
+                                <?php endforeach; ?>
+                            </div>
+                        </div>
+
+                        <!-- Fees -->
+                        <div id="fees" class="vcp-card">
+                            <div class="vcp-card-head"><div><h2><?php echo htmlspecialchars($titleBase); ?> Fees</h2></div></div>
+                            <div class="visa-fee-cols">
+                                <div class="visa-fee-col">
+                                    <h4>Government / Application Fees</h4>
+                                    <?php if ($govFees): foreach ($govFees as $f): ?>
+                                    <div class="visa-fee-row"><span><?php echo htmlspecialchars($f['label']); ?></span><strong><?php echo htmlspecialchars($f['amount_display']); ?></strong></div>
+                                    <?php endforeach; else: ?>
+                                    <p class="visa-info-note">Check current official fee before applying.</p>
+                                    <?php endif; ?>
+                                </div>
+                                <div class="visa-fee-col">
+                                    <h4>Visa Agency Service Fee</h4>
+                                    <?php if ($serviceFees): foreach ($serviceFees as $f): ?>
+                                    <div class="visa-fee-row"><span><?php echo htmlspecialchars($f['label']); ?></span><strong><?php echo htmlspecialchars($f['amount_display']); ?></strong></div>
+                                    <?php endforeach; else: ?>
+                                    <p class="visa-info-note">Contact us for our current service fee for this visa category.</p>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
+                            <p class="visa-info-note">Visa fees may change without notice. Applicants should verify the latest fee with the relevant government authority before submission.</p>
+                        </div>
+
+                        <!-- FAQs -->
+                        <?php if ($faqs): ?>
+                        <div id="visa-faq" class="vcp-card">
+                            <div class="vcp-card-head"><div><h2>Frequently Asked Questions &ndash; <?php echo htmlspecialchars($titleBase); ?></h2></div></div>
+                            <div class="faq-accordion">
+                                <?php foreach ($faqs as $i => $faq): ?>
+                                <div class="faq-item<?php echo $i === 0 ? ' active' : ''; ?>">
+                                    <div class="faq-question"><?php echo htmlspecialchars($faq['question']); ?> <i class="fa-solid fa-plus"></i></div>
+                                    <div class="faq-answer"><p><?php echo $faq['answer']; ?></p></div>
+                                </div>
+                                <?php endforeach; ?>
+                            </div>
+                        </div>
+                        <?php endif; ?>
+                    </div>
+
+                    <aside class="vcp-sidebar">
+                        <div class="vcp-side-card">
+                            <h3><i class="fa-solid fa-id-card"></i> Your Application Details</h3>
+                            <dl class="vcp-detail-list">
+                                <div><dt>Destination Country</dt><dd><?php echo htmlspecialchars($page['country_flag'] ?: ''); ?> <?php echo htmlspecialchars($countryName); ?></dd></div>
+                                <div><dt>Visa Category</dt><dd><?php echo htmlspecialchars($categoryName); ?></dd></div>
+                                <div><dt>Nationality</dt><dd>&#127470;&#127475; Indian</dd></div>
+                                <div><dt>Applying From</dt><dd>&#127470;&#127475; India</dd></div>
+                                <div><dt>Application Authority</dt><dd><?php echo htmlspecialchars(visa_field_or_fallback($page['authority_name'])); ?></dd></div>
+                            </dl>
+                            <a href="index#visa-search" class="vcp-change-link"><i class="fa-solid fa-pen"></i> Change Application Details</a>
+                        </div>
+
+                        <a href="visa-checklist-pdf?country=<?php echo urlencode($page['country_slug']); ?>&amp;category=<?php echo urlencode($page['category_slug']); ?>" class="vcp-cta-primary"><i class="fa-solid fa-download"></i> Download <?php echo htmlspecialchars($categoryName); ?> Checklist (PDF)</a>
+                        <a href="contact" class="vcp-cta-secondary" data-open-enquiry
+                           data-country="<?php echo htmlspecialchars($countryName); ?>"
+                           data-visa-type="<?php echo htmlspecialchars($categoryName); ?>"
+                           data-purpose="<?php echo htmlspecialchars($categoryName); ?> &ndash; <?php echo htmlspecialchars($countryName); ?>"><i class="fa-solid fa-paper-plane"></i> Enquire for <?php echo htmlspecialchars($titleBase); ?></a>
+
+                        <div id="key-info" class="vcp-side-card">
+                            <h3><i class="fa-solid fa-circle-info"></i> Key Information</h3>
+                            <dl class="vcp-detail-list vcp-detail-list-compact">
+                                <div><dt><i class="fa-solid fa-clock"></i> Processing Time</dt><dd><?php echo htmlspecialchars(visa_field_or_fallback($page['processing_time_text'], 'Not available &mdash; confirm with the authority before applying.')); ?></dd></div>
+                                <div><dt><i class="fa-solid fa-coins"></i> Official Government Fee</dt><dd><?php echo htmlspecialchars(visa_field_or_fallback($page['government_fee_text'], 'Not available &mdash; confirm with the authority before applying.')); ?></dd></div>
+                                <div><dt><i class="fa-solid fa-right-left"></i> Entry Type</dt><dd><?php echo htmlspecialchars(visa_field_or_fallback($page['entry_type'])); ?></dd></div>
+                                <div><dt><i class="fa-solid fa-hourglass-half"></i> Validity</dt><dd><?php echo htmlspecialchars(visa_field_or_fallback($page['validity_text'])); ?></dd></div>
+                                <div><dt><i class="fa-solid fa-calendar-day"></i> Typical Stay</dt><dd><?php echo htmlspecialchars(visa_field_or_fallback($page['typical_stay'])); ?></dd></div>
+                            </dl>
+                            <p class="visa-info-note">*Fees shown are official government fees; agency service charges are separate and listed in the Visa Fees section. Information above is general and can vary by applicant profile.</p>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+        </section>
+
+        <!-- Support footer CTA -->
+        <section class="vcp-support-cta">
+            <div class="container">
+                <div class="vcp-support-inner">
+                    <div class="vcp-support-icon"><i class="fa-solid fa-headset"></i></div>
+                    <div class="vcp-support-text">
+                        <h3>Need Help with Your <?php echo htmlspecialchars($titleBase); ?>?</h3>
+                        <p>Our visa experts are here to guide you with document preparation, application and embassy coordination.</p>
+                    </div>
+                    <div class="vcp-support-actions">
+                        <a href="<?php echo htmlspecialchars($site_whatsapp_url); ?>" target="_blank" rel="noopener" class="vcp-cta-whatsapp"><i class="fa-brands fa-whatsapp"></i> Chat on WhatsApp</a>
+                        <a href="visa-appointment" class="vcp-cta-book"><i class="fa-solid fa-calendar-check"></i> Book a Consultation</a>
                     </div>
                 </div>
             </div>
         </section>
-        <?php endif; ?>
 
         <!-- Related destinations -->
         <section class="section-padding fix">
@@ -333,12 +316,6 @@ include __DIR__ . '/../header.php';
                     <?php endforeach; ?>
                 </p>
                 <?php endif; ?>
-
-                <div class="text-center mt-5">
-                    <a href="contact" class="theme-btn" data-open-enquiry
-                       data-country="<?php echo htmlspecialchars($countryName); ?>"
-                       data-visa-type="<?php echo htmlspecialchars($categoryName); ?>">Start Your <?php echo htmlspecialchars($titleBase); ?> Enquiry <i class="fa-solid fa-arrow-right"></i></a>
-                </div>
             </div>
         </section>
 
