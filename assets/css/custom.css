@@ -1156,17 +1156,12 @@
     visibility: visible !important;
     opacity: 1 !important;
 }
-@media (max-width: 1550px) {
-    .mega-panel-visa-services,
-    .mega-panel-countries,
-    .mega-panel-locations,
-    .mega-panel-apostille,
-    .mega-panel-forex,
-    .mega-panel-resources,
-    .mega-panel-company {
-        width: 680px !important;
-    }
-}
+/* Below 1550px the panel still follows the base min(94vw, 1600px) rule
+   above (no override here): a fixed 680px at this range used to leave
+   a wide gap of visible page background to the panel's right on common
+   laptop viewports (1280-1550px), which a pure overflow check never
+   catches since nothing overflows -- it only showed up on a real
+   screenshot. */
 .mega-panel-inner-visa {
     display: grid;
     grid-template-columns: 1.05fr 1fr 1.05fr 0.95fr;
