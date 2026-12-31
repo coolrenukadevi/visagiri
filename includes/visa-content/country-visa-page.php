@@ -57,7 +57,7 @@ $relatedStmt = $pdo->prepare("SELECT c2.name, c2.slug, c2.flag, cvp2.page_slug
 $relatedStmt->execute([$page['vc_id'], $page['c_id']]);
 $relatedDestinations = $relatedStmt->fetchAll(PDO::FETCH_ASSOC);
 
-$pageUrl = 'https://visaagency.in/' . visa_country_page_url($page['page_slug']);
+$pageUrl = 'https://visaagency.in' . visa_category_page_url($page['country_slug'], $page['category_slug']);
 $page_title = $page['seo_title'] ?: "{$titleBase} from India | Requirements, Documents &amp; Application";
 $page_description = $page['meta_description'] ?: "Apply for {$titleBase} from India. Check eligibility, documents, application process, fees, processing information and visa assistance.";
 $page_canonical = $pageUrl;
@@ -75,7 +75,7 @@ include __DIR__ . '/../header.php';
                         <li><i class="fa-solid fa-chevron-right"></i></li>
                         <li><a href="country-list">Countries</a></li>
                         <li><i class="fa-solid fa-chevron-right"></i></li>
-                        <li><a href="<?php echo htmlspecialchars(visa_country_url($page['country_slug'])); ?>"><?php echo htmlspecialchars($countryName); ?></a></li>
+                        <li><a href="country-<?php echo htmlspecialchars($page['country_slug']); ?>"><?php echo htmlspecialchars($countryName); ?></a></li>
                         <li><i class="fa-solid fa-chevron-right"></i></li>
                         <li><?php echo htmlspecialchars($categoryName); ?></li>
                     </ul>
@@ -101,12 +101,12 @@ include __DIR__ . '/../header.php';
                     <div><span class="num"><?php echo htmlspecialchars($page['official_visa_name'] ?: $categoryName); ?></span><span class="lbl">Official Visa Name</span></div>
                 </div>
                 <div class="mt-4 d-flex flex-wrap gap-3 justify-content-center">
-                    <a href="<?php echo htmlspecialchars(visa_country_page_url($page['page_slug'])); ?>#eligibility" class="theme-btn style-2">Check Eligibility</a>
+                    <a href="#eligibility" class="theme-btn style-2">Check Eligibility</a>
                     <a href="contact" class="theme-btn" data-open-enquiry
                        data-country="<?php echo htmlspecialchars($countryName); ?>"
                        data-visa-type="<?php echo htmlspecialchars($categoryName); ?>"
                        data-purpose="<?php echo htmlspecialchars($categoryName); ?> &ndash; <?php echo htmlspecialchars($countryName); ?>">Start Visa Enquiry <i class="fa-solid fa-arrow-right"></i></a>
-                    <a href="<?php echo htmlspecialchars(visa_country_page_url($page['page_slug'])); ?>#documents" class="theme-btn style-2">Document Checklist</a>
+                    <a href="#documents" class="theme-btn style-2">Document Checklist</a>
                     <a href="tel:+917844819819" class="theme-btn style-2">Talk to a Consultant</a>
                 </div>
             </div>
@@ -116,7 +116,7 @@ include __DIR__ . '/../header.php';
             <div class="svc-sibling-inner">
                 <?php foreach ($siblingCategories as $sib): ?>
                     <?php if ($sib['page_slug']): ?>
-                    <a href="<?php echo htmlspecialchars(visa_country_page_url($sib['page_slug'])); ?>" class="<?php echo $sib['slug'] === $page['category_slug'] ? 'current' : ''; ?>"><?php echo htmlspecialchars($countryName . ' ' . $sib['name']); ?></a>
+                    <a href="<?php echo htmlspecialchars(visa_category_page_url($page['country_slug'], $sib['slug'])); ?>" class="<?php echo $sib['slug'] === $page['category_slug'] ? 'current' : ''; ?>"><?php echo htmlspecialchars($countryName . ' ' . $sib['name']); ?></a>
                     <?php else: ?>
                     <span class="is-soon" style="opacity:.45;padding:0 10px;"><?php echo htmlspecialchars($countryName . ' ' . $sib['name']); ?></span>
                     <?php endif; ?>
@@ -307,14 +307,14 @@ include __DIR__ . '/../header.php';
                 <?php if ($relatedDestinations): ?>
                 <div class="country-explorer-grid country-nav-grid mb-4">
                     <?php foreach ($relatedDestinations as $rd): ?>
-                    <a href="<?php echo htmlspecialchars(visa_country_page_url($rd['page_slug'])); ?>" class="country-chip">
+                    <a href="<?php echo htmlspecialchars(visa_category_page_url($rd['slug'], $page['category_slug'])); ?>" class="country-chip">
                         <span class="flag"><?php echo htmlspecialchars($rd['flag'] ?: ''); ?></span>
                         <span><?php echo htmlspecialchars($rd['name']); ?> <?php echo htmlspecialchars($categoryName); ?></span>
                     </a>
                     <?php endforeach; ?>
                 </div>
                 <?php else: ?>
-                <p class="svc-lede">More <?php echo htmlspecialchars($categoryName); ?> destinations are being added. <a href="<?php echo htmlspecialchars(visa_country_url($page['country_slug'])); ?>">View all <?php echo htmlspecialchars($countryName); ?> visa categories &rarr;</a></p>
+                <p class="svc-lede">More <?php echo htmlspecialchars($categoryName); ?> destinations are being added. <a href="country-<?php echo htmlspecialchars($page['country_slug']); ?>">View all <?php echo htmlspecialchars($countryName); ?> visa categories &rarr;</a></p>
                 <?php endif; ?>
 
                 <div class="compliance-note mt-4">
@@ -383,7 +383,7 @@ $breadcrumbLd = [
     'itemListElement' => [
         ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => 'https://visaagency.in/'],
         ['@type' => 'ListItem', 'position' => 2, 'name' => 'Countries', 'item' => 'https://visaagency.in/country-list'],
-        ['@type' => 'ListItem', 'position' => 3, 'name' => $countryName, 'item' => 'https://visaagency.in/' . visa_country_url($page['country_slug'])],
+        ['@type' => 'ListItem', 'position' => 3, 'name' => $countryName, 'item' => 'https://visaagency.in/country-' . $page['country_slug']],
         ['@type' => 'ListItem', 'position' => 4, 'name' => $titleBase, 'item' => $pageUrl],
     ],
 ];

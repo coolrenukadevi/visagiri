@@ -78,6 +78,8 @@ document.addEventListener('DOMContentLoaded', function () {
             var visaType = trigger.getAttribute('data-visa-type');
             var purpose = trigger.getAttribute('data-purpose');
             var service = trigger.getAttribute('data-service');
+            var nationality = trigger.getAttribute('data-nationality');
+            var countryResidence = trigger.getAttribute('data-country-residence');
             if (country) {
                 var countrySelect = document.getElementById('enqDestinationCountry');
                 if (countrySelect) { countrySelect.value = country; }
@@ -93,6 +95,14 @@ document.addEventListener('DOMContentLoaded', function () {
             if (service) {
                 var serviceSelect = document.getElementById('enqServiceRequired');
                 if (serviceSelect) { serviceSelect.value = service; }
+            }
+            if (nationality) {
+                var nationalitySelect = document.getElementById('enqNationality');
+                if (nationalitySelect) { nationalitySelect.value = nationality; }
+            }
+            if (countryResidence) {
+                var residenceSelect = document.getElementById('enqCountryResidence');
+                if (residenceSelect) { residenceSelect.value = countryResidence; }
             }
         }
         applyServiceVisibility();

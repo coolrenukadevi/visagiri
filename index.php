@@ -30,31 +30,30 @@ include __DIR__ . '/includes/header-home.php';
                         </div>
                     </div>
                     <form id="visa-search-form" class="hr-hvs-fields" autocomplete="off">
-                        <div class="hr-hvs-field">
+                        <div class="hr-hvs-field hr-hvs-field-autocomplete" id="vsw-nationality-field">
+                            <i class="fa-solid fa-passport"></i>
+                            <div>
+                                <label for="vsw-nationality-input">Nationality</label>
+                                <input type="text" id="vsw-nationality-input" placeholder="Select Nationality" value="India">
+                                <input type="hidden" id="vsw-nationality-slug" value="india">
+                                <div id="vsw-nationality-results" class="vsw-autocomplete-results" hidden></div>
+                            </div>
+                        </div>
+                        <div class="hr-hvs-field hr-hvs-field-autocomplete" id="vsw-applying-field">
                             <i class="fa-solid fa-location-dot"></i>
                             <div>
-                                <label for="vsw-passport">Current Location</label>
-                                <select id="vsw-passport">
-                                    <option value="india" selected>India &#x1F1EE;&#x1F1F3;</option>
-                                    <option value="uae">UAE &#x1F1E6;&#x1F1EA;</option>
-                                    <option value="saudi-arabia">Saudi Arabia &#x1F1F8;&#x1F1E6;</option>
-                                    <option value="qatar">Qatar &#x1F1F6;&#x1F1E6;</option>
-                                    <option value="kuwait">Kuwait &#x1F1F0;&#x1F1FC;</option>
-                                    <option value="oman">Oman &#x1F1F4;&#x1F1F2;</option>
-                                    <option value="bahrain">Bahrain &#x1F1E7;&#x1F1ED;</option>
-                                    <option value="singapore">Singapore &#x1F1F8;&#x1F1EC;</option>
-                                    <option value="united-states">United States &#x1F1FA;&#x1F1F8;</option>
-                                    <option value="united-kingdom">United Kingdom &#x1F1EC;&#x1F1E7;</option>
-                                    <option value="canada">Canada &#x1F1E8;&#x1F1E6;</option>
-                                    <option value="australia">Australia &#x1F1E6;&#x1F1FA;</option>
-                                </select>
+                                <label for="vsw-applying-input">Applying From <span class="hr-req">*</span></label>
+                                <input type="text" id="vsw-applying-input" placeholder="Select Country" autocomplete="off">
+                                <input type="hidden" id="vsw-applying-slug">
+                                <div id="vsw-applying-results" class="vsw-autocomplete-results" hidden></div>
+                                <span class="vsw-field-error" id="vsw-applying-error"></span>
                             </div>
                         </div>
                         <div class="hr-hvs-field hr-hvs-field-autocomplete vsw-field-autocomplete">
                             <i class="fa-solid fa-earth-americas"></i>
                             <div>
-                                <label for="vsw-country-input">Destination Country</label>
-                                <input type="text" id="vsw-country-input" placeholder="Select Country" required>
+                                <label for="vsw-country-input">Destination <span class="hr-req">*</span></label>
+                                <input type="text" id="vsw-country-input" placeholder="Select Country">
                                 <input type="hidden" id="vsw-country-slug" name="country_slug">
                                 <div id="vsw-country-results" class="vsw-autocomplete-results" hidden></div>
                                 <span class="vsw-field-error" id="vsw-country-error"></span>
@@ -63,7 +62,7 @@ include __DIR__ . '/includes/header-home.php';
                         <div class="hr-hvs-field hr-hvs-field-dropdown">
                             <i class="fa-solid fa-layer-group"></i>
                             <div>
-                                <label for="vsw-purpose-trigger">Visa Category</label>
+                                <label for="vsw-purpose-trigger">Category <span class="hr-req">*</span></label>
                                 <button type="button" id="vsw-purpose-trigger" class="hr-hvs-dropdown-trigger">
                                     <span id="vsw-purpose-label"><?php echo htmlspecialchars(VISA_CATEGORY_DEFS[0]['name']); ?></span>
                                     <i class="fa-solid fa-chevron-down"></i>
@@ -78,13 +77,22 @@ include __DIR__ . '/includes/header-home.php';
                                     <option value="<?php echo htmlspecialchars($cat['slug']); ?>"><?php echo htmlspecialchars($cat['name']); ?></option>
                                     <?php endforeach; ?>
                                 </select>
+                                <span class="vsw-field-error" id="vsw-purpose-error"></span>
                             </div>
                         </div>
                         <button type="submit" class="hr-hvs-submit"><i class="fa-solid fa-magnifying-glass"></i> Find Visa Requirements <i class="fa-solid fa-arrow-right"></i></button>
                     </form>
-                    <div id="vsw-result" class="vsw-result"></div>
                     <script>window.VSW_COUNTRIES = <?php echo json_encode($vswCountries, JSON_UNESCAPED_SLASHES); ?>;</script>
                 </div>
+
+                <!-- Siblings of .hr-hero-v2-search, not children -- that container is
+                     display:flex (row), so these would otherwise be laid out as flex
+                     items beside the form instead of stacking below it. -->
+                <div id="vsw-authority" class="vsw-authority" hidden>
+                    <i class="fa-solid fa-building-columns"></i>
+                    <div><strong>Application Authority</strong><span id="vsw-authority-text"></span></div>
+                </div>
+                <div id="vsw-result" class="vsw-result"></div>
 
                 <div class="hr-hero-v2-stats">
                     <span><i class="fa-solid fa-earth-americas"></i> <?php echo count($VISA_AGENCY_COUNTRIES); ?>+ Destination Countries</span>

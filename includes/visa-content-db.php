@@ -822,6 +822,41 @@ function visa_page_slug(string $countrySlug, string $categorySlug): string
     return $countrySlug . '-' . $categorySlug;
 }
 
+/**
+ * Canonical URL for a country x visa-category page, e.g. /japan/tourist-visa
+ * -- served by visa-category-page.php, not the retired /countries/{slug}
+ * system that visa_country_page_url() still builds for (that one always
+ * 301-redirects to the /country-{slug} hub, see countries.php).
+ */
+function visa_category_page_url(string $countrySlug, string $categorySlug): string
+{
+    return '/' . $countrySlug . '/' . $categorySlug;
+}
+
+/**
+ * Confirms a country x visa-category route actually exists (published) before
+ * returning anything -- callers must treat a null return as "no route", not
+ * silently fall back to a country-hub anchor link.
+ */
+function visa_resolve_category_route(PDO $pdo, string $countrySlug, string $categorySlug): ?array
+{
+    $stmt = $pdo->prepare("SELECT c.name AS country_name, vc.name AS category_name
+        FROM country_visa_pages cvp
+        JOIN countries c ON c.id = cvp.country_id
+        JOIN visa_categories vc ON vc.id = cvp.visa_category_id
+        WHERE c.slug = ? AND vc.slug = ? AND c.is_active = 1 AND cvp.status = 'published'");
+    $stmt->execute([$countrySlug, $categorySlug]);
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+    if (!$row) {
+        return null;
+    }
+    return [
+        'url' => visa_category_page_url($countrySlug, $categorySlug),
+        'country_name' => $row['country_name'],
+        'category_name' => $row['category_name'],
+    ];
+}
+
 function visa_page_status_class(string $status): string
 {
     return 'status-' . str_replace('_', '-', $status);

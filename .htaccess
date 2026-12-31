@@ -61,6 +61,15 @@ RewriteRule ^countries/([a-z0-9-]+)/?$ countries.php?slug=$1 [L,QSA]
 RewriteRule ^visa-consultant/([a-z0-9-]+)/([a-z0-9-]+)/?$ visa-consultant-city.php?state=$1&city=$2 [L,QSA]
 RewriteRule ^visa-consultant/([a-z0-9-]+)/?$ visa-consultant-state.php?state=$1 [L,QSA]
 
+# Dedicated country x visa-category pages: /japan/tourist-visa, /united-states/business-visa,
+# etc. Must come after the visa-consultant rules above (so /visa-consultant/{state} keeps
+# matching its own specific rule first) and before the generic single-segment catch-all
+# below. visa-category-page.php 404s itself if the two segments don't resolve to a
+# published country_visa_pages row -- this rule only shapes the URL, nothing more.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^([a-z0-9-]+)/([a-z0-9-]+)/?$ visa-category-page.php?country=$1&category=$2 [L,QSA]
+
 # Map a clean URL to its .php file when the file exists and no real
 # file/directory already matches the request.
 RewriteCond %{REQUEST_FILENAME} !-f

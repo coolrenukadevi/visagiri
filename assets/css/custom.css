@@ -1700,32 +1700,127 @@
     background: var(--theme-2);
 }
 .vsw-result {
-    margin-top: 18px;
-    padding: 16px 18px;
-    border-radius: 12px;
-    background: var(--bg);
-    border-left: 4px solid var(--theme);
+    position: relative;
+    z-index: 1;
     display: none;
-    font-size: 14.5px;
-    color: var(--header);
-    line-height: 1.7;
 }
 .vsw-result.show {
     display: block;
 }
-.vsw-result strong {
+.vsw-result-card {
+    margin-top: 18px;
+    padding: 20px 22px;
+    border-radius: 14px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--brand-gold, var(--theme));
+    box-shadow: 0 16px 40px rgba(16, 24, 40, 0.1);
+    font-size: 14.5px;
+    color: var(--header);
+    line-height: 1.6;
+}
+.vsw-result-card.is-error {
+    border-left-color: #C0392B;
+}
+.vsw-result-card.is-partial {
+    border-left-color: var(--brand-gold, #D4A52C);
+}
+.vsw-result-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 17px;
     color: var(--theme);
+    margin-bottom: 14px;
+}
+.vsw-result-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px 24px;
+    margin-bottom: 14px;
+}
+.vsw-result-wide {
+    grid-column: 1 / -1;
+}
+.vsw-result-grid label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    color: var(--text);
+    margin-bottom: 2px;
+}
+.vsw-result-grid span {
+    font-weight: 600;
+    color: var(--header);
+}
+.vsw-result-note {
+    font-size: 13.5px;
+    color: var(--text);
+    background: var(--bg);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 14px;
 }
 .vsw-result .vsw-result-actions {
-    margin-top: 10px;
     display: flex;
-    gap: 12px;
+    gap: 10px;
     flex-wrap: wrap;
 }
-.vsw-result .vsw-result-actions a {
+.vsw-result .vsw-result-actions a,
+.vsw-result .vsw-result-actions button {
     font-weight: 600;
     font-size: 13.5px;
-    color: var(--theme-2);
+}
+@media (max-width: 640px) {
+    .vsw-result-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ---- Application Authority preview line ---- */
+.vsw-authority {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 14px;
+    padding: 12px 16px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid var(--gold);
+    border-radius: 10px;
+    font-size: 13.5px;
+    max-width: 1180px;
+}
+.vsw-authority i {
+    color: var(--theme);
+    margin-top: 2px;
+}
+.vsw-authority strong {
+    display: block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    color: var(--text);
+    margin-bottom: 2px;
+}
+.vsw-authority span {
+    color: var(--header);
+    font-weight: 600;
+}
+
+/* ---- Required-field marker + error state ---- */
+.hr-req {
+    color: var(--theme);
+}
+.hr-hvs-field.has-error input,
+.hr-hvs-field.has-error .hr-hvs-dropdown-trigger {
+    color: #C0392B;
+}
+.hr-hvs-field.has-error .vsw-field-error {
+    display: block;
 }
 
 /* ---- Trust strip ---- */
@@ -7022,7 +7117,7 @@ table.pp-table tr:hover td { background: var(--bg); }
    content despite both elements having their own solid backgrounds. */
 .hr-hero-v2-search {
     position: relative;
-    z-index: 1;
+    z-index: 2;
     display: flex;
     align-items: stretch;
     background: var(--white);
@@ -7031,7 +7126,7 @@ table.pp-table tr:hover td { background: var(--bg); }
     box-shadow: 0 20px 50px rgba(16, 24, 40, 0.18);
     padding: 8px;
     gap: 8px;
-    max-width: 1180px;
+    max-width: 1320px;
 }
 .hr-hvs-tab {
     display: flex;
@@ -7068,11 +7163,20 @@ table.pp-table tr:hover td { background: var(--bg); }
     position: relative;
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 6px 16px;
-    flex: 1 1 160px;
+    gap: 8px;
+    padding: 6px 12px;
+    flex: 1 1 128px;
     min-width: 0;
     border-right: 1px solid var(--border);
+}
+.hr-hvs-field label {
+    white-space: nowrap;
+}
+.hr-hvs-field input,
+.hr-hvs-field .hr-hvs-dropdown-trigger span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 .hr-hvs-field:last-of-type {
     border-right: none;

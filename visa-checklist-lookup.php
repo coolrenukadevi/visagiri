@@ -47,9 +47,5 @@ echo json_encode([
     'authority_name' => $page['authority_name'] ?: null,
     'processing_time_text' => $page['processing_time_text'] ?: null,
     'government_fee_text' => $page['government_fee_text'] ?: null,
-    /* /country-{slug}#{category-slug}, not visa_country_page_url()'s retired
-       /countries/{slug}-{category} path -- see the note in
-       visa-search-lookup.php for why that always 301-redirects away from
-       the category-specific section. */
-    'page_url' => '/country-' . $countrySlug . '#' . $categorySlug,
+    'page_url' => visa_category_page_url($countrySlug, $categorySlug),
 ]);

@@ -76,6 +76,14 @@ if (preg_match('#^visa-consultant/([a-z0-9-]+)$#', $clean, $m)) {
     return true;
 }
 
+// Dedicated country x visa-category pages: /japan/tourist-visa, etc. (see .htaccess).
+if (preg_match('#^([a-z0-9-]+)/([a-z0-9-]+)$#', $clean, $m)) {
+    $_GET['country'] = $m[1];
+    $_GET['category'] = $m[2];
+    require __DIR__ . '/visa-category-page.php';
+    return true;
+}
+
 if (preg_match('#^[a-zA-Z0-9_-]+$#', $clean) && file_exists(__DIR__ . '/' . $clean . '.php')) {
     require __DIR__ . '/' . $clean . '.php';
     return true;

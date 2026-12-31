@@ -98,6 +98,7 @@ if (!empty($cpc_country) && !empty($cpc_categories)):
                 <div class="section-title text-center">
                     <span class="sub-title-2 wow fadeInUp"><?php echo htmlspecialchars($cpc_countryName); ?></span>
                     <h2 class="split-text-right split-text-in-right"><?php echo htmlspecialchars($cpc_titleBase); ?></h2>
+                    <p class="mt-2"><a href="<?php echo htmlspecialchars(visa_category_page_url($countrySlugForContent, $cpc_cat['category_slug'])); ?>">View full <?php echo htmlspecialchars($cpc_cat['category_name']); ?> details &amp; checklist &rarr;</a></p>
                 </div>
 
                 <?php if ($cpc_cat['intro_html']): ?>

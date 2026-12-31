@@ -24,20 +24,13 @@ if (!$country) {
     return;
 }
 
-/* Every published country_visa_page is rendered as an in-page #<category-slug>
-   section on the real, linked /country-{slug} page (see
-   includes/visa-content/country-page-categories.php) -- the separate
-   /countries/{slug}-{category} URL system that visa_country_page_url() builds
-   for is a retired, always-301-redirected architecture (see countries.php),
-   so linking there would just bounce straight back to the country hub and
-   silently lose the category the visitor picked. */
+/* visa_resolve_category_route() confirms a published route exists before
+   returning anything -- never silently falls back to a hub-page anchor for
+   a category that was never actually found. */
 if ($categorySlug !== '' && preg_match('#^[a-z0-9-]+$#', $categorySlug)) {
-    $pageStmt = $pdo->prepare("SELECT 1 FROM country_visa_pages cvp
-        JOIN visa_categories vc ON vc.id = cvp.visa_category_id
-        WHERE cvp.country_id = ? AND vc.slug = ? AND cvp.status = 'published'");
-    $pageStmt->execute([$country['id'], $categorySlug]);
-    if ($pageStmt->fetchColumn()) {
-        echo json_encode(['ok' => true, 'type' => 'page', 'url' => '/country-' . $countrySlug . '#' . $categorySlug]);
+    $route = visa_resolve_category_route($pdo, $countrySlug, $categorySlug);
+    if ($route) {
+        echo json_encode(['ok' => true, 'type' => 'page', 'url' => $route['url']]);
         return;
     }
 }
