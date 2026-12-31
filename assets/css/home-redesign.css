@@ -174,8 +174,13 @@
 
 /* ============ CROSS-SELL ============ */
 .hr-crosssell{background:var(--bg); border-top:1px solid var(--border-color); border-bottom:1px solid var(--border-color);}
-.hr-cross-grid{display:grid; gap:26px; padding-block:38px;}
+.hr-cross-grid{display:grid; gap:34px; padding-block:38px;}
 @media (min-width:760px){ .hr-cross-grid{grid-template-columns:1fr 1fr; gap:52px;} }
+.hr-cross-item{position:relative;}
+@media (min-width:760px){
+    .hr-cross-item:last-child{padding-left:52px; border-left:1px solid var(--border-color);}
+}
+.hr-cross-icon{width:44px; height:44px; margin-bottom:14px;}
 .hr-cross-item h4{font-size:18px; margin:0 0 8px; color:var(--header);}
 .hr-cross-item p{font-size:14px; color:var(--text); margin:0 0 12px; max-width:46ch;}
 

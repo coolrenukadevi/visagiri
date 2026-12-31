@@ -362,11 +362,24 @@ include __DIR__ . '/includes/header-home.php';
         <section class="hr-crosssell">
             <div class="container hr-cross-grid">
                 <div class="hr-cross-item">
+                    <svg class="hr-cross-icon" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                        <rect x="8" y="6" width="26" height="34" rx="2" stroke="var(--brand-navy)" stroke-width="1.4"/>
+                        <path d="M13 14h16M13 20h16M13 26h10" stroke="var(--brand-navy)" stroke-width="1.2" stroke-linecap="round"/>
+                        <circle cx="33" cy="33" r="9" fill="#fff" stroke="var(--brand-gold)" stroke-width="1.4"/>
+                        <path d="M33 28.5v4.9l3.2 2" stroke="var(--brand-gold)" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
                     <h4>Apostille &amp; attestation</h4>
                     <p>MEA apostille, HRD attestation and Chamber of Commerce legalisation for documents travelling alongside your visa &mdash; degree certificates, marriage certificates, company papers.</p>
                     <a href="apostille" class="hr-link">See apostille services &rarr;</a>
                 </div>
                 <div class="hr-cross-item">
+                    <svg class="hr-cross-icon" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                        <rect x="6" y="13" width="30" height="20" rx="3" stroke="var(--brand-navy)" stroke-width="1.4"/>
+                        <circle cx="21" cy="23" r="5.5" stroke="var(--brand-navy)" stroke-width="1.2"/>
+                        <path d="M10 13v-2.5a2 2 0 0 1 2-2h22a2 2 0 0 1 2 2V29" stroke="var(--brand-navy)" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+                        <circle cx="34" cy="34" r="9" fill="#fff" stroke="var(--brand-gold)" stroke-width="1.4"/>
+                        <path d="M30.8 34h6.4M33 31.2v5.6" stroke="var(--brand-gold)" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+                    </svg>
                     <h4>Forex for your trip</h4>
                     <p>Currency notes, a prepaid forex card, or a compliant outward remittance &mdash; arranged alongside your visa so you're not juggling two providers.</p>
                     <a href="forex" class="hr-link">See forex services &rarr;</a>
