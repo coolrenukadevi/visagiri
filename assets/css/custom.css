@@ -7699,6 +7699,26 @@ table.pp-table tr:hover td { background: var(--bg); }
     border-radius: 0 0 50% 50% / 0 0 28px 28px;
     box-shadow: 0 6px 0 var(--brand-gold);
 }
+/* Destination-photo variant: a real photo of the country (where one has
+   been added) with a "glowing burgundy" gradient over it, so the same
+   brand colour/legibility carries through whether or not a photo exists
+   for a given destination. */
+.vcp-hero.vcp-hero-has-photo {
+    background-size: cover;
+    background-position: center;
+}
+.vcp-hero.vcp-hero-has-photo::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse at center, rgba(128, 0, 32, 0.55) 0%, rgba(76, 0, 19, 0.75) 60%, rgba(45, 0, 11, 0.92) 100%),
+        linear-gradient(135deg, rgba(128, 0, 32, 0.55) 0%, rgba(76, 0, 19, 0.4) 100%);
+}
+.vcp-hero.vcp-hero-has-photo .container {
+    position: relative;
+    z-index: 1;
+}
 .vcp-hero-flag {
     font-size: 54px;
     line-height: 1;

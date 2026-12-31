@@ -77,10 +77,16 @@ $page_description = $page['meta_description'] ?: "Apply for {$titleBase} from In
 $page_canonical = $pageUrl;
 $page_og_title = $page['og_title'] ?: $page_title;
 $page_og_description = $page['og_description'] ?: $page_description;
+$heroImageRel = 'assets/img/country-hero/' . $page['country_slug'] . '.jpg';
+$heroImageHasFile = is_file(__DIR__ . '/../../' . $heroImageRel);
 include __DIR__ . '/../header.php';
 ?>
-        <!-- Hero: destination-specific (flag, country, category) -->
-        <section class="vcp-hero">
+        <!-- Hero: destination-specific (flag, country, category). Uses a
+             real photo of the destination when one has been added for this
+             country (assets/img/country-hero/{slug}.jpg); otherwise falls
+             back to the plain brand gradient + flag so no country is ever
+             left with a missing/broken image. -->
+        <section class="vcp-hero<?php echo $heroImageHasFile ? ' vcp-hero-has-photo' : ''; ?>"<?php echo $heroImageHasFile ? ' style="background-image:url(' . htmlspecialchars($heroImageRel) . ')"' : ''; ?>>
             <div class="container">
                 <div class="vcp-hero-flag"><?php echo htmlspecialchars($page['country_flag'] ?: ''); ?></div>
                 <h1 class="vcp-hero-title">
