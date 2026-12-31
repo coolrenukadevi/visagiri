@@ -182,6 +182,26 @@ document.addEventListener('DOMContentLoaded', function () {
             return terms.length ? window.VSW_COUNTRIES.filter(function (c) { return matchCountry(c, terms); }) : [];
         }
 
+        /* ---- Accordion stepper: one step open at a time, each collapsed row
+           showing a one-line summary of its current value. ---- */
+        var ssSteps = vswForm.querySelectorAll('.hr-ss-step');
+        function openStep(name) {
+            ssSteps.forEach(function (step) {
+                step.classList.toggle('is-open', step.getAttribute('data-step') === name);
+            });
+        }
+        function closeAllSteps() {
+            ssSteps.forEach(function (step) { step.classList.remove('is-open'); });
+        }
+        ssSteps.forEach(function (step) {
+            var trigger = step.querySelector('.hr-ss-trigger');
+            trigger.addEventListener('click', function () {
+                var isOpen = step.classList.contains('is-open');
+                closeAllSteps();
+                if (!isOpen) { step.classList.add('is-open'); }
+            });
+        });
+
         /* One reusable searchable-with-flags country autocomplete, instantiated
            once per field (nationality / applying-from / destination) instead of
            three separate hand-rolled copies. */
@@ -190,6 +210,7 @@ document.addEventListener('DOMContentLoaded', function () {
             var slugField = document.getElementById(opts.slugFieldId);
             var resultsBox = document.getElementById(opts.resultsId);
             var errorEl = opts.errorId ? document.getElementById(opts.errorId) : null;
+            var summaryEl = opts.summaryId ? document.getElementById(opts.summaryId) : null;
             if (!input || !slugField || !resultsBox) { return null; }
 
             function select(c) {
@@ -197,8 +218,10 @@ document.addEventListener('DOMContentLoaded', function () {
                 slugField.value = c.slug;
                 resultsBox.hidden = true;
                 if (errorEl) { errorEl.textContent = ''; }
-                input.closest('.hr-hvs-field').classList.remove('has-error');
+                input.closest('.hr-ss-step').classList.remove('has-error');
+                if (summaryEl) { summaryEl.textContent = c.name; }
                 if (opts.onChange) { opts.onChange(c); }
+                if (opts.nextStep) { openStep(opts.nextStep); }
             }
 
             function render(query) {
@@ -252,23 +275,28 @@ document.addEventListener('DOMContentLoaded', function () {
                 },
                 showError: function (msg) {
                     if (errorEl) { errorEl.textContent = msg; }
-                    input.closest('.hr-hvs-field').classList.add('has-error');
+                    input.closest('.hr-ss-step').classList.add('has-error');
                 },
                 clearError: function () {
                     if (errorEl) { errorEl.textContent = ''; }
-                    input.closest('.hr-hvs-field').classList.remove('has-error');
+                    input.closest('.hr-ss-step').classList.remove('has-error');
                 }
             };
         }
 
-        var authorityBox = document.getElementById('vsw-authority');
+        var authoritySummary = document.getElementById('vsw-authority-summary');
         var authorityText = document.getElementById('vsw-authority-text');
         var authorityCache = {};
+        var AUTHORITY_PLACEHOLDER = 'Select Embassy / Consulate / VAC';
 
         function updateAuthorityPreview() {
             var countrySlug = document.getElementById('vsw-country-slug').value;
             var categorySlug = document.getElementById('vsw-purpose').value;
-            if (!countrySlug || !categorySlug) { authorityBox.hidden = true; return; }
+            if (!countrySlug || !categorySlug) {
+                authoritySummary.textContent = AUTHORITY_PLACEHOLDER;
+                authorityText.textContent = 'Select a destination and visa category first.';
+                return;
+            }
             var cacheKey = countrySlug + '|' + categorySlug;
             if (authorityCache[cacheKey]) {
                 renderAuthority(authorityCache[cacheKey]);
@@ -285,60 +313,60 @@ document.addEventListener('DOMContentLoaded', function () {
                         renderAuthority(data);
                     }
                 })
-                .catch(function () { authorityBox.hidden = true; });
+                .catch(function () {
+                    authoritySummary.textContent = AUTHORITY_PLACEHOLDER;
+                    authorityText.textContent = 'Could not check the application authority for this route.';
+                });
         }
 
         function renderAuthority(data) {
-            if (!data || !data.ok) { authorityBox.hidden = true; return; }
-            var note = data.application_centre || data.application_method;
-            if (!note) { authorityBox.hidden = true; return; }
+            var note = data && data.ok ? (data.application_centre || data.application_method) : null;
+            if (!note) {
+                authoritySummary.textContent = 'Standard embassy/consulate process';
+                authorityText.textContent = 'No separate VAC/authority choice for this route -- the standard embassy or consulate process applies.';
+                return;
+            }
+            authoritySummary.textContent = note;
             authorityText.textContent = note;
-            authorityBox.hidden = false;
         }
 
         var nationalityAc = createCountryAutocomplete({
-            inputId: 'vsw-nationality-input', slugFieldId: 'vsw-nationality-slug', resultsId: 'vsw-nationality-results'
+            inputId: 'vsw-nationality-input', slugFieldId: 'vsw-nationality-slug', resultsId: 'vsw-nationality-results',
+            summaryId: 'vsw-nationality-summary', nextStep: 'applying'
         });
         var applyingAc = createCountryAutocomplete({
-            inputId: 'vsw-applying-input', slugFieldId: 'vsw-applying-slug', resultsId: 'vsw-applying-results', errorId: 'vsw-applying-error'
+            inputId: 'vsw-applying-input', slugFieldId: 'vsw-applying-slug', resultsId: 'vsw-applying-results', errorId: 'vsw-applying-error',
+            summaryId: 'vsw-applying-summary', nextStep: 'destination'
         });
         var destinationAc = createCountryAutocomplete({
             inputId: 'vsw-country-input', slugFieldId: 'vsw-country-slug', resultsId: 'vsw-country-results', errorId: 'vsw-country-error',
+            summaryId: 'vsw-country-summary', nextStep: 'category',
             onChange: updateAuthorityPreview
         });
 
-        /* ---- Visa Category: custom dropdown instead of a native <select>,
-           so the open list stays inside the search bar's own stacking
-           context (a native select's popup always paints above everything
-           else in the page, which looked like it was overlapping the stat
-           strip below). The real <select id="vsw-purpose"> stays in the DOM
-           (hidden) purely so the rest of this file's submit handler keeps
-           reading .value exactly as before. ---- */
+        /* ---- Visa Category: a plain list of buttons inside the accordion
+           step's own body (no floating popup needed any more -- it only
+           exists while that step is open, in normal document flow). The
+           real <select id="vsw-purpose"> stays in the DOM (hidden) purely so
+           the rest of this file's submit handler keeps reading .value
+           exactly as before. ---- */
         var purposeSelect = document.getElementById('vsw-purpose');
-        var purposeTrigger = document.getElementById('vsw-purpose-trigger');
-        var purposeLabel = document.getElementById('vsw-purpose-label');
+        var purposeSummary = document.getElementById('vsw-purpose-summary');
         var purposeList = document.getElementById('vsw-purpose-list');
         var purposeError = document.getElementById('vsw-purpose-error');
-        if (purposeSelect && purposeTrigger && purposeList) {
-            purposeTrigger.addEventListener('click', function (e) {
-                e.stopPropagation();
-                purposeList.hidden = !purposeList.hidden;
-            });
+        if (purposeSelect && purposeList) {
             purposeList.querySelectorAll('button[data-value]').forEach(function (opt) {
                 opt.addEventListener('click', function () {
                     purposeSelect.value = opt.getAttribute('data-value');
-                    purposeLabel.textContent = opt.textContent;
+                    purposeSummary.textContent = opt.textContent;
                     purposeList.querySelectorAll('button[data-value]').forEach(function (o) {
                         o.classList.toggle('is-active', o === opt);
                     });
-                    purposeList.hidden = true;
                     if (purposeError) { purposeError.textContent = ''; }
-                    purposeTrigger.closest('.hr-hvs-field').classList.remove('has-error');
+                    opt.closest('.hr-ss-step').classList.remove('has-error');
                     updateAuthorityPreview();
+                    openStep('authority');
                 });
-            });
-            document.addEventListener('click', function (e) {
-                if (!e.target.closest('.hr-hvs-field-dropdown')) { purposeList.hidden = true; }
             });
         }
 
@@ -370,24 +398,28 @@ document.addEventListener('DOMContentLoaded', function () {
             }
             if (!purpose) {
                 if (purposeError) { purposeError.textContent = 'Please select a visa category.'; }
-                purposeTrigger.closest('.hr-hvs-field').classList.add('has-error');
+                purposeList.closest('.hr-ss-step').classList.add('has-error');
                 valid = false;
             }
             if (!valid) {
-                var firstError = vswForm.querySelector('.has-error input, .has-error .hr-hvs-dropdown-trigger');
-                if (firstError) { firstError.focus(); }
+                var firstErrorStep = vswForm.querySelector('.hr-ss-step.has-error');
+                if (firstErrorStep) {
+                    openStep(firstErrorStep.getAttribute('data-step'));
+                    var firstErrorField = firstErrorStep.querySelector('input, .hr-ss-option-list');
+                    if (firstErrorField) { firstErrorField.focus(); }
+                }
                 return;
             }
 
             var result = document.getElementById('vsw-result');
-            var submitBtn = vswForm.querySelector('.hr-hvs-submit');
+            var submitBtn = vswForm.querySelector('.hr-ss-submit');
             vswSubmitting = true;
             submitBtn.disabled = true;
             var originalLabel = submitBtn.innerHTML;
             submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Checking&hellip;';
 
             var destinationName = document.getElementById('vsw-country-input').value;
-            var categoryName = purposeLabel.textContent;
+            var categoryName = purposeSummary.textContent;
             var nationalityName = document.getElementById('vsw-nationality-input').value || 'Not specified';
             var applyingName = document.getElementById('vsw-applying-input').value;
 

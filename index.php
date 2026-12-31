@@ -21,53 +21,64 @@ include __DIR__ . '/includes/header-home.php';
                 </ul>
                 </div>
 
-                <div class="hr-hero-v2-search" id="visa-search">
-                    <div class="hr-hvs-tab">
-                        <i class="fa-solid fa-magnifying-glass"></i>
-                        <div>
-                            <strong>Check Your Visa Route</strong>
-                            <span>Get the latest requirements in seconds</span>
-                        </div>
+                <div class="hr-smart-search" id="visa-search">
+                    <div class="hr-ss-head">
+                        <h3><i class="fa-solid fa-magnifying-glass"></i> Smart Visa Requirements</h3>
+                        <p>Find the correct checklist for your application.</p>
                     </div>
-                    <form id="visa-search-form" class="hr-hvs-fields" autocomplete="off">
-                        <div class="hr-hvs-field hr-hvs-field-autocomplete" id="vsw-nationality-field">
-                            <i class="fa-solid fa-passport"></i>
-                            <div>
-                                <label for="vsw-nationality-input">Nationality</label>
-                                <input type="text" id="vsw-nationality-input" placeholder="Select Nationality" value="India">
-                                <input type="hidden" id="vsw-nationality-slug" value="india">
-                                <div id="vsw-nationality-results" class="vsw-autocomplete-results" hidden></div>
+                    <form id="visa-search-form" autocomplete="off">
+                        <div class="hr-ss-step is-open" data-step="nationality">
+                            <button type="button" class="hr-ss-trigger">
+                                <span class="hr-ss-badge">01</span>
+                                <span class="hr-ss-info"><strong>Passport Nationality</strong><small id="vsw-nationality-summary">India</small></span>
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </button>
+                            <div class="hr-ss-body">
+                                <div class="hr-ss-field-autocomplete" id="vsw-nationality-field">
+                                    <input type="text" id="vsw-nationality-input" placeholder="Select Nationality" value="India">
+                                    <input type="hidden" id="vsw-nationality-slug" value="india">
+                                    <div id="vsw-nationality-results" class="vsw-autocomplete-results" hidden></div>
+                                </div>
                             </div>
                         </div>
-                        <div class="hr-hvs-field hr-hvs-field-autocomplete" id="vsw-applying-field">
-                            <i class="fa-solid fa-location-dot"></i>
-                            <div>
-                                <label for="vsw-applying-input">Applying From <span class="hr-req">*</span></label>
-                                <input type="text" id="vsw-applying-input" placeholder="Select Country" autocomplete="off">
-                                <input type="hidden" id="vsw-applying-slug">
-                                <div id="vsw-applying-results" class="vsw-autocomplete-results" hidden></div>
-                                <span class="vsw-field-error" id="vsw-applying-error"></span>
+                        <div class="hr-ss-step" data-step="applying">
+                            <button type="button" class="hr-ss-trigger">
+                                <span class="hr-ss-badge">02</span>
+                                <span class="hr-ss-info"><strong>Applying From Country <span class="hr-req">*</span></strong><small id="vsw-applying-summary">Required</small></span>
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </button>
+                            <div class="hr-ss-body">
+                                <div class="hr-ss-field-autocomplete" id="vsw-applying-field">
+                                    <input type="text" id="vsw-applying-input" placeholder="Select Country" autocomplete="off">
+                                    <input type="hidden" id="vsw-applying-slug">
+                                    <div id="vsw-applying-results" class="vsw-autocomplete-results" hidden></div>
+                                    <span class="vsw-field-error" id="vsw-applying-error"></span>
+                                </div>
                             </div>
                         </div>
-                        <div class="hr-hvs-field hr-hvs-field-autocomplete vsw-field-autocomplete">
-                            <i class="fa-solid fa-earth-americas"></i>
-                            <div>
-                                <label for="vsw-country-input">Destination <span class="hr-req">*</span></label>
-                                <input type="text" id="vsw-country-input" placeholder="Select Country">
-                                <input type="hidden" id="vsw-country-slug" name="country_slug">
-                                <div id="vsw-country-results" class="vsw-autocomplete-results" hidden></div>
-                                <span class="vsw-field-error" id="vsw-country-error"></span>
+                        <div class="hr-ss-step" data-step="destination">
+                            <button type="button" class="hr-ss-trigger">
+                                <span class="hr-ss-badge">03</span>
+                                <span class="hr-ss-info"><strong>Destination Country <span class="hr-req">*</span></strong><small id="vsw-country-summary">Required</small></span>
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </button>
+                            <div class="hr-ss-body">
+                                <div class="hr-ss-field-autocomplete vsw-field-autocomplete">
+                                    <input type="text" id="vsw-country-input" placeholder="Select Country">
+                                    <input type="hidden" id="vsw-country-slug" name="country_slug">
+                                    <div id="vsw-country-results" class="vsw-autocomplete-results" hidden></div>
+                                    <span class="vsw-field-error" id="vsw-country-error"></span>
+                                </div>
                             </div>
                         </div>
-                        <div class="hr-hvs-field hr-hvs-field-dropdown">
-                            <i class="fa-solid fa-layer-group"></i>
-                            <div>
-                                <label for="vsw-purpose-trigger">Category <span class="hr-req">*</span></label>
-                                <button type="button" id="vsw-purpose-trigger" class="hr-hvs-dropdown-trigger">
-                                    <span id="vsw-purpose-label"><?php echo htmlspecialchars(VISA_CATEGORY_DEFS[0]['name']); ?></span>
-                                    <i class="fa-solid fa-chevron-down"></i>
-                                </button>
-                                <div id="vsw-purpose-list" class="hr-hvs-dropdown-list vsw-autocomplete-results" hidden>
+                        <div class="hr-ss-step" data-step="category">
+                            <button type="button" class="hr-ss-trigger">
+                                <span class="hr-ss-badge">04</span>
+                                <span class="hr-ss-info"><strong>Visa Category <span class="hr-req">*</span></strong><small id="vsw-purpose-summary"><?php echo htmlspecialchars(VISA_CATEGORY_DEFS[0]['name']); ?></small></span>
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </button>
+                            <div class="hr-ss-body">
+                                <div id="vsw-purpose-list" class="hr-ss-option-list">
                                     <?php foreach (VISA_CATEGORY_DEFS as $i => $cat): ?>
                                     <button type="button" class="<?php echo $i === 0 ? 'is-active' : ''; ?>" data-value="<?php echo htmlspecialchars($cat['slug']); ?>"><?php echo htmlspecialchars($cat['name']); ?></button>
                                     <?php endforeach; ?>
@@ -80,18 +91,26 @@ include __DIR__ . '/includes/header-home.php';
                                 <span class="vsw-field-error" id="vsw-purpose-error"></span>
                             </div>
                         </div>
-                        <button type="submit" class="hr-hvs-submit"><i class="fa-solid fa-magnifying-glass"></i> Find Visa Requirements <i class="fa-solid fa-arrow-right"></i></button>
+                        <div class="hr-ss-step" data-step="authority">
+                            <button type="button" class="hr-ss-trigger">
+                                <span class="hr-ss-badge">05</span>
+                                <span class="hr-ss-info"><strong>Application Authority</strong><small id="vsw-authority-summary">Select Embassy / Consulate / VAC</small></span>
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </button>
+                            <div class="hr-ss-body">
+                                <div class="hr-ss-authority-display">
+                                    <i class="fa-solid fa-building-columns"></i>
+                                    <span id="vsw-authority-text">Select a destination and visa category first.</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit" class="hr-ss-submit"><i class="fa-solid fa-magnifying-glass"></i> Find Visa Requirements <i class="fa-solid fa-arrow-right"></i></button>
                     </form>
                     <script>window.VSW_COUNTRIES = <?php echo json_encode($vswCountries, JSON_UNESCAPED_SLASHES); ?>;</script>
                 </div>
 
-                <!-- Siblings of .hr-hero-v2-search, not children -- that container is
-                     display:flex (row), so these would otherwise be laid out as flex
-                     items beside the form instead of stacking below it. -->
-                <div id="vsw-authority" class="vsw-authority" hidden>
-                    <i class="fa-solid fa-building-columns"></i>
-                    <div><strong>Application Authority</strong><span id="vsw-authority-text"></span></div>
-                </div>
+                <!-- Sibling of .hr-smart-search, not a child -- keeps the results
+                     panel out of the accordion card's own box/shadow styling. -->
                 <div id="vsw-result" class="vsw-result"></div>
 
                 <div class="hr-hero-v2-stats">

@@ -7109,185 +7109,202 @@ table.pp-table tr:hover td { background: var(--bg); }
     color: var(--gold);
 }
 
-/* Curved search bar. position+z-index here (and on .hr-hero-v2-stats
-   below) is load-bearing, not decorative: .hr-hero-v2-bg is itself
-   position:absolute with z-index:0, so without their own stacking
-   context these plain static siblings paint underneath it -- the
-   opaque left portion of its gradient overlay then fully hides their
-   content despite both elements having their own solid backgrounds. */
-.hr-hero-v2-search {
+/* Smart Visa Requirements accordion stepper. position+z-index here (and on
+   .hr-hero-v2-stats below) is load-bearing, not decorative: .hr-hero-v2-bg is
+   itself position:absolute with z-index:0, so without their own stacking
+   context these plain static siblings paint underneath it -- the opaque left
+   portion of its gradient overlay then fully hides their content despite
+   both elements having their own solid backgrounds. */
+.hr-smart-search {
     position: relative;
     z-index: 2;
-    display: flex;
-    align-items: stretch;
     background: var(--white);
-    border: 1px solid var(--gold);
-    border-radius: 999px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
     box-shadow: 0 20px 50px rgba(16, 24, 40, 0.18);
-    padding: 8px;
-    gap: 8px;
-    max-width: 1320px;
+    max-width: 620px;
+    overflow: hidden;
 }
-.hr-hvs-tab {
+.hr-ss-head {
+    padding: 22px 24px 16px;
+}
+.hr-ss-head h3 {
     display: flex;
     align-items: center;
     gap: 10px;
-    background: linear-gradient(135deg, var(--theme), var(--va-navy, #4C0013));
-    color: var(--white);
-    border-radius: 999px;
-    padding: 10px 20px;
-    flex: none;
+    font-size: 19px;
+    color: var(--theme);
+    margin: 0;
 }
-.hr-hvs-tab i {
-    font-size: 15px;
+.hr-ss-head p {
+    font-size: 13.5px;
+    color: var(--text);
+    margin: 6px 0 0;
 }
-.hr-hvs-tab strong {
-    display: block;
-    font-size: 14px;
-    font-weight: 700;
+.hr-ss-step {
+    border-top: 1px solid var(--border);
 }
-.hr-hvs-tab span {
-    display: block;
-    font-size: 10.5px;
-    opacity: 0.85;
-    white-space: nowrap;
-}
-.hr-hvs-fields {
-    display: flex;
-    align-items: stretch;
-    flex: 1;
-    gap: 2px;
-    min-width: 0;
-}
-.hr-hvs-field {
-    position: relative;
+.hr-ss-trigger {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 6px 12px;
-    flex: 1 1 128px;
+    gap: 14px;
+    width: 100%;
+    border: none;
+    background: none;
+    padding: 16px 24px;
+    cursor: pointer;
+    text-align: left;
+    font-family: inherit;
+}
+.hr-ss-badge {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 999px;
+    background: var(--theme);
+    color: var(--white);
+    font-weight: 700;
+    font-size: 13px;
+}
+.hr-ss-info {
+    flex: 1;
     min-width: 0;
-    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
 }
-.hr-hvs-field label {
-    white-space: nowrap;
+.hr-ss-info strong {
+    font-size: 15.5px;
+    color: var(--header);
+    font-weight: 700;
 }
-.hr-hvs-field input,
-.hr-hvs-field .hr-hvs-dropdown-trigger span {
+.hr-ss-info small {
+    font-size: 13px;
+    color: var(--text);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
-.hr-hvs-field:last-of-type {
-    border-right: none;
-}
-.hr-hvs-field > i {
-    color: var(--theme);
-    font-size: 15px;
+.hr-ss-trigger > i {
     flex: none;
+    color: var(--text);
+    font-size: 13px;
+    transition: transform 0.2s ease;
 }
-.hr-hvs-field > div {
-    min-width: 0;
-    flex: 1;
+.hr-ss-step.is-open .hr-ss-trigger > i {
+    transform: rotate(180deg);
 }
-.hr-hvs-field label {
+.hr-ss-step.is-open .hr-ss-trigger {
+    background: var(--bg);
+}
+.hr-ss-body {
+    display: none;
+    padding: 0 24px 20px 76px;
+}
+.hr-ss-step.is-open .hr-ss-body {
     display: block;
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--text);
-    text-transform: uppercase;
-    letter-spacing: 0.02em;
-    margin-bottom: 2px;
 }
-.hr-hvs-field select,
-.hr-hvs-field input {
+.hr-ss-field-autocomplete {
+    position: relative;
+}
+.hr-ss-field-autocomplete input {
     width: 100%;
-    border: none;
-    outline: none;
-    background: none;
-    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 14px;
     font-size: 14.5px;
     font-weight: 600;
     color: var(--header);
+    outline: none;
 }
-.hr-hvs-dropdown-trigger {
+.hr-ss-field-autocomplete input:focus {
+    border-color: var(--theme);
+}
+.hr-ss-field-autocomplete .vsw-autocomplete-results {
+    z-index: 5;
+}
+.hr-ss-option-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.hr-ss-option-list button {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 8px;
     width: 100%;
-    border: none;
-    outline: none;
-    background: none;
-    padding: 0;
+    border: 1px solid var(--border);
+    background: var(--white);
+    border-radius: 10px;
+    padding: 11px 14px;
     font-size: 14.5px;
     font-weight: 600;
     color: var(--header);
-    font-family: inherit;
-    cursor: pointer;
     text-align: left;
+    cursor: pointer;
 }
-.hr-hvs-dropdown-trigger i {
-    font-size: 11px;
-    color: var(--text);
+.hr-ss-option-list button:hover {
+    border-color: var(--brand-gold, var(--theme));
+}
+.hr-ss-option-list button.is-active {
+    border-color: var(--theme);
+    background: var(--bg);
+    color: var(--theme);
+}
+.hr-ss-authority-display {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    background: var(--bg);
+    border-radius: 10px;
+    font-size: 13.5px;
+    color: var(--header);
+}
+.hr-ss-authority-display i {
+    color: var(--theme);
+    margin-top: 2px;
     flex: none;
 }
-.hr-hvs-dropdown-list {
-    min-width: 200px;
-}
-.hr-hvs-submit {
-    flex: none;
+.hr-ss-submit {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 10px;
+    width: 100%;
     border: none;
     background: var(--theme);
     color: var(--white);
-    border-radius: 999px;
-    padding: 0 26px;
-    font-size: 14.5px;
+    padding: 16px;
+    font-size: 15px;
     font-weight: 700;
     cursor: pointer;
     transition: background 0.2s ease;
-    white-space: nowrap;
 }
-.hr-hvs-submit:hover {
+.hr-ss-submit:hover {
     background: var(--va-navy, #4C0013);
 }
-.hr-hero-v2-search .vsw-result {
-    width: 100%;
+.hr-ss-submit:disabled {
+    opacity: 0.75;
+    cursor: default;
 }
-.hr-hero-v2-search .vsw-autocomplete-results {
-    z-index: 40;
-}
-@media (max-width: 991px) {
-    .hr-hero-v2-search {
-        flex-direction: column;
-        border-radius: 22px;
-        padding: 12px;
+@media (max-width: 600px) {
+    .hr-ss-head {
+        padding: 18px 18px 14px;
     }
-    .hr-hvs-tab {
-        border-radius: 14px;
-        justify-content: center;
-        text-align: center;
+    .hr-ss-trigger {
+        padding: 14px 18px;
+        gap: 12px;
     }
-    .hr-hvs-fields {
-        flex-direction: column;
-        gap: 10px;
-        padding: 6px 0;
+    .hr-ss-badge {
+        width: 32px;
+        height: 32px;
+        font-size: 11.5px;
     }
-    .hr-hvs-field {
-        border-right: none;
-        border-bottom: 1px solid var(--border);
-        padding: 8px 6px;
-    }
-    .hr-hvs-field:last-of-type {
-        border-bottom: none;
-    }
-    .hr-hvs-submit {
-        border-radius: 14px;
-        padding: 14px;
-        justify-content: center;
+    .hr-ss-body {
+        padding: 0 18px 18px 62px;
     }
 }
 
