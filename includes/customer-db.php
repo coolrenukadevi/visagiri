@@ -125,6 +125,30 @@ function customer_db(): PDO
     crm_ensure_column($pdo, 'customers', 'pending_email', 'TEXT');
     crm_ensure_column($pdo, 'customers', 'pending_email_requested_at', 'TEXT');
 
+    // Professional Details tab.
+    crm_ensure_column($pdo, 'customers', 'employment_status', 'TEXT');
+    crm_ensure_column($pdo, 'customers', 'occupation', 'TEXT');
+    crm_ensure_column($pdo, 'customers', 'designation', 'TEXT');
+    crm_ensure_column($pdo, 'customers', 'employer_name', 'TEXT');
+    crm_ensure_column($pdo, 'customers', 'company_address', 'TEXT');
+    crm_ensure_column($pdo, 'customers', 'business_type', 'TEXT');
+    crm_ensure_column($pdo, 'customers', 'industry', 'TEXT');
+    crm_ensure_column($pdo, 'customers', 'company_website', 'TEXT');
+    crm_ensure_column($pdo, 'customers', 'years_of_experience', 'TEXT');
+    crm_ensure_column($pdo, 'customers', 'annual_income', 'TEXT');
+    crm_ensure_column($pdo, 'customers', 'business_ownership_status', 'TEXT');
+    crm_ensure_column($pdo, 'customers', 'professional_contact', 'TEXT');
+
+    // Travel Preferences tab.
+    crm_ensure_column($pdo, 'customers', 'preferred_departure_airport', 'TEXT');
+    crm_ensure_column($pdo, 'customers', 'preferred_application_city', 'TEXT');
+    crm_ensure_column($pdo, 'customers', 'preferred_visa_category', 'TEXT');
+    crm_ensure_column($pdo, 'customers', 'preferred_travel_class', 'TEXT');
+    crm_ensure_column($pdo, 'customers', 'preferred_accommodation_type', 'TEXT');
+    crm_ensure_column($pdo, 'customers', 'preferred_travel_purpose', 'TEXT');
+    crm_ensure_column($pdo, 'customers', 'preferred_travel_language', 'TEXT');
+    crm_ensure_column($pdo, 'customers', 'travel_history_notes', 'TEXT');
+
     // Small key/value store for customer-module settings that aren't
     // per-customer -- currently just the cron secret token for
     // customer-passport-expiry-check.php -- mirrors b2b_settings in

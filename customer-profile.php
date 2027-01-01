@@ -1,14 +1,15 @@
 <?php
 /**
  * My Profile -- rebuilt as the 7-tab layout from the "Premium Customer
- * Profile Management System" brief. Tab 1 (Personal Information) and
- * Tab 2 (Contact Details) are fully real; Tab 3 (Passport & Travel
- * Identity) carries over the fields from the single-page version this
- * replaced. Tabs 4-7 (Professional Details, Family & Additional
- * Travellers, Travel Preferences, Security & Privacy) are each a
- * separate subsystem with no backend yet -- shown as "Coming Soon"
- * panels, same discipline as the sidebar's own Soon items, rather than
- * fake forms that don't save anywhere.
+ * Profile Management System" brief. Tabs 1-4 and 6 (Personal
+ * Information, Contact Details, Passport & Travel Identity, Professional
+ * Details, Travel Preferences) are fully real. Travel Preferences links
+ * "Preferred Destinations" directly to the real Saved Countries list
+ * rather than a separate freeform field. Tabs 5 and 7 (Family &
+ * Additional Travellers, Security & Privacy) are each a separate
+ * subsystem with no backend yet -- shown as "Coming Soon" panels, same
+ * discipline as the sidebar's own Soon items, rather than fake forms
+ * that don't save anywhere.
  *
  * Profile completion and verification badges are computed from real
  * columns only (full_name/nationality/country_of_residence/current_city,
@@ -17,6 +18,7 @@
  */
 require_once __DIR__ . '/includes/enquiry-db.php';
 require_once __DIR__ . '/includes/visa-content-db.php';
+require_once __DIR__ . '/includes/customer-saved-countries-db.php';
 
 $CP_PAGE_TITLE = 'My Profile';
 $CP_ACTIVE_NAV = 'profile';
@@ -36,6 +38,9 @@ function cp_selected($current, $option): string
 }
 
 $countries = $pdo->query('SELECT name FROM countries ORDER BY name')->fetchAll(PDO::FETCH_COLUMN);
+$visaCategoryOptions = $pdo->query('SELECT name FROM visa_categories ORDER BY sort_order, name')->fetchAll(PDO::FETCH_COLUMN);
+customer_saved_countries_db();
+$savedCountriesForPrefs = customer_saved_countries_list($pdo, $customerId);
 
 $appPlaceholders = implode(',', array_fill(0, count(CRM_APPLICATION_STAGE_STATUSES), '?'));
 $applicationCountStmt = $pdo->prepare("SELECT COUNT(*) FROM enquiries WHERE customer_id = ? AND status IN ($appPlaceholders)");
@@ -111,9 +116,9 @@ $hasPendingEmail = (bool) $c['pending_email'];
         <button type="button" class="cp-tab-btn is-active" data-tab="personal">Personal Information</button>
         <button type="button" class="cp-tab-btn" data-tab="contact">Contact Details</button>
         <button type="button" class="cp-tab-btn" data-tab="passport">Passport & Travel Identity</button>
-        <button type="button" class="cp-tab-btn is-soon" data-tab="professional">Professional Details</button>
+        <button type="button" class="cp-tab-btn" data-tab="professional">Professional Details</button>
         <button type="button" class="cp-tab-btn is-soon" data-tab="travellers">Family & Travellers</button>
-        <button type="button" class="cp-tab-btn is-soon" data-tab="preferences">Travel Preferences</button>
+        <button type="button" class="cp-tab-btn" data-tab="preferences">Travel Preferences</button>
         <button type="button" class="cp-tab-btn is-soon" data-tab="security">Security & Privacy</button>
     </div>
 
@@ -310,16 +315,163 @@ $hasPendingEmail = (bool) $c['pending_email'];
         <div class="cp-form-hint" style="margin-top:14px;">Passport type, issuing country, issue date, place of issue, passport document upload and masked-number display are planned for a future update to this tab.</div>
     </div>
 
-    <!-- TABS 4-7: not built yet -->
+    <!-- TAB 4: Professional Details -->
     <div class="cp-tab-panel" data-panel="professional">
-        <div class="cp-soon-panel"><i class="fa-solid fa-briefcase"></i><h3>Professional Details</h3><p>Employment and professional information is being built next.</p></div>
+        <div class="cp-profile-section-sub">Everything here is optional -- only share what's relevant for a specific visa application. Income is never required unless a visa category you're applying for asks for it.</div>
+        <form id="professionalForm" method="post">
+            <div class="cp-form-grid">
+                <div class="cp-form-group">
+                    <label class="cp-form-label">Employment Status</label>
+                    <select name="employment_status" class="cp-form-input">
+                        <option value="">Select status</option>
+                        <?php foreach (['Salaried', 'Self-employed', 'Business Owner', 'Student', 'Retired', 'Unemployed', 'Other'] as $opt): ?>
+                        <option value="<?php echo htmlspecialchars($opt); ?>" <?php echo cp_selected($c['employment_status'], $opt); ?>><?php echo htmlspecialchars($opt); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="cp-form-group">
+                    <label class="cp-form-label">Occupation <span class="cp-form-optional">(optional)</span></label>
+                    <input type="text" name="occupation" class="cp-form-input" value="<?php echo cp_val($c, 'occupation'); ?>">
+                </div>
+                <div class="cp-form-group">
+                    <label class="cp-form-label">Designation <span class="cp-form-optional">(optional)</span></label>
+                    <input type="text" name="designation" class="cp-form-input" value="<?php echo cp_val($c, 'designation'); ?>">
+                </div>
+                <div class="cp-form-group">
+                    <label class="cp-form-label">Employer / Company Name <span class="cp-form-optional">(optional)</span></label>
+                    <input type="text" name="employer_name" class="cp-form-input" value="<?php echo cp_val($c, 'employer_name'); ?>">
+                </div>
+                <div class="cp-form-group is-wide">
+                    <label class="cp-form-label">Company Address <span class="cp-form-optional">(optional)</span></label>
+                    <input type="text" name="company_address" class="cp-form-input" value="<?php echo cp_val($c, 'company_address'); ?>">
+                </div>
+                <div class="cp-form-group">
+                    <label class="cp-form-label">Business Type <span class="cp-form-optional">(optional)</span></label>
+                    <input type="text" name="business_type" class="cp-form-input" value="<?php echo cp_val($c, 'business_type'); ?>" placeholder="e.g. Private Limited">
+                </div>
+                <div class="cp-form-group">
+                    <label class="cp-form-label">Industry <span class="cp-form-optional">(optional)</span></label>
+                    <input type="text" name="industry" class="cp-form-input" value="<?php echo cp_val($c, 'industry'); ?>">
+                </div>
+                <div class="cp-form-group">
+                    <label class="cp-form-label">Company Website <span class="cp-form-optional">(optional)</span></label>
+                    <input type="text" name="company_website" class="cp-form-input" value="<?php echo cp_val($c, 'company_website'); ?>" placeholder="https://">
+                </div>
+                <div class="cp-form-group">
+                    <label class="cp-form-label">Years of Experience <span class="cp-form-optional">(optional)</span></label>
+                    <input type="text" name="years_of_experience" class="cp-form-input" value="<?php echo cp_val($c, 'years_of_experience'); ?>">
+                </div>
+                <div class="cp-form-group">
+                    <label class="cp-form-label">Annual Income <span class="cp-form-optional">(optional -- only if a visa category requires it)</span></label>
+                    <input type="text" name="annual_income" class="cp-form-input" value="<?php echo cp_val($c, 'annual_income'); ?>">
+                </div>
+                <div class="cp-form-group">
+                    <label class="cp-form-label">Business Ownership Status <span class="cp-form-optional">(optional)</span></label>
+                    <input type="text" name="business_ownership_status" class="cp-form-input" value="<?php echo cp_val($c, 'business_ownership_status'); ?>" placeholder="e.g. Owner, Partner, Employee">
+                </div>
+                <div class="cp-form-group">
+                    <label class="cp-form-label">Professional Contact <span class="cp-form-optional">(optional)</span></label>
+                    <input type="text" name="professional_contact" class="cp-form-input" value="<?php echo cp_val($c, 'professional_contact'); ?>" placeholder="Work email or phone">
+                </div>
+            </div>
+            <div class="cp-form-actions">
+                <button type="submit" class="cp-btn cp-btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save Changes</button>
+                <button type="reset" class="cp-btn cp-btn-secondary">Cancel</button>
+            </div>
+        </form>
     </div>
+
+    <!-- TAB 5: Family & Travellers (not built yet) -->
     <div class="cp-tab-panel" data-panel="travellers">
         <div class="cp-soon-panel"><i class="fa-solid fa-people-group"></i><h3>Family & Additional Travellers</h3><p>Managing travellers under your account is being built next.</p></div>
     </div>
+
+    <!-- TAB 6: Travel Preferences -->
     <div class="cp-tab-panel" data-panel="preferences">
-        <div class="cp-soon-panel"><i class="fa-solid fa-plane"></i><h3>Travel Preferences</h3><p>Travel preferences and history are being built next.</p></div>
+        <div class="cp-profile-section-title" style="font-size:14px;">Preferred Destinations</div>
+        <?php if (!$savedCountriesForPrefs): ?>
+        <div class="cp-empty" style="padding:20px 12px;"><i class="fa-solid fa-bookmark"></i>No saved countries yet. <a href="customer-saved-countries.php">Save a country</a> to see it here.</div>
+        <?php else: ?>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+            <?php foreach ($savedCountriesForPrefs as $sc): ?>
+            <span class="cp-status-pill cp-status-open"><?php echo htmlspecialchars($sc['name']); ?></span>
+            <?php endforeach; ?>
+        </div>
+        <div class="cp-form-hint"><a href="customer-saved-countries.php">Manage saved countries &rarr;</a></div>
+        <?php endif; ?>
+
+        <div style="margin:20px 0 16px;border-top:1px solid var(--border);"></div>
+        <form id="preferencesForm" method="post">
+            <div class="cp-form-grid">
+                <div class="cp-form-group">
+                    <label class="cp-form-label">Preferred Departure Airport <span class="cp-form-optional">(optional)</span></label>
+                    <input type="text" name="preferred_departure_airport" class="cp-form-input" value="<?php echo cp_val($c, 'preferred_departure_airport'); ?>" placeholder="e.g. Delhi (DEL)">
+                </div>
+                <div class="cp-form-group">
+                    <label class="cp-form-label">Preferred Application City <span class="cp-form-optional">(optional)</span></label>
+                    <input type="text" name="preferred_application_city" class="cp-form-input" value="<?php echo cp_val($c, 'preferred_application_city'); ?>">
+                </div>
+                <div class="cp-form-group">
+                    <label class="cp-form-label">Preferred Visa Category</label>
+                    <select name="preferred_visa_category" class="cp-form-input">
+                        <option value="">No preference</option>
+                        <?php foreach ($visaCategoryOptions as $vc): ?>
+                        <option value="<?php echo htmlspecialchars($vc); ?>" <?php echo cp_selected($c['preferred_visa_category'], $vc); ?>><?php echo htmlspecialchars($vc); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="cp-form-group">
+                    <label class="cp-form-label">Preferred Travel Class</label>
+                    <select name="preferred_travel_class" class="cp-form-input">
+                        <option value="">No preference</option>
+                        <?php foreach (['Economy', 'Premium Economy', 'Business', 'First'] as $opt): ?>
+                        <option value="<?php echo htmlspecialchars($opt); ?>" <?php echo cp_selected($c['preferred_travel_class'], $opt); ?>><?php echo htmlspecialchars($opt); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="cp-form-group">
+                    <label class="cp-form-label">Preferred Accommodation Type</label>
+                    <select name="preferred_accommodation_type" class="cp-form-input">
+                        <option value="">No preference</option>
+                        <?php foreach (['Hotel', 'Hostel', 'Airbnb / Rental', 'With Family or Friends', 'Other'] as $opt): ?>
+                        <option value="<?php echo htmlspecialchars($opt); ?>" <?php echo cp_selected($c['preferred_accommodation_type'], $opt); ?>><?php echo htmlspecialchars($opt); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="cp-form-group">
+                    <label class="cp-form-label">Preferred Travel Purpose</label>
+                    <select name="preferred_travel_purpose" class="cp-form-input">
+                        <option value="">No preference</option>
+                        <?php foreach (['Tourism', 'Business', 'Study', 'Medical', 'Family Visit', 'Other'] as $opt): ?>
+                        <option value="<?php echo htmlspecialchars($opt); ?>" <?php echo cp_selected($c['preferred_travel_purpose'], $opt); ?>><?php echo htmlspecialchars($opt); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="cp-form-group">
+                    <label class="cp-form-label">Preferred Travel Language</label>
+                    <select name="preferred_travel_language" class="cp-form-input">
+                        <option value="">No preference</option>
+                        <option value="English" <?php echo cp_selected($c['preferred_travel_language'], 'English'); ?>>English</option>
+                        <option value="Hindi" <?php echo cp_selected($c['preferred_travel_language'], 'Hindi'); ?>>Hindi</option>
+                    </select>
+                </div>
+                <div class="cp-form-group is-wide">
+                    <label class="cp-form-label">Travel History Notes <span class="cp-form-optional">(optional, self-reported -- for visas/travel not processed through us)</span></label>
+                    <textarea name="travel_history_notes" class="cp-form-input" rows="3" placeholder="e.g. previously visited countries, prior visa applications with other agencies"><?php echo cp_val($c, 'travel_history_notes'); ?></textarea>
+                </div>
+            </div>
+            <div class="cp-form-actions">
+                <button type="submit" class="cp-btn cp-btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save Changes</button>
+                <button type="reset" class="cp-btn cp-btn-secondary">Cancel</button>
+            </div>
+        </form>
+
+        <div style="margin:20px 0 16px;border-top:1px solid var(--border);"></div>
+        <div class="cp-profile-section-title" style="font-size:14px;">Your Real Application History</div>
+        <div class="cp-profile-section-sub">Applications actually processed through VISA AGENCY -- see <a href="customer-applications.php">My Applications</a> for full details.</div>
     </div>
+
+    <!-- TAB 7: Security & Privacy (not built yet) -->
     <div class="cp-tab-panel" data-panel="security">
         <div class="cp-soon-panel"><i class="fa-solid fa-shield-halved"></i><h3>Security & Privacy</h3><p>Two-factor authentication, login activity and privacy controls are being built next.</p></div>
     </div>
@@ -388,6 +540,8 @@ $hasPendingEmail = (bool) $c['pending_email'];
     wireFormSubmit('personalForm', 'customer-profile-update-handler.php');
     wireFormSubmit('contactForm', 'customer-profile-update-handler.php');
     wireFormSubmit('passportForm', 'customer-profile-update-handler.php');
+    wireFormSubmit('professionalForm', 'customer-profile-update-handler.php');
+    wireFormSubmit('preferencesForm', 'customer-profile-update-handler.php');
     wireFormSubmit('emailChangeForm', 'customer-email-change-handler.php', function () {
         setTimeout(function () { window.location.reload(); }, 1200);
     });

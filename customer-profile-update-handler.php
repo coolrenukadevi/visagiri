@@ -126,6 +126,10 @@ foreach ($emailFields as $field => $message) {
 $plainFields = [
     'nationality', 'country_of_residence', 'current_city', 'state_province', 'gender', 'postal_code',
     'preferred_contact_method', 'preferred_contact_time', 'preferred_language',
+    'employment_status', 'occupation', 'designation', 'employer_name', 'company_address', 'business_type',
+    'industry', 'company_website', 'years_of_experience', 'annual_income', 'business_ownership_status',
+    'professional_contact', 'preferred_departure_airport', 'preferred_application_city', 'preferred_visa_category',
+    'preferred_travel_class', 'preferred_accommodation_type', 'preferred_travel_purpose', 'preferred_travel_language',
 ];
 foreach ($plainFields as $field) {
     if (array_key_exists($field, $_POST)) {
@@ -137,12 +141,15 @@ foreach ($plainFields as $field) {
         }
     }
 }
-if (array_key_exists('residential_address', $_POST)) {
-    $val = trim((string) $_POST['residential_address']);
-    if (mb_strlen($val) > 500) {
-        $errors['residential_address'] = 'Address is too long.';
-    } else {
-        $set['residential_address'] = $val ?: null;
+$longTextFields = ['residential_address' => 500, 'travel_history_notes' => 2000];
+foreach ($longTextFields as $field => $maxLen) {
+    if (array_key_exists($field, $_POST)) {
+        $val = trim((string) $_POST[$field]);
+        if (mb_strlen($val) > $maxLen) {
+            $errors[$field] = 'This is too long.';
+        } else {
+            $set[$field] = $val ?: null;
+        }
     }
 }
 
