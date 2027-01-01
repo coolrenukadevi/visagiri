@@ -19,6 +19,7 @@
 require_once __DIR__ . '/includes/enquiry-db.php';
 require_once __DIR__ . '/includes/visa-content-db.php';
 require_once __DIR__ . '/includes/customer-saved-countries-db.php';
+require_once __DIR__ . '/includes/customer-travellers-db.php';
 
 $CP_PAGE_TITLE = 'My Profile';
 $CP_ACTIVE_NAV = 'profile';
@@ -42,16 +43,20 @@ $visaCategoryOptions = $pdo->query('SELECT name FROM visa_categories ORDER BY so
 customer_saved_countries_db();
 $savedCountriesForPrefs = customer_saved_countries_list($pdo, $customerId);
 
+customer_travellers_db();
+$travellers = customer_travellers_list($pdo, $customerId);
+
 $appPlaceholders = implode(',', array_fill(0, count(CRM_APPLICATION_STAGE_STATUSES), '?'));
 $applicationCountStmt = $pdo->prepare("SELECT COUNT(*) FROM enquiries WHERE customer_id = ? AND status IN ($appPlaceholders)");
 $applicationCountStmt->execute(array_merge([$customerId], CRM_APPLICATION_STAGE_STATUSES));
 $applicationCount = (int) $applicationCountStmt->fetchColumn();
 
 // Profile completion: only the 3 sections with a real, checkable
-// definition count toward it -- Professional Details, Additional
-// Travellers and Travel Preferences have no backend yet, so they're
-// excluded entirely rather than silently scored as "incomplete" (that
-// would just be a different kind of fabrication).
+// definition count toward it -- Professional Details and Travel
+// Preferences are real but everything in them is optional, so there's
+// no "incomplete" state to score; they're excluded entirely rather
+// than silently scored as "incomplete" (that would just be a
+// different kind of fabrication).
 $personalComplete = $c['full_name'] && $c['nationality'] && $c['country_of_residence'] && $c['current_city'];
 $contactVerified = (bool) $c['email_verified_at'];
 $passportComplete = $c['passport_number'] && $c['passport_expiry_date'];
@@ -96,7 +101,7 @@ $hasPendingEmail = (bool) $c['pending_email'];
         <div class="cp-profile-summary-indicators">
             <div class="cp-indicator-pill"><div class="cp-indicator-value"><?php echo $contactVerified ? 'Yes' : 'No'; ?></div><div class="cp-indicator-label">Contact Verified</div></div>
             <div class="cp-indicator-pill"><div class="cp-indicator-value"><?php echo $passportComplete ? 'Added' : '&mdash;'; ?></div><div class="cp-indicator-label">Passport Info</div></div>
-            <div class="cp-indicator-pill" title="Family & Additional Travellers module is being built next"><div class="cp-indicator-value" style="color:var(--border);">&mdash;</div><div class="cp-indicator-label">Travellers</div></div>
+            <div class="cp-indicator-pill"><div class="cp-indicator-value"><?php echo count($travellers); ?></div><div class="cp-indicator-label">Travellers</div></div>
             <div class="cp-indicator-pill"><div class="cp-indicator-value"><?php echo $applicationCount; ?></div><div class="cp-indicator-label">Applications</div></div>
             <div class="cp-indicator-pill"><div class="cp-indicator-value"><?php echo $completeCount; ?>/3</div><div class="cp-indicator-label">Profile Complete</div></div>
         </div>
@@ -117,7 +122,7 @@ $hasPendingEmail = (bool) $c['pending_email'];
         <button type="button" class="cp-tab-btn" data-tab="contact">Contact Details</button>
         <button type="button" class="cp-tab-btn" data-tab="passport">Passport & Travel Identity</button>
         <button type="button" class="cp-tab-btn" data-tab="professional">Professional Details</button>
-        <button type="button" class="cp-tab-btn is-soon" data-tab="travellers">Family & Travellers</button>
+        <button type="button" class="cp-tab-btn" data-tab="travellers">Family & Travellers</button>
         <button type="button" class="cp-tab-btn" data-tab="preferences">Travel Preferences</button>
         <button type="button" class="cp-tab-btn is-soon" data-tab="security">Security & Privacy</button>
     </div>
@@ -381,9 +386,107 @@ $hasPendingEmail = (bool) $c['pending_email'];
         </form>
     </div>
 
-    <!-- TAB 5: Family & Travellers (not built yet) -->
+    <!-- TAB 5: Family & Additional Travellers -->
     <div class="cp-tab-panel" data-panel="travellers">
-        <div class="cp-soon-panel"><i class="fa-solid fa-people-group"></i><h3>Family & Additional Travellers</h3><p>Managing travellers under your account is being built next.</p></div>
+        <div class="cp-profile-section-sub">People you travel with, kept under your own account -- they don't get a separate login. <strong>Not yet wired:</strong> starting a new enquiry still means re-typing a traveller's details on the public form; selecting a saved traveller there is a future update.</div>
+        <div id="travellerList" style="display:flex;flex-direction:column;gap:10px;margin:14px 0;">
+            <?php if (!$travellers): ?>
+            <div class="cp-empty" style="padding:20px 12px;"><i class="fa-solid fa-people-group"></i>No additional travellers added yet.</div>
+            <?php endif; ?>
+            <?php foreach ($travellers as $t):
+                $age = $t['date_of_birth'] ? (new DateTimeImmutable('today'))->diff(new DateTimeImmutable($t['date_of_birth']))->y : null;
+                $isMinor = customer_traveller_is_minor($t['date_of_birth']);
+            ?>
+            <div class="cp-card" data-traveller='<?php echo htmlspecialchars(json_encode($t), ENT_QUOTES); ?>'>
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+                    <div>
+                        <div style="font-weight:700;">
+                            <?php echo htmlspecialchars($t['full_name']); ?>
+                            <span class="cp-status-pill cp-status-open" style="margin-left:6px;"><?php echo htmlspecialchars($t['relationship']); ?></span>
+                            <?php if ($isMinor): ?><span class="cp-status-pill cp-status-progress" style="margin-left:4px;">Minor</span><?php endif; ?>
+                        </div>
+                        <div class="cp-form-hint" style="margin-top:4px;">
+                            <?php echo $age !== null ? htmlspecialchars((string) $age) . ' yrs old' : 'DOB not provided'; ?>
+                            <?php if ($t['nationality']): ?> &middot; <?php echo htmlspecialchars($t['nationality']); ?><?php endif; ?>
+                            <?php if ($t['passport_number']): ?> &middot; Passport ending <?php echo htmlspecialchars(substr($t['passport_number'], -4)); ?><?php endif; ?>
+                        </div>
+                    </div>
+                    <div style="display:flex;gap:8px;">
+                        <button type="button" class="cp-btn cp-btn-secondary traveller-edit-btn" style="padding:6px 12px;"><i class="fa-solid fa-pen"></i> Edit</button>
+                        <button type="button" class="cp-btn cp-btn-secondary traveller-delete-btn" style="padding:6px 12px;color:#b42318;"><i class="fa-solid fa-trash"></i> Remove</button>
+                    </div>
+                </div>
+            </div>
+            <?php endforeach; ?>
+        </div>
+        <button type="button" class="cp-btn cp-btn-primary" id="addTravellerBtn"><i class="fa-solid fa-plus"></i> Add Traveller</button>
+
+        <form id="travellerForm" method="post" style="display:none;margin-top:16px;border-top:1px solid var(--border);padding-top:16px;">
+            <input type="hidden" name="traveller_id" id="travellerIdField" value="">
+            <div class="cp-form-grid">
+                <div class="cp-form-group">
+                    <label class="cp-form-label">Full Legal Name</label>
+                    <input type="text" name="full_name" id="tFullName" class="cp-form-input" maxlength="120">
+                    <div class="cp-form-error-text" data-error-for="full_name"></div>
+                </div>
+                <div class="cp-form-group">
+                    <label class="cp-form-label">Relationship</label>
+                    <select name="relationship" id="tRelationship" class="cp-form-input">
+                        <option value="">Select relationship</option>
+                        <?php foreach (TRAVELLER_RELATIONSHIPS as $rel): ?>
+                        <option value="<?php echo htmlspecialchars($rel); ?>"><?php echo htmlspecialchars($rel); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                    <div class="cp-form-error-text" data-error-for="relationship"></div>
+                </div>
+                <div class="cp-form-group">
+                    <label class="cp-form-label">Date of Birth <span class="cp-form-optional">(optional)</span></label>
+                    <input type="date" name="date_of_birth" id="tDob" class="cp-form-input">
+                    <div class="cp-form-error-text" data-error-for="date_of_birth"></div>
+                </div>
+                <div class="cp-form-group">
+                    <label class="cp-form-label">Gender <span class="cp-form-optional">(optional)</span></label>
+                    <select name="gender" id="tGender" class="cp-form-input">
+                        <option value="">Select gender</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="cp-form-group">
+                    <label class="cp-form-label">Nationality <span class="cp-form-optional">(optional)</span></label>
+                    <select name="nationality" id="tNationality" class="cp-form-input">
+                        <option value="">Select nationality</option>
+                        <?php foreach ($countries as $ctry): ?>
+                        <option value="<?php echo htmlspecialchars($ctry); ?>"><?php echo htmlspecialchars($ctry); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="cp-form-group">
+                    <label class="cp-form-label">Passport Number <span class="cp-form-optional">(optional)</span></label>
+                    <input type="text" name="passport_number" id="tPassportNumber" class="cp-form-input" style="text-transform:uppercase;">
+                    <div class="cp-form-error-text" data-error-for="passport_number"></div>
+                </div>
+                <div class="cp-form-group">
+                    <label class="cp-form-label">Passport Expiry Date <span class="cp-form-optional">(optional)</span></label>
+                    <input type="date" name="passport_expiry_date" id="tPassportExpiry" class="cp-form-input">
+                    <div class="cp-form-error-text" data-error-for="passport_expiry_date"></div>
+                </div>
+                <div class="cp-form-group" id="tGuardianNameGroup" style="display:none;">
+                    <label class="cp-form-label">Guardian Name <span class="cp-form-optional">(required for a traveller under 18)</span></label>
+                    <input type="text" name="guardian_name" id="tGuardianName" class="cp-form-input">
+                    <div class="cp-form-error-text" data-error-for="guardian_name"></div>
+                </div>
+                <div class="cp-form-group" id="tGuardianRelGroup" style="display:none;">
+                    <label class="cp-form-label">Guardian's Relationship to Traveller <span class="cp-form-optional">(optional)</span></label>
+                    <input type="text" name="guardian_relationship" id="tGuardianRelationship" class="cp-form-input" placeholder="e.g. Mother, Father, Legal Guardian">
+                </div>
+            </div>
+            <div class="cp-form-actions">
+                <button type="submit" class="cp-btn cp-btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save Traveller</button>
+                <button type="button" class="cp-btn cp-btn-secondary" id="cancelTravellerBtn">Cancel</button>
+            </div>
+        </form>
     </div>
 
     <!-- TAB 6: Travel Preferences -->
@@ -481,14 +584,21 @@ $hasPendingEmail = (bool) $c['pending_email'];
 (function () {
     var tabButtons = document.querySelectorAll('.cp-tab-btn');
     var panels = document.querySelectorAll('.cp-tab-panel');
+    function activateTab(tabName) {
+        var targetBtn = document.querySelector('.cp-tab-btn[data-tab="' + tabName + '"]');
+        var targetPanel = document.querySelector('.cp-tab-panel[data-panel="' + tabName + '"]');
+        if (!targetBtn || !targetPanel) { return; }
+        tabButtons.forEach(function (b) { b.classList.remove('is-active'); });
+        panels.forEach(function (p) { p.classList.remove('is-active'); });
+        targetBtn.classList.add('is-active');
+        targetPanel.classList.add('is-active');
+    }
     tabButtons.forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            tabButtons.forEach(function (b) { b.classList.remove('is-active'); });
-            panels.forEach(function (p) { p.classList.remove('is-active'); });
-            btn.classList.add('is-active');
-            document.querySelector('.cp-tab-panel[data-panel="' + btn.dataset.tab + '"]').classList.add('is-active');
-        });
+        btn.addEventListener('click', function () { activateTab(btn.dataset.tab); });
     });
+    if (window.location.hash) {
+        activateTab(window.location.hash.slice(1));
+    }
 
     var banner = document.getElementById('profileBanner');
     function showBanner(type, msg) {
@@ -545,6 +655,100 @@ $hasPendingEmail = (bool) $c['pending_email'];
     wireFormSubmit('emailChangeForm', 'customer-email-change-handler.php', function () {
         setTimeout(function () { window.location.reload(); }, 1200);
     });
+    wireFormSubmit('travellerForm', 'customer-traveller-save-handler.php', function () {
+        setTimeout(function () { window.location.hash = 'travellers'; window.location.reload(); }, 800);
+    });
+
+    (function () {
+        var csrfMeta = document.querySelector('meta[name="customer-csrf-token"]');
+        var csrfToken = csrfMeta ? csrfMeta.getAttribute('content') : '';
+
+        var addBtn = document.getElementById('addTravellerBtn');
+        var form = document.getElementById('travellerForm');
+        var cancelBtn = document.getElementById('cancelTravellerBtn');
+        var idField = document.getElementById('travellerIdField');
+        var dobField = document.getElementById('tDob');
+        var guardianNameGroup = document.getElementById('tGuardianNameGroup');
+        var guardianRelGroup = document.getElementById('tGuardianRelGroup');
+
+        function isMinorDob(value) {
+            if (!value) { return false; }
+            var dob = new Date(value + 'T00:00:00');
+            var today = new Date();
+            var age = today.getFullYear() - dob.getFullYear();
+            var m = today.getMonth() - dob.getMonth();
+            if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) { age--; }
+            return age < 18;
+        }
+        function refreshGuardianFields() {
+            var show = isMinorDob(dobField.value);
+            guardianNameGroup.style.display = show ? '' : 'none';
+            guardianRelGroup.style.display = show ? '' : 'none';
+        }
+        dobField.addEventListener('change', refreshGuardianFields);
+
+        function resetForm() {
+            form.reset();
+            idField.value = '';
+            refreshGuardianFields();
+            clearFieldErrors(form);
+        }
+
+        if (addBtn) {
+            addBtn.addEventListener('click', function () {
+                resetForm();
+                form.style.display = '';
+                form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            });
+        }
+        if (cancelBtn) {
+            cancelBtn.addEventListener('click', function () {
+                form.style.display = 'none';
+                resetForm();
+            });
+        }
+
+        document.querySelectorAll('.traveller-edit-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var card = btn.closest('[data-traveller]');
+                var t = JSON.parse(card.getAttribute('data-traveller'));
+                idField.value = t.id;
+                document.getElementById('tFullName').value = t.full_name || '';
+                document.getElementById('tRelationship').value = t.relationship || '';
+                dobField.value = t.date_of_birth || '';
+                document.getElementById('tGender').value = t.gender || '';
+                document.getElementById('tNationality').value = t.nationality || '';
+                document.getElementById('tPassportNumber').value = t.passport_number || '';
+                document.getElementById('tPassportExpiry').value = t.passport_expiry_date || '';
+                document.getElementById('tGuardianName').value = t.guardian_name || '';
+                document.getElementById('tGuardianRelationship').value = t.guardian_relationship || '';
+                refreshGuardianFields();
+                clearFieldErrors(form);
+                form.style.display = '';
+                form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            });
+        });
+
+        document.querySelectorAll('.traveller-delete-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var card = btn.closest('[data-traveller]');
+                var t = JSON.parse(card.getAttribute('data-traveller'));
+                if (!confirm('Remove ' + t.full_name + ' from your travellers?')) { return; }
+                var fd = new FormData();
+                fd.append('traveller_id', t.id);
+                fd.append('customer_csrf', csrfToken);
+                fetch('customer-traveller-delete-handler.php', { method: 'POST', body: fd })
+                    .then(function (r) { return r.json(); })
+                    .then(function (data) {
+                        if (data.success) {
+                            card.remove();
+                        } else {
+                            showBanner('error', data.message);
+                        }
+                    });
+            });
+        });
+    })();
 
     var avatarInput = document.getElementById('avatarInput');
     var avatarSaveBtn = document.getElementById('avatarSaveBtn');

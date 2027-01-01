@@ -91,6 +91,8 @@ RewriteCond %1 !^customer-saved-country-toggle-handler$ [NC]
 RewriteCond %1 !^customer-support-create-handler$ [NC]
 RewriteCond %1 !^customer-support-reply-handler$ [NC]
 RewriteCond %1 !^customer-support-close-handler$ [NC]
+RewriteCond %1 !^customer-traveller-save-handler$ [NC]
+RewriteCond %1 !^customer-traveller-delete-handler$ [NC]
 RewriteCond %1 !^index$ [NC]
 RewriteRule ^ /%1 [R=301,L]
 
