@@ -1204,8 +1204,17 @@
     margin: 0;
 }
 .mega-panel-inner-visa > div {
+    /* min-width: 0 overrides the grid item's default auto min-width (which
+       resolves to the content's max-content size), so a column's text wraps
+       within its fr share instead of forcing the track wider than .mega-panel
+       allows -- .mega-panel clips (overflow: hidden) anything past its own
+       width: min(94vw, 1600px) cap, so without this any column whose content
+       needs more room than its fr share would have its overflow silently cut
+       off at the panel's right edge instead of wrapping. */
+    min-width: 0;
     padding: 0 14px;
     border-right: 1px solid var(--border);
+    overflow-wrap: break-word;
 }
 .mega-panel-inner-visa > div:first-child {
     padding-left: 0;
