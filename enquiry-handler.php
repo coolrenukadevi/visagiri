@@ -180,12 +180,12 @@ $insert = $pdo->prepare('INSERT INTO enquiries (
     enquiry_ref, tracking_code, full_name, email, mobile, passport_number, country_residence, current_city, nationality, contact_method,
     visa_category, service_required, destination_country, visa_type, travel_date, travellers,
     purpose, message, source, source_url, utm_source, utm_medium, utm_campaign, utm_term,
-    utm_content, status, ip_address, user_agent, created_at
+    utm_content, status, ip_address, user_agent, created_at, customer_id
 ) VALUES (
     :ref, :tracking_code, :full_name, :email, :mobile, :passport_number, :country_residence, :current_city, :nationality, :contact_method,
     :visa_category, :service_required, :destination_country, :visa_type, :travel_date, :travellers,
     :purpose, :message, :source, :source_url, :utm_source, :utm_medium, :utm_campaign, :utm_term,
-    :utm_content, :status, :ip, :ua, :created_at
+    :utm_content, :status, :ip, :ua, :created_at, :customer_id
 )');
 
 $insert->execute([
@@ -218,6 +218,10 @@ $insert->execute([
     'ip' => $_SERVER['REMOTE_ADDR'] ?? '',
     'ua' => substr($_SERVER['HTTP_USER_AGENT'] ?? '', 0, 300),
     'created_at' => $now,
+    // Links this enquiry to the customer portal if the visitor happened to
+    // be logged in to a customer account when they submitted it -- purely
+    // additive, null for every guest submission exactly as before this field existed.
+    'customer_id' => $_SESSION['customer_id'] ?? null,
 ]);
 $enquiryId = (int) $pdo->lastInsertId();
 

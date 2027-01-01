@@ -138,6 +138,7 @@ function customer_attempt_login(string $identifier, string $password, bool $reme
     }
 
     customer_check_device_and_alert($pdo, $customer);
+    customer_link_existing_enquiries($pdo, (int) $customer['id'], $customer['email']);
 
     return ['success' => true, 'message' => 'Logged in.'];
 }

@@ -303,3 +303,21 @@ function customer_mask_email(string $email): string
     }
     return $local[0] . str_repeat('*', strlen($local) - 2) . $local[strlen($local) - 1] . '@' . $domain;
 }
+
+/**
+ * Claims any pre-existing, not-yet-linked (customer_id IS NULL) enquiries
+ * whose submitted email matches this customer's registered email --
+ * covers the common real case of someone submitting a guest enquiry
+ * before ever creating an account, then registering later with the same
+ * email. Matches by email only (not name/mobile), since email is the one
+ * field this CRM has always required on every enquiry and the one this
+ * account itself is verified against. Idempotent and cheap (one indexed
+ * UPDATE) -- safe to call on every login, not just once at signup, so an
+ * enquiry submitted as a guest AFTER the account already exists still
+ * gets claimed on the next login rather than staying orphaned forever.
+ */
+function customer_link_existing_enquiries(PDO $pdo, int $customerId, string $email): void
+{
+    $pdo->prepare('UPDATE enquiries SET customer_id = ? WHERE customer_id IS NULL AND email = ? COLLATE NOCASE')
+        ->execute([$customerId, trim($email)]);
+}

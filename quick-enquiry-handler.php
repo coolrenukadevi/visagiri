@@ -185,12 +185,12 @@ $insert = $pdo->prepare('INSERT INTO enquiries (
     enquiry_ref, tracking_code, full_name, email, mobile, whatsapp_number,
     visa_category, service_required, destination_country, visa_type, travel_date, travellers,
     purpose, message, source, source_url, utm_source, utm_medium, utm_campaign, utm_term,
-    utm_content, status, assigned_to, ip_address, user_agent, created_at
+    utm_content, status, assigned_to, ip_address, user_agent, created_at, customer_id
 ) VALUES (
     :ref, :tracking_code, :full_name, :email, :mobile, :whatsapp,
     :visa_category, :service_required, :destination_country, :visa_type, :travel_date, :travellers,
     :purpose, :message, :source, :source_url, :utm_source, :utm_medium, :utm_campaign, :utm_term,
-    :utm_content, :status, :assigned_to, :ip, :ua, :created_at
+    :utm_content, :status, :assigned_to, :ip, :ua, :created_at, :customer_id
 )');
 $insert->execute([
     'ref' => $enquiryRef,
@@ -219,6 +219,7 @@ $insert->execute([
     'ip' => $ip,
     'ua' => substr($_SERVER['HTTP_USER_AGENT'] ?? '', 0, 300),
     'created_at' => $now,
+    'customer_id' => $_SESSION['customer_id'] ?? null,
 ]);
 $enquiryId = (int) $pdo->lastInsertId();
 

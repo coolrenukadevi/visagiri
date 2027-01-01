@@ -307,7 +307,32 @@ function enquiry_db(): PDO
         $stmt->execute(['Administrator', 'admin', $defaultPasswordHash, 'Super Admin', gmdate('c')]);
     }
 
+    // Links an enquiry to the customer account that was logged in when it was
+    // submitted (see enquiry-handler.php / quick-enquiry-handler.php) --
+    // nullable, since most of this table's existing rows predate customer
+    // accounts entirely and every enquiry submitted by a guest (not logged
+    // in) stays NULL forever, exactly as before this column existed. Added
+    // here (not in customer-db.php) because it migrates the enquiries table
+    // itself; customer-db.php's own migration still runs first in practice
+    // since every caller that needs it calls customer_db(), which wraps this
+    // function, but nothing here depends on that ordering -- SQLite doesn't
+    // validate a REFERENCES target's existence at ALTER TABLE time.
+    crm_ensure_column($pdo, 'enquiries', 'customer_id', 'INTEGER REFERENCES customers(id)');
+    $pdo->exec('CREATE INDEX IF NOT EXISTS idx_enquiries_customer_id ON enquiries(customer_id)');
+
     return $pdo;
+}
+
+/** Idempotently adds a column to an already-existing table — mirrors b2b_ensure_column()/forex_ensure_column(). */
+function crm_ensure_column(PDO $pdo, string $table, string $column, string $definition): void
+{
+    $cols = $pdo->query('PRAGMA table_info(' . $table . ')')->fetchAll(PDO::FETCH_ASSOC);
+    foreach ($cols as $c) {
+        if ($c['name'] === $column) {
+            return;
+        }
+    }
+    $pdo->exec("ALTER TABLE $table ADD COLUMN $column $definition");
 }
 
 /**
