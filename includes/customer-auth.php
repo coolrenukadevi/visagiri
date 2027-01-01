@@ -137,7 +137,50 @@ function customer_attempt_login(string $identifier, string $password, bool $reme
         ]);
     }
 
+    customer_check_device_and_alert($pdo, $customer);
+
     return ['success' => true, 'message' => 'Logged in.'];
+}
+
+/**
+ * New Login Alert: fires only for a device/browser this account hasn't
+ * logged in from before (see customer_check_and_register_device() in
+ * customer-db.php) -- not on every login, which would make the alert
+ * meaningless noise instead of a signal worth paying attention to.
+ * Identified by a long-lived ('cdt') cookie rather than IP/user-agent
+ * alone, both of which change too often for genuine users (mobile
+ * networks, VPNs, browser updates) to be a sound "is this really new"
+ * signal by themselves.
+ */
+function customer_check_device_and_alert(PDO $pdo, array $customer): void
+{
+    require_once __DIR__ . '/email/customer-login-alert.php';
+
+    $deviceToken = $_COOKIE['cdt'] ?? '';
+    if (customer_check_and_register_device($pdo, (int) $customer['id'], $deviceToken)) {
+        return; // known device -- stay silent
+    }
+
+    if ($deviceToken === '') {
+        $deviceToken = bin2hex(random_bytes(32));
+        setcookie('cdt', $deviceToken, [
+            'expires' => time() + 365 * 86400,
+            'path' => '/',
+            'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+            'httponly' => true,
+            'samesite' => 'Lax',
+        ]);
+    }
+    customer_register_device($pdo, (int) $customer['id'], $deviceToken);
+
+    $emailContent = render_customer_login_alert_email([
+        'customer_name' => $customer['full_name'],
+        'login_time' => gmdate('j F Y, g:i A') . ' UTC',
+        'ip_address' => $_SERVER['REMOTE_ADDR'] ?? 'Not available',
+        'device_description' => customer_describe_user_agent((string) ($_SERVER['HTTP_USER_AGENT'] ?? '')),
+        'reset_url' => email_base_url() . '/customer-forgot-password',
+    ]);
+    email_send_multipart($customer['email'], $emailContent['subject'], $emailContent['html'], $emailContent['text'], 'info@visaagency.in');
 }
 
 function customer_logout(): void

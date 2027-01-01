@@ -63,8 +63,98 @@ function customer_db(): PDO
     )");
     $pdo->exec('CREATE INDEX IF NOT EXISTS idx_customer_tokens_hash ON customer_tokens(token_hash)');
 
+    // Backs the "New Login Alert" security email -- one row per browser
+    // that has ever completed a successful login for this customer,
+    // identified by a long-lived random cookie (never by IP/user-agent
+    // alone, both of which change too often for real users to be a
+    // sound "have we seen this before" signal on their own). A login
+    // from a device with no matching row -- first login ever, a
+    // different browser, or the cookie cleared -- sends the alert;
+    // a login from an already-known device updates last_seen_at and
+    // stays silent, so the email means "new device", not "you logged
+    // in", the way an actual security alert should.
+    $pdo->exec("CREATE TABLE IF NOT EXISTS customer_known_devices (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        customer_id INTEGER NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
+        device_token_hash TEXT NOT NULL,
+        user_agent TEXT,
+        first_seen_at TEXT NOT NULL,
+        last_seen_at TEXT NOT NULL,
+        last_ip_address TEXT,
+        UNIQUE(customer_id, device_token_hash)
+    )");
+
     $migrated = true;
     return $pdo;
+}
+
+/**
+ * Checks whether $deviceToken (the plaintext value of the 'cdt' cookie,
+ * or '' if no cookie was present) is already known for this customer.
+ * If it is, updates last_seen_at/IP and returns true (silent login). If
+ * not -- including when $deviceToken is '' -- records it as known from
+ * now on (so the *next* login from this same browser stays silent) and
+ * returns false (the caller should send the new-device alert).
+ */
+function customer_check_and_register_device(PDO $pdo, int $customerId, string $deviceToken): bool
+{
+    $now = gmdate('c');
+    $ip = $_SERVER['REMOTE_ADDR'] ?? null;
+
+    if ($deviceToken !== '') {
+        $hash = hash('sha256', $deviceToken);
+        $stmt = $pdo->prepare('SELECT id FROM customer_known_devices WHERE customer_id = ? AND device_token_hash = ?');
+        $stmt->execute([$customerId, $hash]);
+        if ($stmt->fetchColumn()) {
+            $pdo->prepare('UPDATE customer_known_devices SET last_seen_at = ?, last_ip_address = ? WHERE customer_id = ? AND device_token_hash = ?')
+                ->execute([$now, $ip, $customerId, $hash]);
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/** Records a (possibly brand-new) device token as known, after the caller has decided to send the alert. */
+function customer_register_device(PDO $pdo, int $customerId, string $deviceToken): void
+{
+    $now = gmdate('c');
+    $ip = $_SERVER['REMOTE_ADDR'] ?? null;
+    $ua = substr((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 255);
+    $hash = hash('sha256', $deviceToken);
+    $pdo->prepare('INSERT INTO customer_known_devices (customer_id, device_token_hash, user_agent, first_seen_at, last_seen_at, last_ip_address) VALUES (?, ?, ?, ?, ?, ?)
+        ON CONFLICT(customer_id, device_token_hash) DO UPDATE SET last_seen_at = excluded.last_seen_at, last_ip_address = excluded.last_ip_address')
+        ->execute([$customerId, $hash, $ua, $now, $now, $ip]);
+}
+
+/**
+ * Best-effort, honest device/browser label parsed from the User-Agent
+ * string -- "best-effort" because a UA string can be spoofed or absent,
+ * and this never claims more precision than that (no OS version, no
+ * device model) since none of that can be determined reliably from UA
+ * alone. Used only as descriptive text in the login-alert email, never
+ * as a security decision input.
+ */
+function customer_describe_user_agent(string $ua): string
+{
+    if ($ua === '') {
+        return 'Unknown device';
+    }
+    $browser = 'a browser';
+    if (stripos($ua, 'Edg/') !== false) { $browser = 'Microsoft Edge'; }
+    elseif (stripos($ua, 'OPR/') !== false || stripos($ua, 'Opera') !== false) { $browser = 'Opera'; }
+    elseif (stripos($ua, 'Chrome/') !== false) { $browser = 'Chrome'; }
+    elseif (stripos($ua, 'Firefox/') !== false) { $browser = 'Firefox'; }
+    elseif (stripos($ua, 'Safari/') !== false) { $browser = 'Safari'; }
+
+    $os = 'an unknown device';
+    if (stripos($ua, 'Windows') !== false) { $os = 'Windows'; }
+    elseif (stripos($ua, 'Mac OS X') !== false || stripos($ua, 'Macintosh') !== false) { $os = 'macOS'; }
+    elseif (stripos($ua, 'Android') !== false) { $os = 'Android'; }
+    elseif (stripos($ua, 'iPhone') !== false || stripos($ua, 'iPad') !== false) { $os = 'iOS'; }
+    elseif (stripos($ua, 'Linux') !== false) { $os = 'Linux'; }
+
+    return $browser . ' on ' . $os;
 }
 
 function customer_generate_ref(): string
