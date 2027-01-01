@@ -6,7 +6,7 @@
                         <div class="offcanvas__top mb-5 d-flex justify-content-between align-items-center">
                             <div class="offcanvas__logo">
                                 <a href="/">
-                                    <img src="<?php echo $site_logo_black; ?>" alt="logo-img" loading="lazy">
+                                    <img src="<?php echo $site_logo_black; ?>" alt="logo-img">
                                 </a>
                             </div>
                             <div class="offcanvas__close">

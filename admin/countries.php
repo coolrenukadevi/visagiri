@@ -5,15 +5,7 @@ $ADMIN_ACTIVE_NAV = 'countries';
 $ADMIN_BREADCRUMB = ['CRM', 'Countries'];
 require __DIR__ . '/includes/layout-top.php';
 require_once __DIR__ . '/../includes/visa-content-db.php';
-require_once __DIR__ . '/includes/content-permissions.php';
 visa_content_db();
-
-if (!content_can_manage_countries()) {
-    http_response_code(403);
-    echo '<div class="crm-card">Your role does not have access to manage country records.</div>';
-    require __DIR__ . '/includes/layout-bottom.php';
-    exit;
-}
 
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {

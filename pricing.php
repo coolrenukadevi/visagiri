@@ -197,7 +197,7 @@ include __DIR__ . '/includes/header.php';
                     <div class="row g-4 align-items-center">
                         <div class="col-lg-4">
                             <div class="testimonial-thumb">
-                                <img src="assets/img/home-3/test-thumb.jpg" alt="img" loading="lazy">
+                                <img src="assets/img/home-3/test-thumb.jpg" alt="img">
                             </div>
                         </div>
                         <div class="col-lg-8">

@@ -3,10 +3,6 @@ ob_start(); // buffer output so header()-based redirects below still work even i
 require_once __DIR__ . '/includes/admin-auth.php';
 admin_require_login();
 require_once __DIR__ . '/../includes/countries-data.php';
-require_once __DIR__ . '/../includes/email/email-components.php';
-require_once __DIR__ . '/../includes/email/status-update-notification.php';
-require_once __DIR__ . '/../includes/email/payment-receipt.php';
-require_once __DIR__ . '/../includes/email/missing-document-notification.php';
 
 $pdo = enquiry_db();
 $ref = trim($_GET['ref'] ?? '');
@@ -49,17 +45,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $visibleMessage = $applicantMessage !== '' ? $applicantMessage : "Your application status has been updated to \"$newStatus\".";
             $emailSent = false;
             if ($notifyApplicant && filter_var($enquiry['email'], FILTER_VALIDATE_EMAIL)) {
-                $statusEmail = render_status_update_email([
-                    'customer_name' => $enquiry['full_name'],
-                    'reference_number' => $enquiry['enquiry_ref'],
-                    'tracking_code' => $enquiry['tracking_code'],
-                    'service_name' => $enquiry['service_required'],
-                    'previous_status' => $enquiry['status'],
-                    'new_status' => $newStatus,
-                    'message' => $visibleMessage,
-                ]);
-                global $site_email;
-                $emailSent = email_send_multipart($enquiry['email'], $statusEmail['subject'], $statusEmail['html'], $statusEmail['text'], $site_email);
+                $emailSent = crm_send_applicant_email(
+                    $enquiry['email'],
+                    "Application Update — {$enquiry['tracking_code']}",
+                    "Dear {$enquiry['full_name']},\n\n$visibleMessage\n\nTracking Code: {$enquiry['tracking_code']}\nCurrent Status: $newStatus\n\n" .
+                    "Track your application anytime at:\n" .
+                    (($_SERVER['HTTPS'] ?? '') === 'on' ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'visaagency.in') . "/track-application\n\n" .
+                    "Regards,\nVisaAgency.in"
+                );
             }
             crm_log_status_change($pdo, $enquiry['id'], $enquiry['status'], $newStatus, admin_name(), $visibleMessage, $emailSent);
         }
@@ -106,7 +99,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($action === 'verify_document') {
         $docId = (int) ($_POST['doc_id'] ?? 0);
         $decision = trim($_POST['decision'] ?? '');
-        $rejectReason = trim($_POST['reject_reason'] ?? '');
         if (in_array($decision, ['Verified', 'Rejected'], true)) {
             $pdo->prepare('UPDATE enquiry_documents SET status = ?, verified_by = ?, verified_at = ? WHERE id = ? AND enquiry_id = ?')
                 ->execute([$decision, admin_name(), gmdate('c'), $docId, $enquiry['id']]);
@@ -114,27 +106,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $docRow->execute([$docId]);
             $cat = $docRow->fetchColumn();
             crm_log_activity($pdo, $enquiry['id'], admin_name(), strtolower($decision) . " document: $cat");
-
-            // No customer-facing email existed for this before -- only the
-            // activity-log row above. This is an additive send, not a
-            // redesign of an existing one.
-            if ($decision === 'Rejected' && filter_var($enquiry['email'], FILTER_VALIDATE_EMAIL)) {
-                $docEmail = render_missing_document_email([
-                    'customer_name' => $enquiry['full_name'],
-                    'reference_number' => $enquiry['enquiry_ref'],
-                    'tracking_code' => $enquiry['tracking_code'],
-                    'service_name' => $enquiry['service_required'],
-                    'document_category' => $cat,
-                    'reason' => $rejectReason,
-                ]);
-                global $site_email;
-                $docEmailSent = email_send_multipart($enquiry['email'], $docEmail['subject'], $docEmail['html'], $docEmail['text'], $site_email);
-                crm_log_activity(
-                    $pdo, $enquiry['id'], 'System',
-                    'customer_email_' . ($docEmailSent ? 'sent' : 'failed'),
-                    $docEmailSent ? "Document resubmission request emailed to {$enquiry['email']}." : "Could not send document resubmission request to {$enquiry['email']} (mail() returned false)."
-                );
-            }
         }
 
     } elseif ($action === 'upload_document') {
@@ -178,32 +149,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $pdo->prepare('UPDATE enquiries SET paid_amount = ?, updated_at = ? WHERE id = ?')->execute([$newPaid, gmdate('c'), $enquiry['id']]);
             crm_log_activity($pdo, $enquiry['id'], admin_name(), 'recorded a payment', "₹" . number_format($amount, 2) . ($method ? " via $method" : ''));
             crm_notify($pdo, null, 'payment', "Payment of ₹" . number_format($amount, 2) . " recorded for {$enquiry['enquiry_ref']}.", $enquiry['id']);
-
-            // No customer-facing email existed for this before -- only the
-            // internal crm_notify() above. This is an additive send, not a
-            // redesign of an existing one.
-            if (filter_var($enquiry['email'], FILTER_VALIDATE_EMAIL)) {
-                $balanceInfo = crm_payment_status(array_merge($enquiry, ['paid_amount' => $newPaid]));
-                $receiptEmail = render_payment_receipt_email([
-                    'customer_name' => $enquiry['full_name'],
-                    'reference_number' => $enquiry['enquiry_ref'],
-                    'tracking_code' => $enquiry['tracking_code'],
-                    'service_name' => $enquiry['service_required'],
-                    'payment_amount' => $amount,
-                    'payment_method' => $method,
-                    'payment_reference' => $reference,
-                    'payment_date' => date('j F Y', strtotime($payDate) ?: time()),
-                    'total_paid' => $newPaid,
-                    'balance_due' => $balanceInfo['balance'],
-                ]);
-                global $site_email;
-                $receiptSent = email_send_multipart($enquiry['email'], $receiptEmail['subject'], $receiptEmail['html'], $receiptEmail['text'], $site_email);
-                crm_log_activity(
-                    $pdo, $enquiry['id'], 'System',
-                    'customer_email_' . ($receiptSent ? 'sent' : 'failed'),
-                    $receiptSent ? "Payment receipt emailed to {$enquiry['email']}." : "Could not send payment receipt to {$enquiry['email']} (mail() returned false)."
-                );
-            }
         }
 
     } elseif ($action === 'update_application') {
@@ -226,17 +171,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $visibleMessage = "A decision has been received on your visa application: $decision.";
             crm_log_status_change($pdo, $enquiry['id'], $enquiry['status'], $newStatus, admin_name(), $visibleMessage, true);
             if (filter_var($enquiry['email'], FILTER_VALIDATE_EMAIL)) {
-                $decisionEmail = render_status_update_email([
-                    'customer_name' => $enquiry['full_name'],
-                    'reference_number' => $enquiry['enquiry_ref'],
-                    'tracking_code' => $enquiry['tracking_code'],
-                    'service_name' => $enquiry['service_required'],
-                    'previous_status' => $enquiry['status'],
-                    'new_status' => $newStatus,
-                    'message' => $visibleMessage,
-                ]);
-                global $site_email;
-                email_send_multipart($enquiry['email'], $decisionEmail['subject'], $decisionEmail['html'], $decisionEmail['text'], $site_email);
+                crm_send_applicant_email(
+                    $enquiry['email'],
+                    "Visa Decision Received — {$enquiry['tracking_code']}",
+                    "Dear {$enquiry['full_name']},\n\n$visibleMessage\n\nTracking Code: {$enquiry['tracking_code']}\nCurrent Status: $newStatus\n\n" .
+                    "Track your application anytime at:\n" .
+                    (($_SERVER['HTTPS'] ?? '') === 'on' ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'visaagency.in') . "/track-application\n\n" .
+                    "Regards,\nVisaAgency.in"
+                );
             }
         } elseif ($newStatus !== $enquiry['status']) {
             crm_log_status_change($pdo, $enquiry['id'], $enquiry['status'], $newStatus, admin_name());
@@ -495,11 +437,10 @@ $paymentStatus = crm_payment_status($enquiry);
                     <input type="hidden" name="decision" value="Verified">
                     <button type="submit" class="crm-btn crm-btn-ghost crm-btn-sm" title="Verify"><i class="fa-solid fa-check" style="color:var(--c-green);"></i></button>
                 </form>
-                <form method="post" style="display:inline-flex;gap:6px;align-items:center;">
+                <form method="post" style="display:inline;">
                     <input type="hidden" name="action" value="verify_document">
                     <input type="hidden" name="doc_id" value="<?php echo (int) $doc['id']; ?>">
                     <input type="hidden" name="decision" value="Rejected">
-                    <input type="text" name="reject_reason" placeholder="Reason (optional)" style="padding:6px 8px;border:1px solid var(--c-border);border-radius:6px;font-size:11.5px;width:130px;">
                     <button type="submit" class="crm-btn crm-btn-ghost crm-btn-sm" title="Reject"><i class="fa-solid fa-xmark" style="color:var(--c-red);"></i></button>
                 </form>
             </td>

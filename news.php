@@ -47,7 +47,7 @@ include __DIR__ . '/includes/header.php';
                         <div class="col-lg-8 col-12">
                             <div class="news-standard-post">
                                 <div class="news-image">
-                                    <img src="assets/img/home-1/news/news-13.jpg" alt="img" loading="lazy">
+                                    <img src="assets/img/home-1/news/news-13.jpg" alt="img">
                                 </div>
                                 <div class="news-content">
                                     <ul class="news-list">
@@ -80,7 +80,7 @@ include __DIR__ . '/includes/header.php';
                             </div>
                             <div class="news-standard-post">
                                 <div class="news-image">
-                                    <img src="assets/img/home-1/news/news-14.jpg" alt="img" loading="lazy">
+                                    <img src="assets/img/home-1/news/news-14.jpg" alt="img">
                                 </div>
                                 <div class="news-content">
                                     <ul class="news-list">
@@ -113,7 +113,7 @@ include __DIR__ . '/includes/header.php';
                             </div>
                             <div class="news-standard-post mb-0">
                                 <div class="news-image">
-                                    <img src="assets/img/home-1/news/news-15.jpg" alt="img" loading="lazy">
+                                    <img src="assets/img/home-1/news/news-15.jpg" alt="img">
                                 </div>
                                 <div class="news-content">
                                     <ul class="news-list">
@@ -176,7 +176,7 @@ include __DIR__ . '/includes/header.php';
                                     <div class="recent-post-area">
                                         <div class="recent-items">
                                             <div class="recent-thumb">
-                                                <img src="assets/img/inner-page/news-details/post-1.jpg" alt="img" loading="lazy">
+                                                <img src="assets/img/inner-page/news-details/post-1.jpg" alt="img">
                                             </div>
                                             <div class="recent-content">
                                                 <h6>
@@ -193,7 +193,7 @@ include __DIR__ . '/includes/header.php';
                                         </div>
                                         <div class="recent-items">
                                             <div class="recent-thumb">
-                                              <img src="assets/img/inner-page/news-details/post-2.jpg" alt="img" loading="lazy">
+                                              <img src="assets/img/inner-page/news-details/post-2.jpg" alt="img">
                                             </div>
                                             <div class="recent-content">
                                                 <h6>
@@ -210,7 +210,7 @@ include __DIR__ . '/includes/header.php';
                                         </div>
                                         <div class="recent-items">
                                             <div class="recent-thumb">
-                                                <img src="assets/img/inner-page/news-details/post-3.jpg" alt="img" loading="lazy">
+                                                <img src="assets/img/inner-page/news-details/post-3.jpg" alt="img">
                                             </div>
                                             <div class="recent-content">
                                                 <h6>

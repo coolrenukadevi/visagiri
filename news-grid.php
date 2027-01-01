@@ -46,7 +46,7 @@ include __DIR__ . '/includes/header.php';
                     <div class="col-xl-4 col-lg-6 col-md-6">
                         <div class="news-card-item">
                             <div class="news-image">
-                                <img src="assets/img/home-1/news/news-4.jpg" alt="img" loading="lazy">
+                                <img src="assets/img/home-1/news/news-4.jpg" alt="img">
                                 <span>Immigration</span>
                                 <div class="news-layer-wrapper">
                                     <div class="news-layer-image" style="background-image: url('assets/img/home-1/news/news-4.jpg');"></div>
@@ -67,7 +67,7 @@ include __DIR__ . '/includes/header.php';
                                 </h3>
                                 <div class="news-bottom">
                                     <div class="info-item">
-                                        <img src="assets/img/home-1/news/client.png" alt="img" loading="lazy">
+                                        <img src="assets/img/home-1/news/client.png" alt="img">
                                         <span>By Sohel</span>
                                     </div>
                                     <a href="news-details" class="link-btn">View Articles<i class="fa-solid fa-arrow-right"></i></a>
@@ -78,7 +78,7 @@ include __DIR__ . '/includes/header.php';
                     <div class="col-xl-4 col-lg-6 col-md-6">
                         <div class="news-card-item">
                             <div class="news-image">
-                                <img src="assets/img/home-1/news/news-5.jpg" alt="img" loading="lazy">
+                                <img src="assets/img/home-1/news/news-5.jpg" alt="img">
                                 <span>IELTS / TOEFL</span>
                                 <div class="news-layer-wrapper">
                                     <div class="news-layer-image" style="background-image: url('assets/img/home-1/news/news-5.jpg');"></div>
@@ -99,7 +99,7 @@ include __DIR__ . '/includes/header.php';
                                 </h3>
                                 <div class="news-bottom">
                                     <div class="info-item">
-                                        <img src="assets/img/home-1/news/client.png" alt="img" loading="lazy">
+                                        <img src="assets/img/home-1/news/client.png" alt="img">
                                         <span>By Sohel</span>
                                     </div>
                                     <a href="news-details" class="link-btn">View Articles<i class="fa-solid fa-arrow-right"></i></a>
@@ -110,7 +110,7 @@ include __DIR__ . '/includes/header.php';
                      <div class="col-xl-4 col-lg-6 col-md-6">
                         <div class="news-card-item">
                             <div class="news-image">
-                                <img src="assets/img/home-1/news/news-6.jpg" alt="img" loading="lazy">
+                                <img src="assets/img/home-1/news/news-6.jpg" alt="img">
                                 <span>TouristVisa</span>
                                 <div class="news-layer-wrapper">
                                     <div class="news-layer-image" style="background-image: url('assets/img/home-1/news/news-6.jpg');"></div>
@@ -131,7 +131,7 @@ include __DIR__ . '/includes/header.php';
                                 </h3>
                                 <div class="news-bottom">
                                     <div class="info-item">
-                                        <img src="assets/img/home-1/news/client.png" alt="img" loading="lazy">
+                                        <img src="assets/img/home-1/news/client.png" alt="img">
                                         <span>By Sohel</span>
                                     </div>
                                     <a href="news-details" class="link-btn">View Articles<i class="fa-solid fa-arrow-right"></i></a>
@@ -142,7 +142,7 @@ include __DIR__ . '/includes/header.php';
                     <div class="col-xl-4 col-lg-6 col-md-6">
                         <div class="news-card-item">
                             <div class="news-image">
-                                <img src="assets/img/home-1/news/news-7.jpg" alt="img" loading="lazy">
+                                <img src="assets/img/home-1/news/news-7.jpg" alt="img">
                                 <span>Business Visa</span>
                                 <div class="news-layer-wrapper">
                                     <div class="news-layer-image" style="background-image: url('assets/img/home-1/news/news-7.jpg');"></div>
@@ -163,7 +163,7 @@ include __DIR__ . '/includes/header.php';
                                 </h3>
                                 <div class="news-bottom">
                                     <div class="info-item">
-                                        <img src="assets/img/home-1/news/client.png" alt="img" loading="lazy">
+                                        <img src="assets/img/home-1/news/client.png" alt="img">
                                         <span>By Sohel</span>
                                     </div>
                                     <a href="news-details" class="link-btn">View Articles<i class="fa-solid fa-arrow-right"></i></a>
@@ -174,7 +174,7 @@ include __DIR__ . '/includes/header.php';
                     <div class="col-xl-4 col-lg-6 col-md-6">
                         <div class="news-card-item">
                             <div class="news-image">
-                                <img src="assets/img/home-1/news/news-8.jpg" alt="img" loading="lazy">
+                                <img src="assets/img/home-1/news/news-8.jpg" alt="img">
                                 <span>IELTS / TOEFL</span>
                                 <div class="news-layer-wrapper">
                                     <div class="news-layer-image" style="background-image: url('assets/img/home-1/news/news-8.jpg');"></div>
@@ -195,7 +195,7 @@ include __DIR__ . '/includes/header.php';
                                 </h3>
                                 <div class="news-bottom">
                                     <div class="info-item">
-                                        <img src="assets/img/home-1/news/client.png" alt="img" loading="lazy">
+                                        <img src="assets/img/home-1/news/client.png" alt="img">
                                         <span>By Sohel</span>
                                     </div>
                                     <a href="news-details" class="link-btn">View Articles<i class="fa-solid fa-arrow-right"></i></a>
@@ -206,7 +206,7 @@ include __DIR__ . '/includes/header.php';
                      <div class="col-xl-4 col-lg-6 col-md-6">
                         <div class="news-card-item">
                             <div class="news-image">
-                                <img src="assets/img/home-1/news/news-9.jpg" alt="img" loading="lazy">
+                                <img src="assets/img/home-1/news/news-9.jpg" alt="img">
                                 <span>TouristVisa</span>
                                 <div class="news-layer-wrapper">
                                     <div class="news-layer-image" style="background-image: url('assets/img/home-1/news/news-9.jpg');"></div>
@@ -227,7 +227,7 @@ include __DIR__ . '/includes/header.php';
                                 </h3>
                                 <div class="news-bottom">
                                     <div class="info-item">
-                                        <img src="assets/img/home-1/news/client.png" alt="img" loading="lazy">
+                                        <img src="assets/img/home-1/news/client.png" alt="img">
                                         <span>By Sohel</span>
                                     </div>
                                     <a href="news-details" class="link-btn">View Articles<i class="fa-solid fa-arrow-right"></i></a>
@@ -238,7 +238,7 @@ include __DIR__ . '/includes/header.php';
                      <div class="col-xl-4 col-lg-6 col-md-6">
                         <div class="news-card-item">
                             <div class="news-image">
-                                <img src="assets/img/home-1/news/news-10.jpg" alt="img" loading="lazy">
+                                <img src="assets/img/home-1/news/news-10.jpg" alt="img">
                                 <span>Visa Tips</span>
                                 <div class="news-layer-wrapper">
                                     <div class="news-layer-image" style="background-image: url('assets/img/home-1/news/news-10.jpg');"></div>
@@ -259,7 +259,7 @@ include __DIR__ . '/includes/header.php';
                                 </h3>
                                 <div class="news-bottom">
                                     <div class="info-item">
-                                        <img src="assets/img/home-1/news/client.png" alt="img" loading="lazy">
+                                        <img src="assets/img/home-1/news/client.png" alt="img">
                                         <span>By Sohel</span>
                                     </div>
                                     <a href="news-details" class="link-btn">View Articles<i class="fa-solid fa-arrow-right"></i></a>
@@ -270,7 +270,7 @@ include __DIR__ . '/includes/header.php';
                      <div class="col-xl-4 col-lg-6 col-md-6">
                         <div class="news-card-item">
                             <div class="news-image">
-                                <img src="assets/img/home-1/news/news-11.jpg" alt="img" loading="lazy">
+                                <img src="assets/img/home-1/news/news-11.jpg" alt="img">
                                 <span>IELTS / TOEFL</span>
                                 <div class="news-layer-wrapper">
                                     <div class="news-layer-image" style="background-image: url('assets/img/home-1/news/news-11.jpg');"></div>
@@ -291,7 +291,7 @@ include __DIR__ . '/includes/header.php';
                                 </h3>
                                 <div class="news-bottom">
                                     <div class="info-item">
-                                        <img src="assets/img/home-1/news/client.png" alt="img" loading="lazy">
+                                        <img src="assets/img/home-1/news/client.png" alt="img">
                                         <span>By Sohel</span>
                                     </div>
                                     <a href="news-details" class="link-btn">View Articles<i class="fa-solid fa-arrow-right"></i></a>
@@ -302,7 +302,7 @@ include __DIR__ . '/includes/header.php';
                      <div class="col-xl-4 col-lg-6 col-md-6">
                         <div class="news-card-item">
                             <div class="news-image">
-                                <img src="assets/img/home-1/news/news-12.jpg" alt="img" loading="lazy">
+                                <img src="assets/img/home-1/news/news-12.jpg" alt="img">
                                 <span>TouristVisa</span>
                                 <div class="news-layer-wrapper">
                                     <div class="news-layer-image" style="background-image: url('assets/img/home-1/news/news-12.jpg');"></div>
@@ -323,7 +323,7 @@ include __DIR__ . '/includes/header.php';
                                 </h3>
                                 <div class="news-bottom">
                                     <div class="info-item">
-                                        <img src="assets/img/home-1/news/client.png" alt="img" loading="lazy">
+                                        <img src="assets/img/home-1/news/client.png" alt="img">
                                         <span>By Sohel</span>
                                     </div>
                                     <a href="news-details" class="link-btn">View Articles<i class="fa-solid fa-arrow-right"></i></a>

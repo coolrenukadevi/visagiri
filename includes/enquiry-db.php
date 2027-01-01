@@ -35,10 +35,6 @@ const CRM_ROLES = [
     'Super Admin', 'Admin', 'Sales Manager', 'Travel Consultant', 'Visa Consultant', 'Accounts',
     'Forex Manager', 'Forex Executive', 'Compliance / Audit',
     'B2B Admin', 'B2B Relationship Manager', 'Support Executive',
-    // Architecture audit Phase 7: content-governance roles from the
-    // original brief's suggested role list. Visa Consultant already
-    // existed above and is reused rather than duplicated.
-    'Content Manager', 'SEO Manager', 'Visa Researcher', 'Reviewer',
 ];
 const CRM_FOLLOWUP_TYPES = ['Call', 'WhatsApp', 'Email', 'Meeting'];
 const CRM_PAYMENT_METHODS = ['Cash', 'UPI', 'Bank Transfer', 'Credit Card', 'Debit Card', 'Cheque', 'Other'];

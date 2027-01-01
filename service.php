@@ -53,7 +53,7 @@ include __DIR__ . '/includes/header.php';
                         <div class="service-main-item-3 fade-up-anim">
                             <div class="service-left">
                                 <div class="service-image">
-                                    <img src="assets/img/home-3/service/01.jpg" alt="img" loading="lazy">
+                                    <img src="assets/img/home-3/service/01.jpg" alt="img">
                                 </div>
                                 <div class="content">
                                     <h3>
@@ -74,7 +74,7 @@ include __DIR__ . '/includes/header.php';
                         <div class="service-main-item-3 fade-up-anim">
                             <div class="service-left">
                                 <div class="service-image">
-                                    <img src="assets/img/home-3/service/03.jpg" alt="img" loading="lazy">
+                                    <img src="assets/img/home-3/service/03.jpg" alt="img">
                                 </div>
                                 <div class="content">
                                     <h3>
@@ -109,7 +109,7 @@ include __DIR__ . '/includes/header.php';
                                     </p>
                                 </div>
                                 <div class="service-image">
-                                    <img src="assets/img/home-3/service/04.jpg" alt="img" loading="lazy">
+                                    <img src="assets/img/home-3/service/04.jpg" alt="img">
                                 </div>
                             </div>
                         </div>
@@ -121,7 +121,7 @@ include __DIR__ . '/includes/header.php';
         <!--Destination-Offer Section Start -->
         <section class="destination-offer-section section-padding fix">
             <div class="bg-image">
-                <img src="assets/img/home-3/choose-us/bg.png" alt="img" loading="lazy">
+                <img src="assets/img/home-3/choose-us/bg.png" alt="img">
             </div>
             <div class="container">
                 <div class="section-title">
@@ -133,12 +133,12 @@ include __DIR__ . '/includes/header.php';
                 <div class="destination-offer-wrapper-3 fade-up-anim row g-4 g-xl-4 row-cols-xl-5 row-cols-lg-4 row-cols-md-2 row-cols-1">
                     <div class="col destination-offer-item">
                         <div class="choose-us-image">
-                            <img src="assets/img/home-3/choose-us/01.jpg" alt="img" loading="lazy">
+                            <img src="assets/img/home-3/choose-us/01.jpg" alt="img">
                         </div>
                         <div class="choose-us-content">
                             <div class="icon-item">
                                 <div class="icon">
-                                    <img src="assets/img/home-3/choose-us/icon-1.png" alt="img" loading="lazy">
+                                    <img src="assets/img/home-3/choose-us/icon-1.png" alt="img">
                                 </div>
                                 <h5>
                                     <a href="country-canada">Canada</a>
@@ -151,12 +151,12 @@ include __DIR__ . '/includes/header.php';
                     </div>
                     <div class="col destination-offer-item">
                         <div class="choose-us-image">
-                            <img src="assets/img/home-3/choose-us/02.jpg" alt="img" loading="lazy">
+                            <img src="assets/img/home-3/choose-us/02.jpg" alt="img">
                         </div>
                         <div class="choose-us-content">
                             <div class="icon-item">
                                 <div class="icon">
-                                    <img src="assets/img/home-3/choose-us/icon-2.png" alt="img" loading="lazy">
+                                    <img src="assets/img/home-3/choose-us/icon-2.png" alt="img">
                                 </div>
                                 <h5>
                                     <a href="country-south-korea">South Korea</a>
@@ -169,12 +169,12 @@ include __DIR__ . '/includes/header.php';
                     </div>
                     <div class="col destination-offer-item">
                         <div class="choose-us-image">
-                            <img src="assets/img/home-3/choose-us/03.jpg" alt="img" loading="lazy">
+                            <img src="assets/img/home-3/choose-us/03.jpg" alt="img">
                         </div>
                         <div class="choose-us-content">
                             <div class="icon-item">
                                 <div class="icon">
-                                    <img src="assets/img/home-3/choose-us/icon-3.png" alt="img" loading="lazy">
+                                    <img src="assets/img/home-3/choose-us/icon-3.png" alt="img">
                                 </div>
                                 <h5>
                                     <a href="country-france">France</a>
@@ -187,12 +187,12 @@ include __DIR__ . '/includes/header.php';
                     </div>
                     <div class="col destination-offer-item">
                         <div class="choose-us-image">
-                            <img src="assets/img/home-3/choose-us/04.jpg" alt="img" loading="lazy">
+                            <img src="assets/img/home-3/choose-us/04.jpg" alt="img">
                         </div>
                         <div class="choose-us-content">
                             <div class="icon-item">
                                 <div class="icon">
-                                    <img src="assets/img/home-3/choose-us/icon-2.png" alt="img" loading="lazy">
+                                    <img src="assets/img/home-3/choose-us/icon-2.png" alt="img">
                                 </div>
                                 <h5>
                                     <a href="country-uk">UK</a>
@@ -205,12 +205,12 @@ include __DIR__ . '/includes/header.php';
                     </div>
                     <div class="col destination-offer-item">
                         <div class="choose-us-image">
-                            <img src="assets/img/home-3/choose-us/05.jpg" alt="img" loading="lazy">
+                            <img src="assets/img/home-3/choose-us/05.jpg" alt="img">
                         </div>
                         <div class="choose-us-content">
                             <div class="icon-item">
                                 <div class="icon">
-                                    <img src="assets/img/home-3/choose-us/icon-3.png" alt="img" loading="lazy">
+                                    <img src="assets/img/home-3/choose-us/icon-3.png" alt="img">
                                 </div>
                                 <h5>
                                     <a href="country-germany">Germany</a>
@@ -276,7 +276,7 @@ include __DIR__ . '/includes/header.php';
                     <div class="row g-4 align-items-center">
                         <div class="col-lg-4">
                             <div class="testimonial-thumb">
-                                <img src="assets/img/home-3/test-thumb.jpg" alt="img" loading="lazy">
+                                <img src="assets/img/home-3/test-thumb.jpg" alt="img">
                             </div>
                         </div>
                         <div class="col-lg-8">

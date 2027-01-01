@@ -281,19 +281,6 @@ if ($cpc_latestReview) { $cpc_serviceLd['dateModified'] = $cpc_latestReview; }
 echo json_encode($cpc_serviceLd, JSON_UNESCAPED_SLASHES);
 ?>
 </script>
-<script type="application/ld+json">
-<?php
-echo json_encode([
-    '@context' => 'https://schema.org',
-    '@type' => 'BreadcrumbList',
-    'itemListElement' => [
-        ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => 'https://visaagency.in/'],
-        ['@type' => 'ListItem', 'position' => 2, 'name' => 'Countries', 'item' => 'https://visaagency.in/country-list'],
-        ['@type' => 'ListItem', 'position' => 3, 'name' => $cpc_countryName, 'item' => 'https://visaagency.in/country-' . $cpc_country['slug']],
-    ],
-], JSON_UNESCAPED_SLASHES);
-?>
-</script>
 <?php
 endif; // cpc_country && cpc_categories
 ?>

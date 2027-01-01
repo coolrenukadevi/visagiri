@@ -1,19 +1,14 @@
   :root{
-    /* Re-themed to the site's approved brand identity: Primary Burgundy
-       #800020, Royal Gold #D4A52C (see assets/css/custom.css on the
-       live site) -- a dark variant of the same palette, since this
-       page's whole aesthetic (light text on a dark ground) is built
-       around a dark background. Previously an unrelated navy/blue. */
-    --ink:#1A0610;
-    --ink-2:#2B0A1B;
-    --ink-3:#3D0F26;
-    --paper:#FFF8E6;
-    --paper-2:#F3E7C9;
-    --gold:#D4A52C;
-    --gold-bright:#E8C158;
-    --text:#F3E9DC;
-    --muted:#C9A9AE;
-    --line: rgba(212,165,44,0.32);
+    --ink:#0F1B2D;
+    --ink-2:#16263D;
+    --ink-3:#1D3049;
+    --paper:#EFE6D3;
+    --paper-2:#E4D6B4;
+    --gold:#C6A15B;
+    --gold-bright:#E4C07E;
+    --text:#ECE7DA;
+    --muted:#93A1B5;
+    --line: rgba(198,161,91,0.32);
     --serif: 'Fraunces', Georgia, serif;
     --sans: 'IBM Plex Sans', -apple-system, Segoe UI, sans-serif;
     --mono: 'IBM Plex Mono', monospace;
@@ -43,7 +38,7 @@
   /* ---------- Header ---------- */
   header{
     position:sticky; top:0; z-index:40;
-    background:rgba(26,6,16,0.92);
+    background:rgba(15,27,45,0.92);
     backdrop-filter:blur(8px);
     border-bottom:1px solid var(--line);
   }
@@ -298,7 +293,7 @@
   font-weight:500; border-bottom:1px solid var(--gold);
 }
 .ledger td.amount, .ledger th.amount{text-align:right; font-family:var(--mono); color:var(--gold-bright);}
-.ledger tbody tr:hover{background:rgba(212,165,44,0.05);}
+.ledger tbody tr:hover{background:rgba(198,161,91,0.05);}
 
 /* Boarding-pass style form card */
 .ticket{
@@ -343,7 +338,7 @@
 
 .alert{
   border:1px solid var(--gold); border-radius:3px; padding:16px 18px;
-  margin-bottom:24px; font-size:0.92rem; background:rgba(212,165,44,0.08);
+  margin-bottom:24px; font-size:0.92rem; background:rgba(198,161,91,0.08);
 }
 .alert strong{color:var(--gold-bright);}
 .alert.error{border-color:#B5654F; background:rgba(181,101,79,0.1);}

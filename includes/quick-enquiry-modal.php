@@ -1,7 +1,6 @@
 <?php
 require_once __DIR__ . '/countries-data.php';
 require_once __DIR__ . '/quick-enquiry-config.php';
-require_once __DIR__ . '/public-csrf.php';
 ?>
 <div class="qe-modal" id="qeModal" role="dialog" aria-modal="true" aria-labelledby="qeModalTitle" hidden>
     <div class="qe-modal-backdrop" data-qe-close></div>
@@ -22,7 +21,6 @@ require_once __DIR__ . '/public-csrf.php';
             </div>
             <input type="hidden" name="service" id="qeService">
             <input type="hidden" name="purpose" id="qePurpose">
-            <?php echo public_csrf_field(); ?>
             <input type="hidden" name="submission_token" id="qeSubmissionToken">
             <input type="hidden" name="source_url" id="qeSourceUrl">
             <input type="hidden" name="referrer" id="qeReferrer">

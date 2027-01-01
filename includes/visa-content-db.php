@@ -135,12 +135,6 @@ function visa_content_db(): PDO
         last_reviewed_date TEXT,
         reviewed_by TEXT,
 
-        -- Architecture audit Phase 4: who originally researched/authored
-        -- this record, distinct from reviewed_by (who most recently
-        -- reviewed/approved it). Nullable -- existing rows have no author
-        -- of record and this never backfills a guessed name onto them.
-        author_name TEXT,
-
         -- Phase 1B governance: research-confidence status (see
         -- VISA_CONTENT_STATUSES) and structured requirement signals, distinct
         -- from the free-text interview_required/biometric_required columns.
@@ -155,29 +149,6 @@ function visa_content_db(): PDO
     visa_content_db_add_column_if_missing($pdo, 'country_visa_pages', 'content_status', "TEXT NOT NULL DEFAULT 'generic'");
     visa_content_db_add_column_if_missing($pdo, 'country_visa_pages', 'biometric_status', 'TEXT');
     visa_content_db_add_column_if_missing($pdo, 'country_visa_pages', 'interview_status', 'TEXT');
-    visa_content_db_add_column_if_missing($pdo, 'country_visa_pages', 'author_name', 'TEXT');
-
-    // Architecture audit Phase 4: lightweight append-only audit trail for
-    // the two governance fields that actually matter for compliance --
-    // publication status and research-confidence status -- covering both
-    // write paths into country_visa_pages (the bulk research-seed upgrade
-    // path in visa_seed_page_upgrade(), and the human CMS edit path in
-    // admin/visa-page-edit.php). Deliberately NOT a full field-by-field
-    // diff of every column: that's a much larger undertaking for real
-    // value-added later, not a reason to skip recording the one thing an
-    // auditor or a future admin actually asks first -- "when did this
-    // page's status last change, and who changed it?"
-    $pdo->exec("CREATE TABLE IF NOT EXISTS country_visa_page_revisions (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        country_visa_page_id INTEGER NOT NULL REFERENCES country_visa_pages(id) ON DELETE CASCADE,
-        changed_at TEXT NOT NULL,
-        changed_by TEXT,
-        source TEXT NOT NULL,
-        old_status TEXT,
-        new_status TEXT,
-        old_content_status TEXT,
-        new_content_status TEXT
-    )");
 
     $pdo->exec("CREATE TABLE IF NOT EXISTS visa_documents (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -185,18 +156,9 @@ function visa_content_db(): PDO
         category TEXT NOT NULL,
         label TEXT NOT NULL,
         sort_order INTEGER NOT NULL DEFAULT 0,
-        requirement_level TEXT NOT NULL DEFAULT 'mandatory',
-        -- Original/Copy + copy-count indicators (approved premium PDF
-        -- checklist generator spec, section 5). Nullable and unset for
-        -- the large majority of documents that haven't had this specific
-        -- detail researched yet -- the UI only ever shows a badge when a
-        -- real value is present here, never a fabricated default.
-        copy_requirement TEXT,
-        number_of_copies INTEGER
+        requirement_level TEXT NOT NULL DEFAULT 'mandatory'
     )");
     visa_content_db_add_column_if_missing($pdo, 'visa_documents', 'requirement_level', "TEXT NOT NULL DEFAULT 'mandatory'");
-    visa_content_db_add_column_if_missing($pdo, 'visa_documents', 'copy_requirement', 'TEXT');
-    visa_content_db_add_column_if_missing($pdo, 'visa_documents', 'number_of_copies', 'INTEGER');
 
     $pdo->exec("CREATE TABLE IF NOT EXISTS visa_process_steps (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -812,10 +774,6 @@ function visa_seed_page_upgrade(PDO $pdo, int $pageId, array $def): void
     $now = gmdate('c');
     $today = gmdate('Y-m-d');
 
-    $beforeStmt = $pdo->prepare('SELECT status, content_status FROM country_visa_pages WHERE id = ?');
-    $beforeStmt->execute([$pageId]);
-    $before = $beforeStmt->fetch(PDO::FETCH_ASSOC);
-
     $params = visa_seed_page_params($def, $today, $now);
     unset($params['country_id'], $params['category_id'], $params['page_slug'], $params['created_at']);
     $params['id'] = $pageId;
@@ -834,19 +792,6 @@ function visa_seed_page_upgrade(PDO $pdo, int $pageId, array $def): void
         WHERE id = :id")
         ->execute($params);
 
-    if ($before) {
-        visa_content_db_log_revision(
-            $pdo,
-            $pageId,
-            'bulk_seed',
-            $params['reviewed_by'] ?? null,
-            $before['status'],
-            $before['status'], // this path never changes the publication-gate status
-            $before['content_status'],
-            $params['content_status']
-        );
-    }
-
     foreach (['visa_documents', 'visa_process_steps', 'visa_faqs', 'visa_fees', 'visa_sources'] as $childTable) {
         $pdo->prepare("DELETE FROM {$childTable} WHERE country_visa_page_id = ?")->execute([$pageId]);
     }
@@ -860,39 +805,6 @@ function visa_content_db_add_column_if_missing(PDO $pdo, string $table, string $
     if (!in_array($column, $cols, true)) {
         $pdo->exec("ALTER TABLE {$table} ADD COLUMN {$column} {$definition}");
     }
-}
-
-/**
- * Records one row in the Phase 4 audit trail, but only when something
- * governance-relevant actually changed (both old values null, e.g. the
- * very first insert of a brand-new page, is not logged as a "change").
- * $source is 'admin_edit' (admin/visa-page-edit.php) or 'bulk_seed'
- * (visa_seed_page_upgrade()) so a reviewer can tell a human edit from an
- * automated research-batch upgrade at a glance.
- */
-function visa_content_db_log_revision(
-    PDO $pdo,
-    int $pageId,
-    string $source,
-    ?string $changedBy,
-    ?string $oldStatus,
-    ?string $newStatus,
-    ?string $oldContentStatus,
-    ?string $newContentStatus,
-    bool $force = false
-): void {
-    // $force is used for admin_edit: every explicit Save by a human is a
-    // real governance event worth recording even when status/content_status
-    // didn't move (e.g. a fee or document text edit) -- unlike bulk_seed,
-    // which reruns on every boot and would otherwise log a no-op row for
-    // every one of the hundreds of already-researched pages on every request.
-    if (!$force && $oldStatus === $newStatus && $oldContentStatus === $newContentStatus) {
-        return;
-    }
-    $pdo->prepare('INSERT INTO country_visa_page_revisions
-        (country_visa_page_id, changed_at, changed_by, source, old_status, new_status, old_content_status, new_content_status)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-        ->execute([$pageId, gmdate('c'), $changedBy, $source, $oldStatus, $newStatus, $oldContentStatus, $newContentStatus]);
 }
 
 function visa_country_url(string $countrySlug): string

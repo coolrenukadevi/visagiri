@@ -46,7 +46,7 @@ include __DIR__ . '/includes/header.php';
                     <div class="col-lg-10">
                         <div class="error-item">
                             <div class="error-image">
-                                <img src="assets/img/inner-page/404.png" alt="img" loading="lazy">
+                                <img src="assets/img/inner-page/404.png" alt="img">
                             </div>
                             <div class="error-content">
                                 <h2>Page Not Found – Let’s Get You Back on Track</h2>

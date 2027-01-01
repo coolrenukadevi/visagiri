@@ -3,63 +3,6 @@ Options -MultiViews
 RewriteEngine On
 RewriteBase /
 
-# Canonical host (architecture audit Phase 6): www.visaagency.in -> visaagency.in,
-# matching the non-www host every canonical tag and sitemap URL already uses
-# (see includes/head-meta.php). This must run before every other rule in this
-# file so a www visit is redirected first, not served then duplicated.
-RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
-RewriteRule ^(.*)$ https://%1/$1 [R=301,L]
-
-# Security headers (architecture audit Phase 2). Wrapped in <IfModule> —
-# same reasoning as the GET-blocking rule for the POST-only endpoints
-# further down this file: an unsupported directive in .htaccess causes a
-# 500 Internal Server Error for every request on the site on hosts
-# without the matching module, so every directive here must be able to
-# silently no-op instead of failing the whole file.
-#
-# CSP is intentionally 'unsafe-inline' for script-src/style-src rather
-# than locked down further: this codebase uses inline <script> blocks
-# (e.g. passing PHP-rendered data like window.VSW_COUNTRIES into the
-# page) and inline style="" attributes throughout its 349 PHP entry
-# points. Moving those to a nonce-based policy is real work across the
-# whole codebase and belongs in its own later phase, not bundled into
-# this one; what's below still stops the cheap, common attacks
-# (clickjacking, loading script/image/frame content from a third-party
-# origin, <object>/<embed> injection, <base> tag hijacking) without
-# touching a single existing inline script or style attribute.
-<IfModule mod_headers.c>
-    Header always set X-Content-Type-Options "nosniff"
-    Header always set X-Frame-Options "SAMEORIGIN"
-    Header always set Referrer-Policy "strict-origin-when-cross-origin"
-    Header always set Permissions-Policy "geolocation=(), camera=(), microphone=()"
-    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; object-src 'none'"
-</IfModule>
-
-# Static-asset caching (architecture audit Phase 2). Content-hashed or
-# not, these assets already change through a normal deploy (new files
-# replace old ones at the same path), so a moderate cache lifetime is
-# safe without a cache-busting scheme; PHP pages are deliberately left
-# uncached here since most of them reflect live DB content (enquiry
-# status, CMS edits) that must never be served stale from a shared cache.
-<IfModule mod_expires.c>
-    ExpiresActive On
-    ExpiresByType text/css "access plus 7 days"
-    ExpiresByType application/javascript "access plus 7 days"
-    ExpiresByType text/javascript "access plus 7 days"
-    ExpiresByType image/png "access plus 30 days"
-    ExpiresByType image/jpeg "access plus 30 days"
-    ExpiresByType image/webp "access plus 30 days"
-    ExpiresByType image/svg+xml "access plus 30 days"
-    ExpiresByType image/x-icon "access plus 30 days"
-    ExpiresByType font/woff2 "access plus 30 days"
-    ExpiresByType font/woff "access plus 30 days"
-</IfModule>
-<IfModule mod_headers.c>
-    <FilesMatch "\.(css|js|png|jpe?g|webp|svg|ico|woff2?)$">
-        Header set Cache-Control "public, max-age=604800"
-    </FilesMatch>
-</IfModule>
-
 # Redirect direct *.php requests to their clean equivalent (except mail-handler.php,
 # which is a form-submission endpoint, not a browsable page).
 RewriteCond %{THE_REQUEST} \s/+([a-zA-Z0-9_-]+)\.php[\s?] [NC]

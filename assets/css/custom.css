@@ -7617,161 +7617,6 @@ table.pp-table tr:hover td { background: var(--bg); }
     opacity: 0.75;
     cursor: default;
 }
-/* ---- Horizontal 3-field panel: Select Country / Select Consulate /
-   Visa Category, all visible at once in a single row -- replacing the
-   earlier vertical accordion stepper. Reuses .hr-smart-search's own
-   card/header styling above; only the form layout below it is new.
-   box-sizing is set explicitly on every control below: the theme's own
-   base stylesheet normalizes <input> to border-box but not <select>,
-   so a shared height without it left the two element types rendering
-   at different actual heights and knocking the whole row out of
-   vertical alignment -- the cause of the "fields don't line up"
-   look this block was rewritten to fix. ---- */
-.hr-smart-search.hr-smart-search--h {
-    max-width: none;
-    width: 100%;
-}
-.hr-ss-hrow {
-    display: flex;
-    align-items: stretch;
-    gap: 0;
-    padding: 4px 26px 26px;
-}
-.hr-ss-hfield {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 9px;
-    padding: 0 18px;
-    position: relative;
-}
-.hr-ss-hfield:first-child {
-    padding-left: 0;
-}
-.hr-ss-hfield::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 4px;
-    bottom: 4px;
-    width: 1px;
-    background: var(--border);
-}
-.hr-ss-hfield:first-child::before {
-    display: none;
-}
-.hr-ss-hfield label {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
-    color: var(--text-secondary, var(--text));
-}
-.hr-ss-hnum {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    box-sizing: border-box;
-    width: 20px;
-    height: 20px;
-    border-radius: 999px;
-    background: linear-gradient(135deg, var(--va-royal, var(--theme)), var(--va-navy, var(--theme-2)));
-    color: var(--white);
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: normal;
-    text-transform: none;
-    flex: none;
-}
-.hr-ss-hfield .hr-ss-field-autocomplete input,
-.hr-ss-select {
-    box-sizing: border-box;
-    width: 100%;
-    height: 50px;
-    border: 1.5px solid var(--border);
-    border-radius: 12px;
-    padding: 0 16px;
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--header);
-    background: var(--white);
-    outline: none;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-.hr-ss-hfield .hr-ss-field-autocomplete input::placeholder {
-    color: var(--text-secondary, var(--text));
-    font-weight: 500;
-}
-.hr-ss-select {
-    appearance: none;
-    -webkit-appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23800020' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 16px center;
-    padding-right: 38px;
-    cursor: pointer;
-}
-.hr-ss-hfield .hr-ss-field-autocomplete input:hover,
-.hr-ss-select:hover {
-    border-color: var(--va-gold-muted, var(--brand-gold));
-}
-.hr-ss-hfield .hr-ss-field-autocomplete input:focus,
-.hr-ss-select:focus {
-    border-color: var(--theme);
-    box-shadow: 0 0 0 4px rgba(128, 0, 32, 0.08);
-}
-.hr-ss-hfield.has-error .hr-ss-field-autocomplete input,
-.hr-ss-hfield.has-error .hr-ss-select {
-    border-color: #C0392B;
-}
-.hr-ss-submit--h {
-    flex: none;
-    width: auto;
-    white-space: nowrap;
-    padding: 0 30px;
-    border-radius: 12px;
-    height: 50px;
-    margin-left: 18px;
-    font-size: 14.5px;
-    letter-spacing: 0.01em;
-    box-shadow: 0 10px 24px rgba(128, 0, 32, 0.22);
-    transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
-}
-.hr-ss-submit--h:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 14px 28px rgba(128, 0, 32, 0.28);
-}
-@media (max-width: 860px) {
-    .hr-ss-hrow {
-        flex-wrap: wrap;
-        row-gap: 18px;
-    }
-    .hr-ss-hfield {
-        flex: 1 1 45%;
-    }
-    .hr-ss-hfield::before {
-        display: none;
-    }
-    .hr-ss-submit--h {
-        flex: 1 1 100%;
-        width: 100%;
-        margin-left: 0;
-    }
-}
-@media (max-width: 600px) {
-    .hr-ss-hrow {
-        padding: 4px 18px 22px;
-    }
-    .hr-ss-hfield {
-        flex: 1 1 100%;
-        padding: 0;
-    }
-}
-
 @media (max-width: 600px) {
     .hr-ss-head {
         padding: 18px 18px 14px;
@@ -8083,34 +7928,26 @@ table.pp-table tr:hover td { background: var(--bg); }
 }
 .vcp-doc-badge {
     flex: none;
-    padding: 5px 13px;
+    padding: 5px 11px;
     border-radius: 999px;
     font-size: 11px;
     font-weight: 700;
     white-space: nowrap;
     margin-top: 2px;
-    background: transparent;
-    border: 1.5px solid currentColor;
 }
 .visa-doc-badge-mandatory {
-    color: var(--va-royal);
+    background: var(--va-royal);
+    color: #fff;
 }
 .visa-doc-badge-conditional {
-    color: #A9720F;
+    background: var(--brand-blue-light);
+    color: var(--va-royal);
+    border: 1px solid var(--brand-gold);
 }
 .visa-doc-badge-recommended {
+    background: var(--bg);
     color: var(--text);
-}
-.vcp-doc-badges {
-    flex: none;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-.vcp-doc-badge-copies {
-    color: #8A651E;
-    border-color: var(--brand-gold);
-    background: var(--brand-blue-light);
+    border: 1px solid var(--border);
 }
 .vcp-doc-footnote {
     display: flex;
@@ -8341,7 +8178,7 @@ table.pp-table tr:hover td { background: var(--bg); }
     .vcp-doc-row {
         flex-wrap: wrap;
     }
-    .vcp-doc-badges {
+    .vcp-doc-badge {
         margin-left: 42px;
     }
     .vcp-support-inner {
