@@ -93,6 +93,8 @@ RewriteCond %1 !^customer-support-reply-handler$ [NC]
 RewriteCond %1 !^customer-support-close-handler$ [NC]
 RewriteCond %1 !^customer-traveller-save-handler$ [NC]
 RewriteCond %1 !^customer-traveller-delete-handler$ [NC]
+RewriteCond %1 !^customer-security-password-handler$ [NC]
+RewriteCond %1 !^customer-security-deactivate-handler$ [NC]
 RewriteCond %1 !^index$ [NC]
 RewriteRule ^ /%1 [R=301,L]
 

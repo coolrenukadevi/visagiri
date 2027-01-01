@@ -149,6 +149,12 @@ function customer_db(): PDO
     crm_ensure_column($pdo, 'customers', 'preferred_travel_language', 'TEXT');
     crm_ensure_column($pdo, 'customers', 'travel_history_notes', 'TEXT');
 
+    // Security & Privacy tab -- set when a customer requests their
+    // account be deactivated; there's no public self-service
+    // deactivation (staff follow up manually), so this just records
+    // the request and timestamp rather than actually flipping status.
+    crm_ensure_column($pdo, 'customers', 'deactivation_requested_at', 'TEXT');
+
     // Small key/value store for customer-module settings that aren't
     // per-customer -- currently just the cron secret token for
     // customer-passport-expiry-check.php -- mirrors b2b_settings in
@@ -214,6 +220,14 @@ function customer_register_device(PDO $pdo, int $customerId, string $deviceToken
     $pdo->prepare('INSERT INTO customer_known_devices (customer_id, device_token_hash, user_agent, first_seen_at, last_seen_at, last_ip_address) VALUES (?, ?, ?, ?, ?, ?)
         ON CONFLICT(customer_id, device_token_hash) DO UPDATE SET last_seen_at = excluded.last_seen_at, last_ip_address = excluded.last_ip_address')
         ->execute([$customerId, $hash, $ua, $now, $now, $ip]);
+}
+
+/** Real login-activity list for the Security & Privacy tab -- the same rows the new-device login alert itself maintains. */
+function customer_known_devices_list(PDO $pdo, int $customerId): array
+{
+    $stmt = $pdo->prepare('SELECT * FROM customer_known_devices WHERE customer_id = ? ORDER BY last_seen_at DESC');
+    $stmt->execute([$customerId]);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
 /**

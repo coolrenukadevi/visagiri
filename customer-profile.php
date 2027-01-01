@@ -46,6 +46,8 @@ $savedCountriesForPrefs = customer_saved_countries_list($pdo, $customerId);
 customer_travellers_db();
 $travellers = customer_travellers_list($pdo, $customerId);
 
+$knownDevices = customer_known_devices_list($pdo, $customerId);
+
 $appPlaceholders = implode(',', array_fill(0, count(CRM_APPLICATION_STAGE_STATUSES), '?'));
 $applicationCountStmt = $pdo->prepare("SELECT COUNT(*) FROM enquiries WHERE customer_id = ? AND status IN ($appPlaceholders)");
 $applicationCountStmt->execute(array_merge([$customerId], CRM_APPLICATION_STAGE_STATUSES));
@@ -124,7 +126,7 @@ $hasPendingEmail = (bool) $c['pending_email'];
         <button type="button" class="cp-tab-btn" data-tab="professional">Professional Details</button>
         <button type="button" class="cp-tab-btn" data-tab="travellers">Family & Travellers</button>
         <button type="button" class="cp-tab-btn" data-tab="preferences">Travel Preferences</button>
-        <button type="button" class="cp-tab-btn is-soon" data-tab="security">Security & Privacy</button>
+        <button type="button" class="cp-tab-btn" data-tab="security">Security & Privacy</button>
     </div>
 
     <div class="cp-form-banner" id="profileBanner"></div>
@@ -574,9 +576,70 @@ $hasPendingEmail = (bool) $c['pending_email'];
         <div class="cp-profile-section-sub">Applications actually processed through VISA AGENCY -- see <a href="customer-applications.php">My Applications</a> for full details.</div>
     </div>
 
-    <!-- TAB 7: Security & Privacy (not built yet) -->
+    <!-- TAB 7: Security & Privacy -->
     <div class="cp-tab-panel" data-panel="security">
-        <div class="cp-soon-panel"><i class="fa-solid fa-shield-halved"></i><h3>Security & Privacy</h3><p>Two-factor authentication, login activity and privacy controls are being built next.</p></div>
+        <div class="cp-profile-section-title" style="font-size:14px;">Change Password</div>
+        <form id="passwordForm" method="post">
+            <div class="cp-form-grid">
+                <div class="cp-form-group is-wide">
+                    <label class="cp-form-label">Current Password</label>
+                    <input type="password" name="current_password" class="cp-form-input" autocomplete="current-password" required>
+                    <div class="cp-form-error-text" data-error-for="current_password"></div>
+                </div>
+                <div class="cp-form-group">
+                    <label class="cp-form-label">New Password</label>
+                    <input type="password" name="new_password" class="cp-form-input" autocomplete="new-password" minlength="8" required>
+                    <div class="cp-form-error-text" data-error-for="new_password"></div>
+                </div>
+                <div class="cp-form-group">
+                    <label class="cp-form-label">Confirm New Password</label>
+                    <input type="password" name="confirm_new_password" class="cp-form-input" autocomplete="new-password" minlength="8" required>
+                    <div class="cp-form-error-text" data-error-for="confirm_new_password"></div>
+                </div>
+            </div>
+            <div class="cp-form-actions">
+                <button type="submit" class="cp-btn cp-btn-primary"><i class="fa-solid fa-key"></i> Update Password</button>
+            </div>
+        </form>
+
+        <div style="margin:20px 0 16px;border-top:1px solid var(--border);"></div>
+        <div class="cp-profile-section-title" style="font-size:14px;">Login Activity</div>
+        <div class="cp-profile-section-sub">Devices/browsers that have logged into your account -- the same list our new-device email alert is based on.</div>
+        <?php if (!$knownDevices): ?>
+        <div class="cp-empty" style="padding:20px 12px;"><i class="fa-solid fa-laptop"></i>No login activity recorded yet.</div>
+        <?php else: ?>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+            <?php foreach ($knownDevices as $d): ?>
+            <div class="cp-card" style="padding:12px 16px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                    <div>
+                        <div style="font-size:13px;font-weight:600;color:var(--header);"><?php echo htmlspecialchars(customer_describe_user_agent((string) $d['user_agent'])); ?></div>
+                        <div class="cp-form-hint"><?php echo htmlspecialchars($d['last_ip_address'] ?: 'IP unknown'); ?> &middot; First seen <?php echo htmlspecialchars(gmdate('d M Y', strtotime($d['first_seen_at']))); ?></div>
+                    </div>
+                    <div class="cp-form-hint">Last active <?php echo htmlspecialchars(gmdate('d M Y, g:i A', strtotime($d['last_seen_at']))); ?></div>
+                </div>
+            </div>
+            <?php endforeach; ?>
+        </div>
+        <?php endif; ?>
+        <div class="cp-form-hint" style="margin-top:10px;">Remote sign-out of a specific device isn't available yet -- change your password above if you don't recognize one of these.</div>
+
+        <div style="margin:20px 0 16px;border-top:1px solid var(--border);"></div>
+        <div class="cp-profile-section-title" style="font-size:14px;">Your Data</div>
+        <div class="cp-profile-section-sub">Download everything your account holds -- profile, travellers, saved countries, checklists, support tickets and enquiries -- as a single file.</div>
+        <a href="customer-data-export.php" class="cp-btn cp-btn-secondary" style="margin-top:10px;"><i class="fa-solid fa-download"></i> Export My Data</a>
+
+        <div style="margin:20px 0 16px;border-top:1px solid var(--border);"></div>
+        <div class="cp-profile-section-title" style="font-size:14px;">Deactivate Account</div>
+        <?php if ($c['deactivation_requested_at']): ?>
+        <div class="cp-form-hint">A deactivation request is pending since <?php echo htmlspecialchars(gmdate('d M Y', strtotime($c['deactivation_requested_at']))); ?>. Our team will contact you to confirm.</div>
+        <?php else: ?>
+        <div class="cp-profile-section-sub">This sends a request to our team -- it doesn't deactivate your account immediately. We'll contact you to confirm before anything changes.</div>
+        <button type="button" class="cp-btn cp-btn-secondary" id="deactivateBtn" style="margin-top:10px;color:#b42318;"><i class="fa-solid fa-triangle-exclamation"></i> Request Account Deactivation</button>
+        <?php endif; ?>
+
+        <div style="margin:20px 0 16px;border-top:1px solid var(--border);"></div>
+        <div class="cp-form-hint">Two-factor authentication isn't available yet -- it needs an SMS/authenticator gateway this environment doesn't have configured.</div>
     </div>
 </div>
 
@@ -658,6 +721,31 @@ $hasPendingEmail = (bool) $c['pending_email'];
     wireFormSubmit('travellerForm', 'customer-traveller-save-handler.php', function () {
         setTimeout(function () { window.location.hash = 'travellers'; window.location.reload(); }, 800);
     });
+    wireFormSubmit('passwordForm', 'customer-security-password-handler.php', function () {
+        document.getElementById('passwordForm').reset();
+    });
+
+    var deactivateBtn = document.getElementById('deactivateBtn');
+    if (deactivateBtn) {
+        deactivateBtn.addEventListener('click', function () {
+            if (!confirm('Request deactivation of your account? Our team will contact you to confirm before anything changes.')) { return; }
+            deactivateBtn.disabled = true;
+            var fd = new FormData();
+            var csrfMeta = document.querySelector('meta[name="customer-csrf-token"]');
+            if (csrfMeta) { fd.append('customer_csrf', csrfMeta.content); }
+            fetch('customer-security-deactivate-handler.php', { method: 'POST', body: fd })
+                .then(function (r) { return r.json(); })
+                .then(function (data) {
+                    showBanner(data.success ? 'success' : 'error', data.message);
+                    if (data.success) { setTimeout(function () { window.location.hash = 'security'; window.location.reload(); }, 1200); }
+                    else { deactivateBtn.disabled = false; }
+                })
+                .catch(function () {
+                    deactivateBtn.disabled = false;
+                    showBanner('error', 'Something went wrong. Please try again.');
+                });
+        });
+    }
 
     (function () {
         var csrfMeta = document.querySelector('meta[name="customer-csrf-token"]');
