@@ -8339,3 +8339,480 @@ table.pp-table tr:hover td { background: var(--bg); }
         justify-content: center;
     }
 }
+
+/* ===================================================================
+   CUSTOMER AUTH SYSTEM -- login / signup / verify-email / forgot &
+   reset password. Scoped entirely under .cauth-* so it can't leak into
+   or collide with any other page's styling. Reuses the site's existing
+   brand tokens (--theme == #800020 burgundy, --brand-gold == #D4A52C,
+   --brand-blue-light == #FFF8E6 cream, --text-primary == #222222,
+   --border-color == #E5E5E5) rather than hardcoding a parallel palette,
+   so a brand-token change later stays in sync automatically.
+
+   Playfair Display (headings) + Montserrat (everything else) are loaded
+   only on these 5 pages via a <link> in each page's own <head> -- not
+   site-wide -- since no other page currently uses a two-font system;
+   both have solid system-font fallbacks so a blocked/slow font request
+   never breaks layout, just swaps the typeface.
+   =================================================================== */
+.cauth-page {
+    font-family: 'Montserrat', Arial, Helvetica, sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    padding: 0;
+}
+.cauth-shell {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    min-height: 100vh;
+}
+.cauth-shell.cauth-shell-narrow {
+    grid-template-columns: 1fr 1fr;
+}
+
+/* ---- Left panel: brand / benefits, burgundy-to-cream with hero imagery ---- */
+.cauth-brand {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 48px 44px;
+    background:
+        linear-gradient(165deg, rgba(76,0,19,0.93) 0%, rgba(128,0,32,0.88) 55%, rgba(128,0,32,0.72) 100%),
+        url('../img/visaagency-hero.webp') center/cover no-repeat;
+    color: #fff;
+    overflow: hidden;
+}
+.cauth-brand::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 6px;
+    background: linear-gradient(90deg, var(--brand-gold), #F2D98C, var(--brand-gold));
+}
+.cauth-brand-top h1 {
+    font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+    font-size: clamp(28px, 3vw, 38px);
+    font-weight: 700;
+    line-height: 1.2;
+    margin: 0 0 16px;
+    color: #fff;
+}
+.cauth-brand-top p {
+    font-size: 15px;
+    line-height: 1.7;
+    color: rgba(255,255,255,0.88);
+    max-width: 420px;
+    margin: 0 0 28px;
+}
+.cauth-benefit-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+.cauth-benefit-list li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14.5px;
+    font-weight: 500;
+    color: #fff;
+}
+.cauth-benefit-list li i {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--brand-gold);
+    color: var(--theme-2-dark);
+    font-size: 13px;
+}
+.cauth-brand-foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 36px;
+}
+.cauth-brand-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #fff;
+    backdrop-filter: blur(2px);
+}
+.cauth-brand-chip i { color: var(--brand-gold); }
+
+/* ---- Right panel: white form card ---- */
+.cauth-form-panel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 32px;
+    background: var(--white, #fff);
+}
+.cauth-form-card {
+    width: 100%;
+    max-width: 420px;
+}
+.cauth-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 26px;
+}
+.cauth-logo img {
+    height: 42px;
+    width: auto;
+    display: block;
+}
+.cauth-form-card h2 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--theme);
+    margin: 0 0 6px;
+}
+.cauth-form-card > p.cauth-sub {
+    font-size: 13.5px;
+    color: var(--text);
+    margin: 0 0 26px;
+}
+
+.cauth-field {
+    margin-bottom: 16px;
+}
+.cauth-field label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--header);
+    margin-bottom: 6px;
+}
+.cauth-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+.cauth-input-wrap > i.cauth-input-icon {
+    position: absolute;
+    left: 14px;
+    font-size: 14px;
+    color: var(--brand-gold);
+    pointer-events: none;
+}
+.cauth-input-wrap input,
+.cauth-input-wrap select {
+    width: 100%;
+    padding: 12px 14px 12px 40px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-family: 'Montserrat', Arial, sans-serif;
+    font-size: 14px;
+    color: var(--header);
+    background: #fff;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.cauth-input-wrap input:focus,
+.cauth-input-wrap select:focus {
+    outline: none;
+    border-color: var(--brand-gold);
+    box-shadow: 0 0 0 3px rgba(212,165,44,0.18);
+}
+.cauth-field.has-error .cauth-input-wrap input,
+.cauth-field.has-error .cauth-input-wrap select {
+    border-color: #C0392B;
+}
+.cauth-field-error {
+    display: block;
+    font-size: 12px;
+    color: #C0392B;
+    margin-top: 5px;
+    min-height: 1px;
+}
+.cauth-toggle-pw {
+    position: absolute;
+    right: 14px;
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--text);
+    cursor: pointer;
+    font-size: 14px;
+}
+.cauth-toggle-pw:hover { color: var(--theme); }
+
+/* Mobile field: country-code select + number input side by side */
+.cauth-mobile-row {
+    display: flex;
+    gap: 8px;
+}
+.cauth-mobile-row .cauth-input-wrap.cauth-country-code { flex: 0 0 92px; }
+.cauth-mobile-row .cauth-input-wrap.cauth-mobile-number { flex: 1; }
+.cauth-mobile-row .cauth-country-code select { padding-left: 14px; }
+
+.cauth-strength-meter {
+    display: flex;
+    gap: 4px;
+    margin-top: 8px;
+}
+.cauth-strength-meter span {
+    height: 4px;
+    flex: 1;
+    border-radius: 2px;
+    background: var(--border);
+    transition: background 0.2s ease;
+}
+.cauth-strength-meter.is-weak span:nth-child(1) { background: #C0392B; }
+.cauth-strength-meter.is-fair span:nth-child(1),
+.cauth-strength-meter.is-fair span:nth-child(2) { background: #E08A1E; }
+.cauth-strength-meter.is-good span:nth-child(1),
+.cauth-strength-meter.is-good span:nth-child(2),
+.cauth-strength-meter.is-good span:nth-child(3) { background: #D4A52C; }
+.cauth-strength-meter.is-strong span { background: #2E7D32; }
+.cauth-strength-label {
+    display: block;
+    font-size: 11.5px;
+    color: var(--text);
+    margin-top: 5px;
+}
+
+.cauth-row-between {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 4px 0 20px;
+    font-size: 12.5px;
+}
+.cauth-remember {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--text);
+}
+.cauth-remember input { width: 15px; height: 15px; accent-color: var(--theme); }
+.cauth-link-muted {
+    color: var(--theme);
+    font-weight: 600;
+    text-decoration: none;
+}
+.cauth-link-muted:hover { text-decoration: underline; }
+
+.cauth-checkbox-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    font-size: 12.5px;
+    color: var(--text);
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+.cauth-checkbox-row input { width: 16px; height: 16px; margin-top: 2px; accent-color: var(--theme); flex-shrink: 0; }
+.cauth-checkbox-row a { color: var(--theme); font-weight: 600; text-decoration: underline; }
+
+.cauth-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    padding: 14px 20px;
+    border-radius: 10px;
+    border: none;
+    font-family: 'Montserrat', Arial, sans-serif;
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: filter 0.15s ease, background 0.15s ease;
+    text-decoration: none;
+}
+.cauth-btn-primary {
+    background: var(--theme);
+    color: #fff;
+}
+.cauth-btn-primary:hover { filter: brightness(1.08); }
+.cauth-btn-primary:disabled { opacity: 0.65; cursor: not-allowed; filter: none; }
+.cauth-btn-secondary {
+    background: #fff;
+    color: var(--theme);
+    border: 1.5px solid var(--theme);
+}
+.cauth-btn-secondary:hover { background: var(--bg); }
+
+.cauth-divider {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 22px 0;
+    font-size: 12px;
+    color: var(--text);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+.cauth-divider::before, .cauth-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+}
+
+.cauth-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 18px;
+}
+.cauth-alert-error {
+    background: #FDECEA;
+    border: 1px solid #F1B0A8;
+    color: #912018;
+}
+.cauth-alert-success {
+    background: #EAF6EC;
+    border: 1px solid #A8D5AF;
+    color: #1E5E27;
+}
+.cauth-alert-info {
+    background: var(--bg);
+    border: 1px solid var(--brand-gold);
+    color: var(--header);
+}
+
+/* ---- Email-verification / result states (pending, success, expired) ---- */
+.cauth-verify-icon {
+    width: 86px;
+    height: 86px;
+    margin: 0 auto 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--bg);
+    color: var(--theme);
+    font-size: 36px;
+}
+.cauth-verify-icon.is-success { color: #2E7D32; background: #EAF6EC; }
+.cauth-verify-icon.is-error { color: #C0392B; background: #FDECEA; }
+.cauth-center { text-align: center; }
+.cauth-masked-email {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    background: var(--bg);
+    border: 1px dashed var(--brand-gold);
+    border-radius: 999px;
+    font-weight: 700;
+    color: var(--header);
+    font-size: 13.5px;
+    margin: 4px 0 20px;
+}
+.cauth-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 18px;
+}
+.cauth-status-pill.is-pending { background: var(--bg); color: var(--header); border: 1px solid var(--brand-gold); }
+.cauth-status-pill.is-success { background: #EAF6EC; color: #1E5E27; border: 1px solid #A8D5AF; }
+
+.cauth-spinner {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255,255,255,0.4);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: cauth-spin 0.7s linear infinite;
+}
+@keyframes cauth-spin { to { transform: rotate(360deg); } }
+
+@media (max-width: 992px) {
+    .cauth-shell { grid-template-columns: 1fr; }
+    .cauth-brand { display: none; }
+    .cauth-form-panel { padding: 32px 20px; min-height: 100vh; }
+}
+@media (max-width: 480px) {
+    .cauth-form-card { max-width: 100%; }
+    .cauth-mobile-row { flex-direction: column; }
+    .cauth-mobile-row .cauth-input-wrap.cauth-country-code { flex: 1 1 auto; }
+}
+
+/* ===================================================================
+   Homepage hero: floating travel-photo cards scattered over the
+   background image's photographic area (right side of .hr-hero-v2-bg),
+   purely decorative -- pointer-events:none so they can never intercept
+   a click meant for the search widget or nav, z-index:1 (same layer as
+   .hr-hero-v2-inner) so they sit above the background photo but never
+   above .hr-smart-search's z-index:2. Hidden below 992px: .hr-hero-v2-bg
+   itself is de-emphasized/hidden around that range already (see its own
+   media query below), so floating cards over a background that's barely
+   visible would just be clutter with nothing to "float over".
+   =================================================================== */
+.hr-hero-floaters {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+}
+.hr-float-card {
+    position: absolute;
+    padding: 6px;
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 14px 30px rgba(16, 24, 40, 0.22);
+    line-height: 0;
+}
+.hr-float-card img {
+    display: block;
+    width: 92px;
+    height: 92px;
+    object-fit: cover;
+    border-radius: 9px;
+}
+/* All 5 kept within the open photo band above .hr-smart-search (roughly
+   top 6%-48% of the hero) -- the widget card and stats strip occupy the
+   bottom of the section, so nothing is placed by "bottom:" any more to
+   avoid landing behind/overlapping either of them. */
+.hr-float-1 { top: 6%;  right: 27%; transform: rotate(-7deg); animation: hr-float-bob 6.5s ease-in-out infinite; }
+.hr-float-2 { top: 10%; right: 4%;  transform: rotate(8deg);  animation: hr-float-bob 7.5s ease-in-out infinite 0.6s; }
+.hr-float-3 { top: 30%; right: 1%;  transform: rotate(-5deg); animation: hr-float-bob 7s ease-in-out infinite 1.2s; }
+.hr-float-4 { top: 40%; right: 20%; transform: rotate(6deg); animation: hr-float-bob 8s ease-in-out infinite 0.3s; }
+.hr-float-5 { top: 36%; right: 38%; transform: rotate(-4deg); animation: hr-float-bob 6s ease-in-out infinite 0.9s; }
+
+@keyframes hr-float-bob {
+    0%, 100% { margin-top: 0; }
+    50% { margin-top: -10px; }
+}
+
+@media (max-width: 1400px) {
+    .hr-float-1, .hr-float-5 { display: none; }
+    .hr-float-card img { width: 80px; height: 80px; }
+}
+@media (max-width: 1199px) {
+    .hr-hero-floaters { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .hr-float-card { animation: none !important; }
+}

@@ -10,6 +10,13 @@ include __DIR__ . '/includes/header-home.php';
         <!-- ============ HERO ============ -->
         <section class="hr-hero-v2">
             <div class="hr-hero-v2-bg" style="background-image:url('assets/img/visaagency-hero.webp')"></div>
+            <div class="hr-hero-floaters" aria-hidden="true">
+                <div class="hr-float-card hr-float-1"><img src="assets/img/hero-floating/floating-1-map-compass.webp" alt="" loading="lazy" width="320" height="320"></div>
+                <div class="hr-float-card hr-float-2"><img src="assets/img/hero-floating/floating-2-passport-rug.webp" alt="" loading="lazy" width="320" height="320"></div>
+                <div class="hr-float-card hr-float-3"><img src="assets/img/hero-floating/floating-3-passport-cards.webp" alt="" loading="lazy" width="320" height="320"></div>
+                <div class="hr-float-card hr-float-4"><img src="assets/img/hero-floating/floating-4-visa-stamps.webp" alt="" loading="lazy" width="320" height="320"></div>
+                <div class="hr-float-card hr-float-5"><img src="assets/img/hero-floating/floating-5-flatlay-map.webp" alt="" loading="lazy" width="320" height="320"></div>
+            </div>
             <div class="container">
                 <div class="hr-hero-v2-inner">
                 <p class="hr-eyebrow">Case Intake</p>
