@@ -3,6 +3,8 @@ ob_start(); // buffer output so header()-based redirects below still work even i
 require_once __DIR__ . '/includes/admin-auth.php';
 admin_require_login();
 require_once __DIR__ . '/../includes/countries-data.php';
+require_once __DIR__ . '/../includes/email/email-components.php';
+require_once __DIR__ . '/../includes/email/status-update-notification.php';
 
 $pdo = enquiry_db();
 $ref = trim($_GET['ref'] ?? '');
@@ -45,14 +47,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $visibleMessage = $applicantMessage !== '' ? $applicantMessage : "Your application status has been updated to \"$newStatus\".";
             $emailSent = false;
             if ($notifyApplicant && filter_var($enquiry['email'], FILTER_VALIDATE_EMAIL)) {
-                $emailSent = crm_send_applicant_email(
-                    $enquiry['email'],
-                    "Application Update — {$enquiry['tracking_code']}",
-                    "Dear {$enquiry['full_name']},\n\n$visibleMessage\n\nTracking Code: {$enquiry['tracking_code']}\nCurrent Status: $newStatus\n\n" .
-                    "Track your application anytime at:\n" .
-                    (($_SERVER['HTTPS'] ?? '') === 'on' ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'visaagency.in') . "/track-application\n\n" .
-                    "Regards,\nVisaAgency.in"
-                );
+                $statusEmail = render_status_update_email([
+                    'customer_name' => $enquiry['full_name'],
+                    'reference_number' => $enquiry['enquiry_ref'],
+                    'tracking_code' => $enquiry['tracking_code'],
+                    'service_name' => $enquiry['service_required'],
+                    'previous_status' => $enquiry['status'],
+                    'new_status' => $newStatus,
+                    'message' => $visibleMessage,
+                ]);
+                global $site_email;
+                $emailSent = email_send_multipart($enquiry['email'], $statusEmail['subject'], $statusEmail['html'], $statusEmail['text'], $site_email);
             }
             crm_log_status_change($pdo, $enquiry['id'], $enquiry['status'], $newStatus, admin_name(), $visibleMessage, $emailSent);
         }
@@ -171,14 +176,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $visibleMessage = "A decision has been received on your visa application: $decision.";
             crm_log_status_change($pdo, $enquiry['id'], $enquiry['status'], $newStatus, admin_name(), $visibleMessage, true);
             if (filter_var($enquiry['email'], FILTER_VALIDATE_EMAIL)) {
-                crm_send_applicant_email(
-                    $enquiry['email'],
-                    "Visa Decision Received — {$enquiry['tracking_code']}",
-                    "Dear {$enquiry['full_name']},\n\n$visibleMessage\n\nTracking Code: {$enquiry['tracking_code']}\nCurrent Status: $newStatus\n\n" .
-                    "Track your application anytime at:\n" .
-                    (($_SERVER['HTTPS'] ?? '') === 'on' ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'visaagency.in') . "/track-application\n\n" .
-                    "Regards,\nVisaAgency.in"
-                );
+                $decisionEmail = render_status_update_email([
+                    'customer_name' => $enquiry['full_name'],
+                    'reference_number' => $enquiry['enquiry_ref'],
+                    'tracking_code' => $enquiry['tracking_code'],
+                    'service_name' => $enquiry['service_required'],
+                    'previous_status' => $enquiry['status'],
+                    'new_status' => $newStatus,
+                    'message' => $visibleMessage,
+                ]);
+                global $site_email;
+                email_send_multipart($enquiry['email'], $decisionEmail['subject'], $decisionEmail['html'], $decisionEmail['text'], $site_email);
             }
         } elseif ($newStatus !== $enquiry['status']) {
             crm_log_status_change($pdo, $enquiry['id'], $enquiry['status'], $newStatus, admin_name());
