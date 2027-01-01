@@ -23,6 +23,24 @@ const CRM_OPEN_STATUSES = [
     'Additional Documents Required', 'Decision Received',
 ];
 const CRM_CLOSED_STATUSES = ['Visa Approved', 'Visa Refused', 'Passport Ready', 'Completed', 'Cancelled'];
+
+/**
+ * The customer portal's "My Applications" module isn't a separate
+ * database entity -- this CRM has always had exactly one enquiries
+ * table whose status progresses over its whole lifecycle, not a second
+ * "application" record created partway through. These two lists split
+ * that same status list at the point a case has moved past initial
+ * consultation into active document/processing work, so "My
+ * Applications" can show a real, accurate filtered view of the same
+ * underlying rows instead of a fabricated parallel concept.
+ */
+const CRM_ENQUIRY_STAGE_STATUSES = ['New Enquiry', 'Contacted'];
+const CRM_APPLICATION_STAGE_STATUSES = [
+    'Documents Pending', 'Documents Under Review', 'Documents Approved',
+    'Payment Pending', 'Application Preparation', 'Application Submitted', 'Under Embassy Processing',
+    'Additional Documents Required', 'Decision Received', 'Visa Approved', 'Visa Refused',
+    'Passport Ready', 'Completed', 'Cancelled',
+];
 const CRM_PRIORITIES = ['High', 'Medium', 'Low'];
 const CRM_SOURCES = ['Website', 'WhatsApp', 'Phone', 'Email', 'Walk-in', 'Referral', 'Social Media', 'Google', 'Partner'];
 const CRM_VISA_CATEGORIES = [
@@ -534,6 +552,64 @@ function crm_timeline_labels(): array
         'Enquiry Submitted', 'Documents Under Review', 'Documentation Completed', 'Application Prepared',
         'Application Submitted', 'Embassy/Consulate Processing', 'Decision Received', 'Passport / Visa Ready',
     ];
+}
+
+/** Maps a CRM status to one of the customer portal's .cp-status-* CSS classes (assets/css/custom.css). */
+function crm_status_badge_class(string $status): string
+{
+    $map = [
+        'New Enquiry' => 'cp-status-new',
+        'Contacted' => 'cp-status-contacted',
+        'Documents Pending' => 'cp-status-open',
+        'Documents Under Review' => 'cp-status-progress',
+        'Additional Documents Required' => 'cp-status-open',
+        'Documents Approved' => 'cp-status-progress',
+        'Payment Pending' => 'cp-status-open',
+        'Application Preparation' => 'cp-status-progress',
+        'Application Submitted' => 'cp-status-progress',
+        'Under Embassy Processing' => 'cp-status-progress',
+        'Decision Received' => 'cp-status-responded',
+        'Visa Approved' => 'cp-status-approved',
+        'Visa Refused' => 'cp-status-refused',
+        'Passport Ready' => 'cp-status-completed',
+        'Completed' => 'cp-status-completed',
+        'Cancelled' => 'cp-status-cancelled',
+    ];
+    return $map[$status] ?? 'cp-status-open';
+}
+
+/**
+ * Finds the published country_visa_pages row (and its visa_documents
+ * checklist) matching an enquiry's free-text destination_country/
+ * visa_type, by exact name match against the same countries/
+ * visa_categories tables those dropdown values are sourced from. Used
+ * by the customer portal's "Email My Checklist" feature -- returns null
+ * on no match rather than guessing, so the feature never emails the
+ * wrong country's checklist or a fabricated one.
+ *
+ * @return array{page:array,documents:array[]}|null
+ */
+function crm_find_checklist_for_enquiry(PDO $pdo, string $destinationCountry, string $visaType): ?array
+{
+    $stmt = $pdo->prepare("SELECT cvp.* FROM country_visa_pages cvp
+        JOIN countries c ON c.id = cvp.country_id
+        JOIN visa_categories vc ON vc.id = cvp.visa_category_id
+        WHERE c.name = ? COLLATE NOCASE AND vc.name = ? COLLATE NOCASE
+        AND c.is_active = 1 AND cvp.status = 'published'");
+    $stmt->execute([trim($destinationCountry), trim($visaType)]);
+    $page = $stmt->fetch(PDO::FETCH_ASSOC);
+    if (!$page) {
+        return null;
+    }
+
+    $docsStmt = $pdo->prepare('SELECT * FROM visa_documents WHERE country_visa_page_id = ? ORDER BY category, sort_order');
+    $docsStmt->execute([$page['id']]);
+    $documents = $docsStmt->fetchAll(PDO::FETCH_ASSOC);
+    if (!$documents) {
+        return null;
+    }
+
+    return ['page' => $page, 'documents' => $documents];
 }
 
 function crm_log_status_change(PDO $pdo, int $enquiryId, ?string $previousStatus, string $newStatus, string $updatedBy, string $message = '', bool $notified = false): void

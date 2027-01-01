@@ -84,8 +84,73 @@ function customer_db(): PDO
         UNIQUE(customer_id, device_token_hash)
     )");
 
+    // My Profile fields, added additively on top of the original signup
+    // columns above -- every one is optional (a customer who signed up
+    // before this shipped has NULL here, not a fabricated value) and
+    // filled in later from customer-profile.php. 'email' stays the
+    // account/login address (unchanged, still what verification and
+    // password-reset tokens go to); official_email/personal_email are
+    // extra contact addresses a customer can add on top of it.
+    crm_ensure_column($pdo, 'customers', 'date_of_birth', 'TEXT');
+    crm_ensure_column($pdo, 'customers', 'pan_number', 'TEXT');
+    crm_ensure_column($pdo, 'customers', 'passport_number', 'TEXT');
+    crm_ensure_column($pdo, 'customers', 'passport_expiry_date', 'TEXT');
+    crm_ensure_column($pdo, 'customers', 'passport_expiry_alert_sent_at', 'TEXT');
+    crm_ensure_column($pdo, 'customers', 'profile_photo', 'TEXT');
+    crm_ensure_column($pdo, 'customers', 'secondary_mobile', 'TEXT');
+    crm_ensure_column($pdo, 'customers', 'official_email', 'TEXT');
+    crm_ensure_column($pdo, 'customers', 'personal_email', 'TEXT');
+
+    // Personal Information tab (customer-profile.php).
+    crm_ensure_column($pdo, 'customers', 'nationality', 'TEXT');
+    crm_ensure_column($pdo, 'customers', 'country_of_residence', 'TEXT');
+    crm_ensure_column($pdo, 'customers', 'current_city', 'TEXT');
+    crm_ensure_column($pdo, 'customers', 'state_province', 'TEXT');
+    crm_ensure_column($pdo, 'customers', 'gender', 'TEXT');
+    crm_ensure_column($pdo, 'customers', 'postal_code', 'TEXT');
+    crm_ensure_column($pdo, 'customers', 'residential_address', 'TEXT');
+
+    // Contact Details tab.
+    crm_ensure_column($pdo, 'customers', 'whatsapp_number', 'TEXT');
+    crm_ensure_column($pdo, 'customers', 'preferred_contact_method', 'TEXT');
+    crm_ensure_column($pdo, 'customers', 'preferred_contact_time', 'TEXT');
+    crm_ensure_column($pdo, 'customers', 'preferred_language', 'TEXT');
+
+    // Change-of-email verification: 'email' (the account/login address)
+    // is only ever overwritten once a link sent to pending_email has been
+    // clicked -- see customer_request_email_change() and
+    // customer-verify-email-change.php -- so a customer who requests a
+    // change but never confirms it keeps logging in with the old address
+    // indefinitely (TEST 2 in the profile-management brief).
+    crm_ensure_column($pdo, 'customers', 'pending_email', 'TEXT');
+    crm_ensure_column($pdo, 'customers', 'pending_email_requested_at', 'TEXT');
+
+    // Small key/value store for customer-module settings that aren't
+    // per-customer -- currently just the cron secret token for
+    // customer-passport-expiry-check.php -- mirrors b2b_settings in
+    // includes/b2b-db.php exactly, kept separate so this module has no
+    // dependency on the B2B one.
+    $pdo->exec("CREATE TABLE IF NOT EXISTS customer_settings (
+        key TEXT PRIMARY KEY,
+        value TEXT NOT NULL
+    )");
+
     $migrated = true;
     return $pdo;
+}
+
+function customer_setting(PDO $pdo, string $key, ?string $default = null): ?string
+{
+    $stmt = $pdo->prepare('SELECT value FROM customer_settings WHERE key = ?');
+    $stmt->execute([$key]);
+    $val = $stmt->fetchColumn();
+    return $val !== false ? $val : $default;
+}
+
+function customer_set_setting(PDO $pdo, string $key, string $value): void
+{
+    $pdo->prepare('INSERT INTO customer_settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value')
+        ->execute([$key, $value]);
 }
 
 /**
@@ -176,6 +241,90 @@ function customer_find_by_id(PDO $pdo, int $id): ?array
     $stmt->execute([$id]);
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
     return $row ?: null;
+}
+
+/**
+ * Records $newEmail as pending and returns the plaintext verification
+ * token to email to it -- does NOT touch customers.email (the verified
+ * login address) until that link is actually clicked and
+ * customer_confirm_email_change() runs, so a customer who requests a
+ * change but never confirms it keeps logging in with the old address
+ * indefinitely. Returns null if $newEmail already belongs to a different
+ * account (never overwrites another customer's row).
+ */
+function customer_request_email_change(PDO $pdo, int $customerId, string $newEmail): ?string
+{
+    $existing = customer_find_by_email($pdo, $newEmail);
+    if ($existing && (int) $existing['id'] !== $customerId) {
+        return null;
+    }
+    $pdo->prepare('UPDATE customers SET pending_email = ?, pending_email_requested_at = ? WHERE id = ?')
+        ->execute([$newEmail, gmdate('c'), $customerId]);
+    return customer_issue_token($pdo, $customerId, 'change_email');
+}
+
+/** Swaps customers.email to the confirmed pending_email and clears the pending fields. Caller consumes the token separately (matches the verify-email/reset-password convention). */
+function customer_confirm_email_change(PDO $pdo, int $customerId): bool
+{
+    $customer = customer_find_by_id($pdo, $customerId);
+    if (!$customer || !$customer['pending_email']) {
+        return false;
+    }
+    $pdo->prepare('UPDATE customers SET email = ?, pending_email = NULL, pending_email_requested_at = NULL, updated_at = ? WHERE id = ?')
+        ->execute([$customer['pending_email'], gmdate('c'), $customerId]);
+    return true;
+}
+
+const CUSTOMER_PASSPORT_EXPIRY_ALERT_DAYS = 180; // ~6 months, per the brief's "before 6 months" ask
+
+/**
+ * Sends the passport-expiry reminder (includes/email/customer-passport-
+ * expiry-reminder.php) to every active customer whose passport_expiry_date
+ * is within CUSTOMER_PASSPORT_EXPIRY_ALERT_DAYS and who hasn't already
+ * been alerted for that exact expiry date -- passport_expiry_alert_sent_at
+ * is the dedup flag, cleared automatically whenever the customer edits
+ * their expiry date (see customer-profile-update-handler.php), so a
+ * renewed passport can trigger a fresh reminder later. Called by both
+ * customer-passport-expiry-check.php (the cron entry point) and,
+ * indirectly, nothing else -- there is no "check now" admin button for
+ * this one since it's a customer-facing, not staff-facing, alert.
+ *
+ * @return array{checked:int,alerted:int}
+ */
+function customer_check_passport_expiries(PDO $pdo): array
+{
+    $stmt = $pdo->query("SELECT * FROM customers
+        WHERE status = 'active' AND passport_expiry_date IS NOT NULL AND passport_expiry_date != ''
+        AND passport_expiry_alert_sent_at IS NULL");
+    $customers = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    $today = new DateTimeImmutable('today', new DateTimeZone('UTC'));
+    $alerted = 0;
+
+    foreach ($customers as $customer) {
+        $expiry = DateTimeImmutable::createFromFormat('Y-m-d', substr($customer['passport_expiry_date'], 0, 10), new DateTimeZone('UTC'));
+        if (!$expiry) {
+            continue;
+        }
+        $daysLeft = (int) $today->diff($expiry)->format('%r%a');
+        if ($daysLeft < 0 || $daysLeft > CUSTOMER_PASSPORT_EXPIRY_ALERT_DAYS) {
+            continue;
+        }
+
+        $emailContent = render_customer_passport_expiry_reminder_email([
+            'customer_name' => $customer['full_name'],
+            'passport_number_masked' => crm_mask_passport($customer['passport_number']),
+            'expiry_date' => $expiry->format('d M Y'),
+            'days_left' => $daysLeft,
+        ]);
+        email_send_multipart($customer['email'], $emailContent['subject'], $emailContent['html'], $emailContent['text'], 'info@visaagency.in');
+
+        $pdo->prepare('UPDATE customers SET passport_expiry_alert_sent_at = ? WHERE id = ?')
+            ->execute([gmdate('c'), $customer['id']]);
+        $alerted++;
+    }
+
+    return ['checked' => count($customers), 'alerted' => $alerted];
 }
 
 /**
