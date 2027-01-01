@@ -13,6 +13,11 @@ header('Content-Type: application/json');
 
 require_once __DIR__ . '/includes/enquiry-db.php';
 require_once __DIR__ . '/includes/quick-enquiry-config.php';
+require_once __DIR__ . '/includes/public-csrf.php';
+require_once __DIR__ . '/includes/rate-limit.php';
+require_once __DIR__ . '/includes/email/email-components.php';
+require_once __DIR__ . '/includes/email/customer-enquiry-confirmation.php';
+require_once __DIR__ . '/includes/email/internal-new-enquiry-notification.php';
 
 function qe_fail(string $message, array $fieldErrors = [], int $code = 422): void
 {
@@ -23,6 +28,14 @@ function qe_fail(string $message, array $fieldErrors = [], int $code = 422): voi
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     qe_fail('Method not allowed.', [], 405);
+}
+
+if (!rate_limit_allow(enquiry_db(), 'quick-enquiry-handler')) {
+    qe_fail('Too many requests. Please wait a moment and try again.', [], 429);
+}
+
+if (!public_csrf_valid()) {
+    qe_fail('Security check failed. Please refresh the page and try again.', [], 403);
 }
 
 // Honeypot: real visitors never fill this hidden field.
@@ -225,25 +238,55 @@ if ($assignment) {
 }
 crm_notify($pdo, null, 'new_enquiry', "New enquiry $enquiryRef created for $fullName via Get Assistance ({$svc['label']}).", $enquiryId);
 
-crm_send_applicant_email(
-    $email,
-    "Your Enquiry is Registered — $trackingCode",
-    "Dear $fullName,\n\nThank you for reaching out to VisaAgency.in. Your enquiry has been successfully registered with our team.\n\n" .
-    "Reference Number: $enquiryRef\nTracking Code: $trackingCode\nService: {$svc['label']}\n\n" .
-    "Please save this reference. You can track your enquiry anytime using your Tracking Code and registered Mobile Number or Email Address:\n" .
-    (($_SERVER['HTTPS'] ?? '') === 'on' ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'visaagency.in') . "/track-application\n\n" .
-    "Our team will review your request and contact you shortly.\n\nRegards,\nVisaAgency.in"
-);
+// Same visibility fix as enquiry-handler.php: capture and log each
+// send's real result instead of discarding it, so a mail() failure
+// shows up on the enquiry's own activity trail instead of vanishing
+// silently (see that file for the full reasoning).
+global $site_email;
+$baseUrl = email_base_url();
 
-crm_send_staff_email(
-    "New Enquiry Received — $enquiryRef",
-    "A new enquiry was submitted via the Get Assistance dialogue on VisaAgency.in.\n\n" .
-    "Enquiry Ref: $enquiryRef\nName: $fullName\nEmail: $email\nMobile: +91$mobile\nWhatsApp: $whatsappFull\n\n" .
-    "Service: {$svc['label']}\nPurpose: $purpose\nDestination: $destinationCountry\nTravel Date: $travelDate\n" .
-    "Auto-assigned to: " . ($assignment['name'] ?? 'Unassigned') . " (" . ($assignment['role'] ?? '-') . ")\n\n" .
-    "Details:\n" . ($message !== '' ? $message : '(none)') . "\n\n" .
-    "View in CRM: " . (($_SERVER['HTTPS'] ?? '') === 'on' ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'visaagency.in') . "/admin/enquiry.php?ref=$enquiryRef"
+$customerEmail = render_customer_enquiry_confirmation_email([
+    'customer_name' => $fullName,
+    'reference_number' => $enquiryRef,
+    'tracking_code' => $trackingCode,
+    'service_name' => $svc['label'],
+    'received_at' => gmdate('j F Y, g:i A') . ' UTC',
+]);
+$applicantEmailSent = email_send_multipart($email, $customerEmail['subject'], $customerEmail['html'], $customerEmail['text'], $site_email);
+crm_log_activity(
+    $pdo, $enquiryId, 'System',
+    'customer_email_' . ($applicantEmailSent ? 'sent' : 'failed'),
+    $applicantEmailSent ? "Confirmation email sent to $email." : "Could not send confirmation email to $email (mail() returned false)."
 );
+if (!$applicantEmailSent) {
+    error_log("quick-enquiry-handler.php: mail() failed sending applicant confirmation for $enquiryRef to $email");
+}
+
+$internalEmail = render_internal_new_enquiry_notification_email([
+    'customer_name' => $fullName,
+    'email' => $email,
+    'mobile' => $mobile,
+    'reference_number' => $enquiryRef,
+    'tracking_code' => $trackingCode,
+    'service_name' => $svc['label'],
+    'received_at' => gmdate('j F Y, g:i A') . ' UTC',
+    'lead_source' => 'Website — Get Assistance',
+    'status' => 'New Enquiry',
+    'assigned_to' => $assignment['name'] ?? null,
+    'destination_country' => $destinationCountry,
+    'message' => $purpose . ($message !== '' ? "\n" . $message : ''),
+    'enquiry_url' => $baseUrl . "/admin/enquiry.php?ref=$enquiryRef",
+    'assign_url' => $baseUrl . "/admin/enquiry.php?ref=$enquiryRef#status",
+]);
+$staffEmailSent = email_send_multipart(CRM_STAFF_FORWARD_EMAIL, $internalEmail['subject'], $internalEmail['html'], $internalEmail['text'], $site_email);
+crm_log_activity(
+    $pdo, $enquiryId, 'System',
+    'staff_email_' . ($staffEmailSent ? 'sent' : 'failed'),
+    $staffEmailSent ? 'Internal notification email sent to ' . CRM_STAFF_FORWARD_EMAIL . '.' : 'Could not send internal notification email to ' . CRM_STAFF_FORWARD_EMAIL . ' (mail() returned false).'
+);
+if (!$staffEmailSent) {
+    error_log("quick-enquiry-handler.php: mail() failed sending staff notification for $enquiryRef to " . CRM_STAFF_FORWARD_EMAIL);
+}
 
 echo json_encode([
     'success' => true,

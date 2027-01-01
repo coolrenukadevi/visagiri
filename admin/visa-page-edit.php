@@ -5,7 +5,23 @@ $ADMIN_ACTIVE_NAV = 'visa-pages';
 $ADMIN_BREADCRUMB = ['CRM', 'Content Pages', 'Edit'];
 require __DIR__ . '/includes/layout-top.php';
 require_once __DIR__ . '/../includes/visa-content-db.php';
+require_once __DIR__ . '/includes/content-permissions.php';
 visa_content_db();
+
+// A pure SEO Manager (content_can_edit_seo() true, content_can_edit_page()
+// false) or a pure Reviewer (content_can_publish() true, the other two
+// false) still needs to reach this page to use that one permission --
+// the field-level gates further down (scalar fields, status, child
+// tables) are what actually keep each such role from touching anything
+// beyond what their own role covers, not this page-level check.
+$canEditContent = content_can_edit_page();
+$canChangeStatus = $canEditContent || content_can_publish();
+if (!$canEditContent && !content_can_edit_seo() && !content_can_publish()) {
+    http_response_code(403);
+    echo '<div class="crm-card">Your role does not have access to edit content pages.</div>';
+    require __DIR__ . '/includes/layout-bottom.php';
+    exit;
+}
 
 $id = (int) ($_GET['id'] ?? 0);
 $pageStmt = $pdo->prepare("SELECT cvp.*, c.name AS country_name, c.slug AS country_slug, c.flag AS country_flag,
@@ -28,29 +44,52 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'save_
     $status = $_POST['status'] ?? 'draft';
     if (!in_array($status, VISA_PAGE_STATUSES, true)) { $status = 'draft'; }
 
+    $beforeStmt = $pdo->prepare('SELECT status, content_status FROM country_visa_pages WHERE id = ?');
+    $beforeStmt->execute([$id]);
+    $before = $beforeStmt->fetch(PDO::FETCH_ASSOC);
+
+    // Publishing is the one status change that needs a Reviewer (or
+    // Admin/Super Admin) -- everything else on this form (content edits,
+    // draft/under_review/needs_update/archived) only needs the general
+    // content_can_edit_page() gate already checked above. A role without
+    // publish rights trying to flip Published still gets their other
+    // edits saved -- the status is just left where it was.
+    if ($status === 'published' && ($before['status'] ?? null) !== 'published' && !content_can_publish()) {
+        $status = $before['status'] ?? 'draft';
+    }
+
+    // Symmetric with the SEO fields below: a role with content_can_edit_seo()
+    // but not content_can_edit_page() (a pure SEO Manager) reaches this far
+    // only to touch SEO metadata -- every general content field keeps its
+    // existing value instead of being overwritten from $_POST.
     $scalar = [
-        'official_visa_name' => trim($_POST['official_visa_name'] ?? '') ?: null,
-        'visa_subclass_code' => trim($_POST['visa_subclass_code'] ?? '') ?: null,
-        'intro_html' => trim($_POST['intro_html'] ?? '') ?: null,
-        'typical_stay' => trim($_POST['typical_stay'] ?? '') ?: null,
-        'entry_type' => trim($_POST['entry_type'] ?? '') ?: null,
-        'processing_time_text' => trim($_POST['processing_time_text'] ?? '') ?: null,
-        'validity_text' => trim($_POST['validity_text'] ?? '') ?: null,
-        'application_method' => trim($_POST['application_method'] ?? '') ?: null,
-        'interview_required' => trim($_POST['interview_required'] ?? '') ?: null,
-        'biometric_required' => trim($_POST['biometric_required'] ?? '') ?: null,
-        'government_fee_text' => trim($_POST['government_fee_text'] ?? '') ?: null,
-        'application_centre' => trim($_POST['application_centre'] ?? '') ?: null,
-        'authority_name' => trim($_POST['authority_name'] ?? '') ?: null,
-        'authority_url' => trim($_POST['authority_url'] ?? '') ?: null,
-        'eligibility_html' => trim($_POST['eligibility_html'] ?? '') ?: null,
-        'indian_applicant_html' => trim($_POST['indian_applicant_html'] ?? '') ?: null,
-        'seo_title' => trim($_POST['seo_title'] ?? '') ?: null,
-        'meta_description' => trim($_POST['meta_description'] ?? '') ?: null,
-        'og_title' => trim($_POST['og_title'] ?? '') ?: null,
-        'og_description' => trim($_POST['og_description'] ?? '') ?: null,
-        'canonical_override' => trim($_POST['canonical_override'] ?? '') ?: null,
-        'status' => $status,
+        'official_visa_name' => $canEditContent ? (trim($_POST['official_visa_name'] ?? '') ?: null) : $page['official_visa_name'],
+        'visa_subclass_code' => $canEditContent ? (trim($_POST['visa_subclass_code'] ?? '') ?: null) : $page['visa_subclass_code'],
+        'intro_html' => $canEditContent ? (trim($_POST['intro_html'] ?? '') ?: null) : $page['intro_html'],
+        'typical_stay' => $canEditContent ? (trim($_POST['typical_stay'] ?? '') ?: null) : $page['typical_stay'],
+        'entry_type' => $canEditContent ? (trim($_POST['entry_type'] ?? '') ?: null) : $page['entry_type'],
+        'processing_time_text' => $canEditContent ? (trim($_POST['processing_time_text'] ?? '') ?: null) : $page['processing_time_text'],
+        'validity_text' => $canEditContent ? (trim($_POST['validity_text'] ?? '') ?: null) : $page['validity_text'],
+        'application_method' => $canEditContent ? (trim($_POST['application_method'] ?? '') ?: null) : $page['application_method'],
+        'interview_required' => $canEditContent ? (trim($_POST['interview_required'] ?? '') ?: null) : $page['interview_required'],
+        'biometric_required' => $canEditContent ? (trim($_POST['biometric_required'] ?? '') ?: null) : $page['biometric_required'],
+        'government_fee_text' => $canEditContent ? (trim($_POST['government_fee_text'] ?? '') ?: null) : $page['government_fee_text'],
+        'application_centre' => $canEditContent ? (trim($_POST['application_centre'] ?? '') ?: null) : $page['application_centre'],
+        'authority_name' => $canEditContent ? (trim($_POST['authority_name'] ?? '') ?: null) : $page['authority_name'],
+        'authority_url' => $canEditContent ? (trim($_POST['authority_url'] ?? '') ?: null) : $page['authority_url'],
+        'eligibility_html' => $canEditContent ? (trim($_POST['eligibility_html'] ?? '') ?: null) : $page['eligibility_html'],
+        'indian_applicant_html' => $canEditContent ? (trim($_POST['indian_applicant_html'] ?? '') ?: null) : $page['indian_applicant_html'],
+        // A role without content_can_edit_seo() (e.g. Visa Researcher)
+        // keeps this page's existing SEO fields untouched rather than
+        // having them silently wiped to null by a save that only
+        // intended to change content fields.
+        'seo_title' => content_can_edit_seo() ? (trim($_POST['seo_title'] ?? '') ?: null) : $page['seo_title'],
+        'meta_description' => content_can_edit_seo() ? (trim($_POST['meta_description'] ?? '') ?: null) : $page['meta_description'],
+        'og_title' => content_can_edit_seo() ? (trim($_POST['og_title'] ?? '') ?: null) : $page['og_title'],
+        'og_description' => content_can_edit_seo() ? (trim($_POST['og_description'] ?? '') ?: null) : $page['og_description'],
+        'canonical_override' => content_can_edit_seo() ? (trim($_POST['canonical_override'] ?? '') ?: null) : $page['canonical_override'],
+        'author_name' => $canEditContent ? (trim($_POST['author_name'] ?? '') ?: null) : $page['author_name'],
+        'status' => $canChangeStatus ? $status : $page['status'],
         'last_reviewed_date' => gmdate('Y-m-d'),
         'reviewed_by' => admin_name(),
         'updated_at' => gmdate('c'),
@@ -59,6 +98,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'save_
     $scalar['id'] = $id;
     $pdo->prepare("UPDATE country_visa_pages SET $sets WHERE id = :id")->execute($scalar);
 
+    if ($before) {
+        visa_content_db_log_revision(
+            $pdo,
+            $id,
+            'admin_edit',
+            admin_name(),
+            $before['status'],
+            $status,
+            $before['content_status'],
+            $before['content_status'], // this form doesn't expose content_status for editing
+            true // every explicit human Save is worth recording, not just status changes
+        );
+    }
+
+    // Same $canEditContent gate as the scalar fields above: a pure SEO
+    // Manager reaching this form only to change SEO metadata must not be
+    // able to wipe and rewrite the document checklist, steps, FAQs, fees
+    // or sources -- none of which are SEO fields.
+    if ($canEditContent) {
     $pdo->prepare('DELETE FROM visa_documents WHERE country_visa_page_id = ?')->execute([$id]);
     $docCats = $_POST['doc_category'] ?? [];
     $docLabels = $_POST['doc_label'] ?? [];
@@ -117,6 +175,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'save_
         if ($auth === '') { continue; }
         $srcStmt->execute([$id, $auth, trim($srcUrl[$i] ?? '') ?: null, trim($srcDate[$i] ?? '') ?: null, gmdate('Y-m-d'), trim($srcNotes[$i] ?? '') ?: null]);
     }
+    } // $canEditContent
 
     header('Location: visa-page-edit.php?id=' . $id . '&saved=1');
     exit;
@@ -141,6 +200,10 @@ $fees = $feesStmt->fetchAll(PDO::FETCH_ASSOC);
 $sourcesStmt = $pdo->prepare('SELECT * FROM visa_sources WHERE country_visa_page_id = ? ORDER BY id');
 $sourcesStmt->execute([$id]);
 $sources = $sourcesStmt->fetchAll(PDO::FETCH_ASSOC);
+
+$revisionsStmt = $pdo->prepare('SELECT * FROM country_visa_page_revisions WHERE country_visa_page_id = ? ORDER BY id DESC LIMIT 15');
+$revisionsStmt->execute([$id]);
+$revisions = $revisionsStmt->fetchAll(PDO::FETCH_ASSOC);
 
 $titleBase = $page['country_name'] . ' ' . $page['category_name'];
 ?>
@@ -173,18 +236,26 @@ $titleBase = $page['country_name'] . ' ' . $page['category_name'];
         <h4><i class="fa-solid fa-circle-info"></i> Status &amp; Review</h4>
         <div class="crm-form-grid">
             <div class="crm-form-field"><label>Status</label>
-                <select name="status">
+                <select name="status" <?php echo $canChangeStatus ? '' : 'disabled'; ?>>
                     <?php foreach (VISA_PAGE_STATUSES as $s): ?>
+                    <?php if ($s === 'published' && $page['status'] !== 'published' && !content_can_publish()): ?>
+                    <option value="<?php echo $s; ?>" disabled>Published (needs a Reviewer)</option>
+                    <?php else: ?>
                     <option value="<?php echo $s; ?>" <?php echo $page['status'] === $s ? 'selected' : ''; ?>><?php echo htmlspecialchars(visa_page_status_label($s)); ?></option>
+                    <?php endif; ?>
                     <?php endforeach; ?>
                 </select>
             </div>
             <div class="crm-form-field"><label>Last Reviewed</label><input type="text" value="<?php echo $page['last_reviewed_date'] ? htmlspecialchars(date('j F Y', strtotime($page['last_reviewed_date']))) . ' by ' . htmlspecialchars($page['reviewed_by'] ?: '—') : 'Not yet reviewed'; ?>" disabled></div>
+            <div class="crm-form-field"><label>Author</label><input type="text" name="author_name" value="<?php echo htmlspecialchars($page['author_name'] ?? ''); ?>" placeholder="Who originally researched this page"></div>
         </div>
         <p class="crm-cell-sub" style="margin-top:8px;">Saving this form always updates Last Reviewed to today, under your name.</p>
     </div>
 </div>
 
+<?php if (!$canEditContent): ?>
+<div class="crm-card" style="background:var(--c-amber-bg, #fff8e6);color:var(--c-amber, #8a651e);">Your role only includes SEO editing on this page -- the sections below are shown for reference and won't be saved.</div>
+<?php endif; ?>
 <div class="crm-card">
     <div class="crm-form-section">
         <h4><i class="fa-solid fa-passport"></i> Overview</h4>
@@ -329,13 +400,45 @@ $titleBase = $page['country_name'] . ' ' . $page['category_name'];
 <div class="crm-card">
     <div class="crm-form-section" style="border-bottom:none;margin-bottom:0;padding-bottom:0;">
         <h4><i class="fa-solid fa-magnifying-glass"></i> SEO Metadata</h4>
+        <?php $seoDisabled = content_can_edit_seo() ? '' : 'disabled'; ?>
+        <?php if ($seoDisabled): ?>
+        <p class="crm-cell-sub" style="margin-bottom:12px;">Your role doesn't include SEO editing -- these fields are shown for reference only.</p>
+        <?php endif; ?>
         <div class="crm-form-grid">
-            <div class="crm-form-field crm-form-field-full"><label>SEO Title</label><input type="text" name="seo_title" value="<?php echo htmlspecialchars($page['seo_title'] ?? ''); ?>" placeholder="<?php echo htmlspecialchars($titleBase); ?> from India | Requirements, Documents &amp; Application"></div>
-            <div class="crm-form-field crm-form-field-full"><label>Meta Description</label><textarea name="meta_description" rows="2"><?php echo htmlspecialchars($page['meta_description'] ?? ''); ?></textarea></div>
-            <div class="crm-form-field"><label>Open Graph Title</label><input type="text" name="og_title" value="<?php echo htmlspecialchars($page['og_title'] ?? ''); ?>"></div>
-            <div class="crm-form-field"><label>Canonical URL Override</label><input type="url" name="canonical_override" value="<?php echo htmlspecialchars($page['canonical_override'] ?? ''); ?>" placeholder="Leave blank to use the default canonical"></div>
-            <div class="crm-form-field crm-form-field-full"><label>Open Graph Description</label><textarea name="og_description" rows="2"><?php echo htmlspecialchars($page['og_description'] ?? ''); ?></textarea></div>
+            <div class="crm-form-field crm-form-field-full"><label>SEO Title</label><input type="text" name="seo_title" value="<?php echo htmlspecialchars($page['seo_title'] ?? ''); ?>" placeholder="<?php echo htmlspecialchars($titleBase); ?> from India | Requirements, Documents &amp; Application" <?php echo $seoDisabled; ?>></div>
+            <div class="crm-form-field crm-form-field-full"><label>Meta Description</label><textarea name="meta_description" rows="2" <?php echo $seoDisabled; ?>><?php echo htmlspecialchars($page['meta_description'] ?? ''); ?></textarea></div>
+            <div class="crm-form-field"><label>Open Graph Title</label><input type="text" name="og_title" value="<?php echo htmlspecialchars($page['og_title'] ?? ''); ?>" <?php echo $seoDisabled; ?>></div>
+            <div class="crm-form-field"><label>Canonical URL Override</label><input type="url" name="canonical_override" value="<?php echo htmlspecialchars($page['canonical_override'] ?? ''); ?>" placeholder="Leave blank to use the default canonical" <?php echo $seoDisabled; ?>></div>
+            <div class="crm-form-field crm-form-field-full"><label>Open Graph Description</label><textarea name="og_description" rows="2" <?php echo $seoDisabled; ?>><?php echo htmlspecialchars($page['og_description'] ?? ''); ?></textarea></div>
         </div>
+    </div>
+</div>
+
+<div class="crm-card">
+    <div class="crm-form-section" style="border-bottom:none;margin-bottom:0;padding-bottom:0;">
+        <h4><i class="fa-solid fa-clock-rotate-left"></i> Revision History</h4>
+        <?php if (!$revisions): ?>
+        <p class="crm-cell-sub">No recorded changes yet — this log starts from the architecture audit Phase 4 upgrade; edits made before that aren't retroactively recorded.</p>
+        <?php else: ?>
+        <table class="crm-table">
+            <thead><tr><th style="width:170px;">When</th><th style="width:160px;">By</th><th style="width:110px;">Source</th><th>Status</th><th>Research Status</th></tr></thead>
+            <tbody>
+            <?php foreach ($revisions as $r): ?>
+            <tr>
+                <td><?php echo htmlspecialchars(date('j M Y, g:ia', strtotime($r['changed_at']))); ?></td>
+                <td><?php echo htmlspecialchars($r['changed_by'] ?: '—'); ?></td>
+                <td><?php echo $r['source'] === 'admin_edit' ? 'Admin edit' : 'Research batch'; ?></td>
+                <td><?php echo $r['old_status'] !== $r['new_status']
+                    ? htmlspecialchars(visa_page_status_label($r['old_status'])) . ' &rarr; ' . htmlspecialchars(visa_page_status_label($r['new_status']))
+                    : htmlspecialchars(visa_page_status_label($r['new_status'])) . ' (no change)'; ?></td>
+                <td><?php echo $r['old_content_status'] !== $r['new_content_status']
+                    ? htmlspecialchars($r['old_content_status']) . ' &rarr; ' . htmlspecialchars($r['new_content_status'])
+                    : htmlspecialchars($r['new_content_status']) . ' (no change)'; ?></td>
+            </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+        <?php endif; ?>
     </div>
 </div>
 
