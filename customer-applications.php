@@ -3,9 +3,17 @@
  * My Applications -- the same enquiries table as My Enquiries, filtered to
  * CRM_APPLICATION_STAGE_STATUSES (an "application" is just an enquiry
  * whose status has progressed past the initial enquiry stage; see
- * includes/enquiry-db.php). Rendered as cards with a compact progress
- * bar (reusing crm_timeline_stages()) rather than a plain table, to read
- * as an application tracker rather than a duplicate enquiries list.
+ * includes/enquiry-db.php). Rendered as a split list/detail view: a
+ * compact list on the left (flag + status), full detail -- stepper,
+ * tabs, document upload, timeline -- on the right for whichever one is
+ * selected, reusing includes/customer-application-panel.php (the same
+ * panel customer-enquiry-detail.php's standalone page is built from).
+ *
+ * The selected application is only ever looked up inside the array this
+ * page already fetched with "customer_id = ?" -- never a second,
+ * separately-scoped query keyed off the raw ?ref= -- so a foreign ref
+ * just falls back to the first real application rather than ever
+ * rendering another customer's data.
  */
 require_once __DIR__ . '/includes/enquiry-db.php';
 
@@ -13,6 +21,7 @@ $CP_PAGE_TITLE = 'My Applications';
 $CP_ACTIVE_NAV = 'applications';
 $CP_BREADCRUMB = [['label' => 'My Applications']];
 require_once __DIR__ . '/includes/customer-portal-top.php';
+require_once __DIR__ . '/includes/customer-application-panel.php';
 
 $customerId = (int) $cpCustomer['id'];
 $statusFilter = trim((string) ($_GET['status'] ?? ''));
@@ -39,17 +48,37 @@ $activeApps = count(array_filter($allAppStatuses, fn($s) => !in_array($s, CRM_CL
 $approvedApps = count(array_filter($allAppStatuses, fn($s) => $s === 'Visa Approved'));
 $needsActionApps = count(array_filter($allAppStatuses, fn($s) => in_array($s, ['Documents Pending', 'Additional Documents Required', 'Payment Pending'], true)));
 
-$stageLabels = crm_timeline_labels();
+$requestedRef = trim((string) ($_GET['ref'] ?? ''));
+$selected = null;
+if ($applications) {
+    foreach ($applications as $a) {
+        if ($a['enquiry_ref'] === $requestedRef) { $selected = $a; break; }
+    }
+    if (!$selected) { $selected = $applications[0]; }
+}
+
+if ($selected) {
+    $docsStmt = $pdo->prepare('SELECT * FROM enquiry_documents WHERE enquiry_id = ? ORDER BY uploaded_at DESC');
+    $docsStmt->execute([$selected['id']]);
+    $selectedDocuments = $docsStmt->fetchAll(PDO::FETCH_ASSOC);
+
+    $statusStmt = $pdo->prepare('SELECT * FROM status_updates WHERE enquiry_id = ? ORDER BY created_at ASC');
+    $statusStmt->execute([$selected['id']]);
+    $selectedStatusHistory = $statusStmt->fetchAll(PDO::FETCH_ASSOC);
+
+    $selectedHasChecklist = crm_find_checklist_for_enquiry($pdo, $selected['destination_country'], $selected['visa_type']) !== null;
+}
 ?>
 <div class="cp-page-head">
     <div>
         <h1>My Applications</h1>
         <p>Track every visa application currently in progress, from document review to visa-ready.</p>
     </div>
+    <a href="contact" class="cp-btn cp-btn-primary"><i class="fa-solid fa-plus"></i> New Enquiry</a>
 </div>
 
 <div class="cp-summary-grid">
-    <div class="cp-summary-card" style="cursor:default;"><div class="cp-summary-icon"><i class="fa-solid fa-passport"></i></div><div><div class="cp-summary-count"><?php echo $totalApps; ?></div><div class="cp-summary-label">Total Applications</div></div></div>
+    <a href="customer-applications.php" class="cp-summary-card"><div class="cp-summary-icon"><i class="fa-solid fa-passport"></i></div><div><div class="cp-summary-count"><?php echo $totalApps; ?></div><div class="cp-summary-label">All</div></div></a>
     <div class="cp-summary-card" style="cursor:default;"><div class="cp-summary-icon"><i class="fa-solid fa-spinner"></i></div><div><div class="cp-summary-count"><?php echo $activeApps; ?></div><div class="cp-summary-label">Active</div></div></div>
     <div class="cp-summary-card" style="cursor:default;"><div class="cp-summary-icon"><i class="fa-solid fa-circle-exclamation"></i></div><div><div class="cp-summary-count"><?php echo $needsActionApps; ?></div><div class="cp-summary-label">Needs Your Action</div></div></div>
     <div class="cp-summary-card" style="cursor:default;"><div class="cp-summary-icon"><i class="fa-solid fa-circle-check"></i></div><div><div class="cp-summary-count"><?php echo $approvedApps; ?></div><div class="cp-summary-label">Approved</div></div></div>
@@ -67,28 +96,28 @@ $stageLabels = crm_timeline_labels();
 <?php if (!$applications): ?>
 <div class="cp-card"><div class="cp-empty"><i class="fa-solid fa-passport"></i><?php echo $statusFilter ? 'No applications with this status.' : 'No applications yet. An enquiry becomes an application once document processing begins.'; ?></div></div>
 <?php else: ?>
-<?php foreach ($applications as $a): ?>
-<?php $stages = crm_timeline_stages($a['status']); $doneCount = count(array_filter($stages, fn($s) => $s === 'done')); ?>
-<div class="cp-card">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
-        <div>
-            <h2 style="margin:0 0 4px;font-size:16px;"><?php echo htmlspecialchars($a['destination_country']); ?> &ndash; <?php echo htmlspecialchars($a['visa_type']); ?></h2>
-            <div style="font-size:12px;color:var(--text);"><?php echo htmlspecialchars($a['enquiry_ref']); ?> &middot; Last updated <?php echo htmlspecialchars(gmdate('d M Y', strtotime($a['updated_at'] ?: $a['created_at']))); ?></div>
-        </div>
-        <div style="display:flex;align-items:center;gap:12px;">
-            <span class="cp-status-pill <?php echo crm_status_badge_class($a['status']); ?>"><?php echo htmlspecialchars($a['status']); ?></span>
-            <a href="customer-enquiry-detail.php?ref=<?php echo urlencode($a['enquiry_ref']); ?>" class="cp-btn cp-btn-secondary">View Details &rarr;</a>
-        </div>
-    </div>
-    <div style="display:flex;align-items:center;gap:6px;">
-        <?php foreach ($stageLabels as $i => $label): ?>
-        <?php $state = $stages[$i] ?? 'pending'; ?>
-        <div title="<?php echo htmlspecialchars($label); ?>" style="flex:1;height:7px;border-radius:4px;background:<?php echo $state === 'done' ? 'var(--brand-gold)' : ($state === 'current' ? 'var(--theme)' : 'var(--border)'); ?>;"></div>
+<div class="cp-split-layout">
+    <div class="cp-split-list">
+        <?php foreach ($applications as $a): $flag = crm_country_flag($pdo, $a['destination_country']); ?>
+        <a href="customer-applications.php?ref=<?php echo urlencode($a['enquiry_ref']); ?><?php echo $statusFilter ? '&status=' . urlencode($statusFilter) : ''; ?>" class="cp-split-list-item <?php echo $selected && $selected['enquiry_ref'] === $a['enquiry_ref'] ? 'is-selected' : ''; ?>">
+            <div class="cp-split-list-item-head">
+                <div class="cp-flag-badge small"><?php echo $flag ? $flag : '<i class="fa-solid fa-earth-americas"></i>'; ?></div>
+                <div class="cp-split-list-item-title"><?php echo htmlspecialchars($a['destination_country']); ?> &ndash; <?php echo htmlspecialchars($a['visa_type']); ?></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <span class="cp-status-pill <?php echo crm_status_badge_class($a['status']); ?>" style="font-size:10.5px;padding:4px 10px;"><?php echo htmlspecialchars($a['status']); ?></span>
+                <span class="cp-split-list-item-meta"><?php echo htmlspecialchars(gmdate('d M Y', strtotime($a['updated_at'] ?: $a['created_at']))); ?></span>
+            </div>
+            <div class="cp-split-list-item-meta" style="margin-top:4px;"><?php echo htmlspecialchars($a['enquiry_ref']); ?></div>
+        </a>
         <?php endforeach; ?>
     </div>
-    <div style="font-size:11px;color:var(--text);margin-top:6px;"><?php echo $doneCount; ?> of <?php echo count($stageLabels); ?> stages complete</div>
+    <div class="cp-split-detail">
+        <?php if ($selected): ?>
+        <?php render_customer_application_panel($pdo, $selected, $selectedDocuments, $selectedStatusHistory, $selectedHasChecklist, $site_whatsapp_url, $site_phone_e164); ?>
+        <?php endif; ?>
+    </div>
 </div>
-<?php endforeach; ?>
 <?php endif; ?>
 
 <?php require_once __DIR__ . '/includes/customer-portal-bottom.php'; ?>

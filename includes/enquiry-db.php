@@ -579,6 +579,26 @@ function crm_status_badge_class(string $status): string
 }
 
 /**
+ * Real flag emoji for an enquiry's free-text destination_country, looked
+ * up by exact name match against countries.flag (the same emoji already
+ * stored per country for the public country pages) -- never a guessed
+ * or synthesized flag. Falls back to a neutral globe icon (rendered by
+ * the caller) when there's no exact match, rather than showing a wrong
+ * flag or an empty space.
+ */
+function crm_country_flag(PDO $pdo, string $countryName): ?string
+{
+    static $cache = [];
+    if (array_key_exists($countryName, $cache)) {
+        return $cache[$countryName];
+    }
+    $stmt = $pdo->prepare('SELECT flag FROM countries WHERE name = ? LIMIT 1');
+    $stmt->execute([$countryName]);
+    $flag = $stmt->fetchColumn();
+    return $cache[$countryName] = ($flag ?: null);
+}
+
+/**
  * Finds the published country_visa_pages row (and its visa_documents
  * checklist) matching an enquiry's free-text destination_country/
  * visa_type, by exact name match against the same countries/

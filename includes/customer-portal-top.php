@@ -76,6 +76,7 @@ $cpNavItems = [
     <div class="cp-sidebar" id="cpSidebar">
         <div class="cp-brand">
             <img src="<?php echo htmlspecialchars($site_logo_black); ?>" alt="VISA AGENCY">
+            <span>Smart Travel. Seamless Visas.</span>
         </div>
         <nav class="cp-nav">
             <?php foreach ($cpNavItems as $item): ?>
@@ -107,7 +108,8 @@ $cpNavItems = [
                 <div class="cp-topbar-title"><?php echo htmlspecialchars($CP_PAGE_TITLE); ?></div>
                 <?php if ($CP_BREADCRUMB): ?>
                 <div class="cp-breadcrumb">
-                    <a href="customer-dashboard.php">Dashboard</a>
+                    <a href="customer-dashboard.php"><i class="fa-solid fa-house"></i></a>
+                    &rsaquo; <a href="customer-dashboard.php">Dashboard</a>
                     <?php foreach ($CP_BREADCRUMB as $crumb): ?>
                         &rsaquo; <?php if (!empty($crumb['href'])): ?><a href="<?php echo htmlspecialchars($crumb['href']); ?>"><?php echo htmlspecialchars($crumb['label']); ?></a><?php else: ?><?php echo htmlspecialchars($crumb['label']); ?><?php endif; ?>
                     <?php endforeach; ?>
@@ -119,7 +121,18 @@ $cpNavItems = [
                     <i class="fa-solid fa-bell"></i>
                     <?php if ($cpUnreadCount > 0): ?><span class="cp-badge"><?php echo $cpUnreadCount > 9 ? '9+' : $cpUnreadCount; ?></span><?php endif; ?>
                 </a>
-                <div class="cp-user-avatar small"><?php echo htmlspecialchars(strtoupper(substr($cpCustomer['full_name'], 0, 1))); ?></div>
+                <a href="customer-profile.php" class="cp-topbar-user">
+                    <?php if ($cpCustomer['profile_photo']): ?>
+                    <img class="cp-user-avatar small" src="customer-avatar.php?v=<?php echo time(); ?>" alt="">
+                    <?php else: ?>
+                    <div class="cp-user-avatar small"><?php echo htmlspecialchars(strtoupper(substr($cpCustomer['full_name'], 0, 1))); ?></div>
+                    <?php endif; ?>
+                    <div class="cp-topbar-user-meta">
+                        <div class="cp-topbar-user-name"><?php echo htmlspecialchars($cpCustomer['full_name']); ?></div>
+                        <div class="cp-topbar-user-role">Customer Account</div>
+                    </div>
+                    <i class="fa-solid fa-chevron-down cp-topbar-user-chevron"></i>
+                </a>
             </div>
         </div>
         <div class="cp-content">

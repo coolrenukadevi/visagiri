@@ -5,6 +5,11 @@
  * the filters the brief asks for. Every query here is scoped to
  * customer_id = $customerId; there is no path in this file that can
  * return another customer's row (see TEST 11 in the brief).
+ *
+ * Same split list/detail layout as My Applications, reusing
+ * includes/customer-application-panel.php -- an "enquiry" and an
+ * "application" are the same underlying row, just at different status
+ * stages, so they share one detail panel rather than two near-duplicates.
  */
 require_once __DIR__ . '/includes/enquiry-db.php';
 
@@ -12,6 +17,7 @@ $CP_PAGE_TITLE = 'My Enquiries';
 $CP_ACTIVE_NAV = 'enquiries';
 $CP_BREADCRUMB = [['label' => 'My Enquiries']];
 require_once __DIR__ . '/includes/customer-portal-top.php';
+require_once __DIR__ . '/includes/customer-application-panel.php';
 
 $customerId = (int) $cpCustomer['id'];
 
@@ -46,10 +52,6 @@ $enquiries = $stmt->fetchAll(PDO::FETCH_ASSOC);
 $allStmt = $pdo->prepare('SELECT status FROM enquiries WHERE customer_id = ?');
 $allStmt->execute([$customerId]);
 $allStatuses = $allStmt->fetchAll(PDO::FETCH_COLUMN);
-// These 4 buckets cleanly partition all of CRM_STATUSES with no overlap:
-// Open (brand new, untouched) + Responded (consultant made contact) +
-// In Progress (document/processing stages) + Closed (every terminal
-// status) together cover every status the CRM defines, counted once each.
 $totalCount = count($allStatuses);
 $openCount = count(array_filter($allStatuses, fn($s) => $s === 'New Enquiry'));
 $respondedCount = count(array_filter($allStatuses, fn($s) => $s === 'Contacted'));
@@ -59,6 +61,29 @@ $inProgressCount = count(array_filter($allStatuses, fn($s) => in_array($s, CRM_A
 $destinationsStmt = $pdo->prepare('SELECT DISTINCT destination_country FROM enquiries WHERE customer_id = ? ORDER BY destination_country');
 $destinationsStmt->execute([$customerId]);
 $destinations = $destinationsStmt->fetchAll(PDO::FETCH_COLUMN);
+
+$filterQuery = http_build_query(array_filter(['q' => $search, 'status' => $statusFilter, 'destination' => $destFilter]));
+
+$requestedRef = trim((string) ($_GET['ref'] ?? ''));
+$selected = null;
+if ($enquiries) {
+    foreach ($enquiries as $e) {
+        if ($e['enquiry_ref'] === $requestedRef) { $selected = $e; break; }
+    }
+    if (!$selected) { $selected = $enquiries[0]; }
+}
+
+if ($selected) {
+    $docsStmt = $pdo->prepare('SELECT * FROM enquiry_documents WHERE enquiry_id = ? ORDER BY uploaded_at DESC');
+    $docsStmt->execute([$selected['id']]);
+    $selectedDocuments = $docsStmt->fetchAll(PDO::FETCH_ASSOC);
+
+    $statusStmt = $pdo->prepare('SELECT * FROM status_updates WHERE enquiry_id = ? ORDER BY created_at ASC');
+    $statusStmt->execute([$selected['id']]);
+    $selectedStatusHistory = $statusStmt->fetchAll(PDO::FETCH_ASSOC);
+
+    $selectedHasChecklist = crm_find_checklist_for_enquiry($pdo, $selected['destination_country'], $selected['visa_type']) !== null;
+}
 ?>
 <div class="cp-page-head">
     <div>
@@ -92,29 +117,31 @@ $destinations = $destinationsStmt->fetchAll(PDO::FETCH_COLUMN);
     </form>
 </div>
 
-<div class="cp-card">
-    <div class="cp-card-head"><h2>Enquiries (<?php echo count($enquiries); ?>)</h2></div>
-    <?php if (!$enquiries): ?>
-    <div class="cp-empty"><i class="fa-solid fa-inbox"></i><?php echo ($search || $statusFilter || $destFilter) ? 'No enquiries match your filters.' : 'No enquiries yet.'; ?></div>
-    <?php else: ?>
-    <div class="cp-table-wrap">
-<table class="cp-table">
-        <thead><tr><th>Reference No.</th><th>Service / Destination</th><th>Visa Category</th><th>Submission Date</th><th>Status</th><th></th></tr></thead>
-        <tbody>
-        <?php foreach ($enquiries as $e): ?>
-            <tr>
-                <td><?php echo htmlspecialchars($e['enquiry_ref']); ?></td>
-                <td><?php echo htmlspecialchars($e['service_required']); ?> &ndash; <?php echo htmlspecialchars($e['destination_country']); ?></td>
-                <td><?php echo htmlspecialchars($e['visa_type']); ?></td>
-                <td><?php echo htmlspecialchars(gmdate('d M Y', strtotime($e['created_at']))); ?></td>
-                <td><span class="cp-status-pill <?php echo crm_status_badge_class($e['status']); ?>"><?php echo htmlspecialchars($e['status']); ?></span></td>
-                <td><a href="customer-enquiry-detail.php?ref=<?php echo urlencode($e['enquiry_ref']); ?>" class="cp-row-link">View &rarr;</a></td>
-            </tr>
+<?php if (!$enquiries): ?>
+<div class="cp-card"><div class="cp-empty"><i class="fa-solid fa-inbox"></i><?php echo ($search || $statusFilter || $destFilter) ? 'No enquiries match your filters.' : 'No enquiries yet.'; ?></div></div>
+<?php else: ?>
+<div class="cp-split-layout">
+    <div class="cp-split-list">
+        <?php foreach ($enquiries as $e): $flag = crm_country_flag($pdo, $e['destination_country']); ?>
+        <a href="customer-enquiries.php?<?php echo $filterQuery ? $filterQuery . '&' : ''; ?>ref=<?php echo urlencode($e['enquiry_ref']); ?>" class="cp-split-list-item <?php echo $selected && $selected['enquiry_ref'] === $e['enquiry_ref'] ? 'is-selected' : ''; ?>">
+            <div class="cp-split-list-item-head">
+                <div class="cp-flag-badge small"><?php echo $flag ? $flag : '<i class="fa-solid fa-earth-americas"></i>'; ?></div>
+                <div class="cp-split-list-item-title"><?php echo htmlspecialchars($e['destination_country']); ?> &ndash; <?php echo htmlspecialchars($e['visa_type']); ?></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <span class="cp-status-pill <?php echo crm_status_badge_class($e['status']); ?>" style="font-size:10.5px;padding:4px 10px;"><?php echo htmlspecialchars($e['status']); ?></span>
+                <span class="cp-split-list-item-meta"><?php echo htmlspecialchars(gmdate('d M Y', strtotime($e['created_at']))); ?></span>
+            </div>
+            <div class="cp-split-list-item-meta" style="margin-top:4px;"><?php echo htmlspecialchars($e['enquiry_ref']); ?></div>
+        </a>
         <?php endforeach; ?>
-        </tbody>
-    </table>
+    </div>
+    <div class="cp-split-detail">
+        <?php if ($selected): ?>
+        <?php render_customer_application_panel($pdo, $selected, $selectedDocuments, $selectedStatusHistory, $selectedHasChecklist, $site_whatsapp_url, $site_phone_e164); ?>
+        <?php endif; ?>
+    </div>
 </div>
-    <?php endif; ?>
-</div>
+<?php endif; ?>
 
 <?php require_once __DIR__ . '/includes/customer-portal-bottom.php'; ?>

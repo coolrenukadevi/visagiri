@@ -82,6 +82,17 @@ function cp_ticket_status_class(string $status): string
 var newBtn = document.getElementById('newTicketBtn');
 var newCard = document.getElementById('newTicketCard');
 newBtn.addEventListener('click', function () { newCard.style.display = 'block'; newBtn.style.display = 'none'; });
+
+(function () {
+    var params = new URLSearchParams(window.location.search);
+    var prefillSubject = params.get('subject');
+    if (prefillSubject) {
+        document.querySelector('#newTicketForm [name="subject"]').value = prefillSubject;
+        newCard.style.display = 'block';
+        newBtn.style.display = 'none';
+        document.querySelector('#newTicketForm [name="message"]').focus();
+    }
+})();
 document.getElementById('cancelNewTicketBtn').addEventListener('click', function () { newCard.style.display = 'none'; newBtn.style.display = 'inline-flex'; });
 
 document.getElementById('newTicketForm').addEventListener('submit', function (e) {
