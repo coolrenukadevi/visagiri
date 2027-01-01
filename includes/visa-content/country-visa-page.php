@@ -23,6 +23,37 @@ function visa_requirement_badge_class(string $level): string
     return 'visa-doc-badge-' . ($level === 'mandatory' ? 'mandatory' : ($level === 'conditional' ? 'conditional' : 'recommended'));
 }
 
+/* A document's icon is chosen purely from keywords already present in
+   its own real label text -- never a per-document fact that could be
+   wrong, just a visual cue for a type the label itself names. */
+function visa_document_icon(string $label): string
+{
+    $l = strtolower($label);
+    $rules = [
+        'fa-passport' => ['passport'],
+        'fa-camera' => ['photo', 'photograph'],
+        'fa-file-signature' => ['application form', 'covering letter', 'cover letter', 'declaration', 'consent', 'noc', 'no objection'],
+        'fa-plane-departure' => ['itinerary', 'flight', 'ticket', 'onward journey', 'travel insurance'],
+        'fa-bed' => ['hotel', 'accommodation'],
+        'fa-sack-dollar' => ['bank statement', 'financial', 'income tax', 'itr', 'salary', 'funds', 'fee', 'sponsor'],
+        'fa-briefcase' => ['business registration', 'employer', 'employment', 'company', 'incorporation'],
+        'fa-envelope' => ['invitation letter', 'letter from'],
+        'fa-house' => ['ties to india', 'property'],
+        'fa-fingerprint' => ['biometric'],
+        'fa-id-card' => ['residence pass', 'identity', 'id card', 'visa or long-term'],
+        'fa-notes-medical' => ['medical', 'hospital', 'doctor'],
+        'fa-ship' => ['seafarer', 'crew', 'vessel'],
+    ];
+    foreach ($rules as $icon => $keywords) {
+        foreach ($keywords as $kw) {
+            if (strpos($l, $kw) !== false) {
+                return $icon;
+            }
+        }
+    }
+    return 'fa-file-lines';
+}
+
 $docsStmt = $pdo->prepare('SELECT * FROM visa_documents WHERE country_visa_page_id = ? ORDER BY category, sort_order');
 $docsStmt->execute([$page['id']]);
 $documentsByCategory = [];
@@ -156,7 +187,7 @@ include __DIR__ . '/../header.php';
                             <h4 class="vcp-doc-group-title"><?php echo htmlspecialchars($catLabel); ?></h4>
                             <?php foreach ($documentsByCategory[$catLabel] as $doc): $reqLevel = $doc['requirement_level'] ?: 'mandatory'; ?>
                             <div class="vcp-doc-row">
-                                <div class="vcp-doc-icon"><i class="fa-solid fa-file-lines"></i></div>
+                                <div class="vcp-doc-icon"><i class="fa-solid <?php echo visa_document_icon($doc['label']); ?>"></i></div>
                                 <div class="vcp-doc-text"><?php echo htmlspecialchars($doc['label']); ?></div>
                                 <span class="vcp-doc-badge <?php echo visa_requirement_badge_class($reqLevel); ?>"><?php echo htmlspecialchars($requirementLevelLabels[$reqLevel] ?? 'Mandatory'); ?></span>
                             </div>
@@ -244,6 +275,7 @@ include __DIR__ . '/../header.php';
                                 <div><dt>Nationality</dt><dd>&#127470;&#127475; Indian</dd></div>
                                 <div><dt>Applying From</dt><dd>&#127470;&#127475; India</dd></div>
                                 <div><dt>Application Authority</dt><dd><?php echo htmlspecialchars(visa_field_or_fallback($page['authority_name'])); ?></dd></div>
+                                <div><dt>Application City</dt><dd><?php echo htmlspecialchars(visa_field_or_fallback($page['application_centre'])); ?></dd></div>
                             </dl>
                             <a href="index#visa-search" class="vcp-change-link"><i class="fa-solid fa-pen"></i> Change Application Details</a>
                         </div>
