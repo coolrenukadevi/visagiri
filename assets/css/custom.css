@@ -7617,6 +7617,106 @@ table.pp-table tr:hover td { background: var(--bg); }
     opacity: 0.75;
     cursor: default;
 }
+/* ---- Horizontal 3-field panel: Select Country / Select Consulate /
+   Visa Category, all visible at once in a single row -- replacing the
+   earlier vertical accordion stepper. Reuses .hr-smart-search's own
+   card/header styling above; only the form layout below it is new. ---- */
+.hr-smart-search.hr-smart-search--h {
+    max-width: none;
+    width: 100%;
+}
+.hr-ss-hrow {
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+    padding: 0 24px 24px;
+}
+.hr-ss-hfield {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+.hr-ss-hfield label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--header);
+}
+.hr-ss-hnum {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    background: var(--theme);
+    color: var(--white);
+    font-size: 10px;
+    font-weight: 700;
+}
+.hr-ss-hfield .hr-ss-field-autocomplete input,
+.hr-ss-select {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--header);
+    background: var(--white);
+    outline: none;
+    height: 44px;
+}
+.hr-ss-select {
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2355607A' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 34px;
+}
+.hr-ss-hfield .hr-ss-field-autocomplete input:focus,
+.hr-ss-select:focus {
+    border-color: var(--theme);
+}
+.hr-ss-hfield.has-error .hr-ss-field-autocomplete input,
+.hr-ss-hfield.has-error .hr-ss-select {
+    border-color: #C0392B;
+}
+.hr-ss-submit--h {
+    flex: none;
+    width: auto;
+    white-space: nowrap;
+    padding: 12px 26px;
+    border-radius: 10px;
+    height: 44px;
+}
+@media (max-width: 860px) {
+    .hr-ss-hrow {
+        flex-wrap: wrap;
+    }
+    .hr-ss-hfield {
+        flex: 1 1 45%;
+    }
+    .hr-ss-submit--h {
+        flex: 1 1 100%;
+        width: 100%;
+    }
+}
+@media (max-width: 600px) {
+    .hr-ss-hrow {
+        padding: 0 18px 20px;
+        gap: 12px;
+    }
+    .hr-ss-hfield {
+        flex: 1 1 100%;
+    }
+}
+
 @media (max-width: 600px) {
     .hr-ss-head {
         padding: 18px 18px 14px;
