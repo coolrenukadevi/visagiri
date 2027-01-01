@@ -85,6 +85,8 @@ RewriteCond %1 !^customer-avatar-upload-handler$ [NC]
 RewriteCond %1 !^customer-profile-update-handler$ [NC]
 RewriteCond %1 !^customer-email-change-handler$ [NC]
 RewriteCond %1 !^customer-email-checklist-handler$ [NC]
+RewriteCond %1 !^customer-checklist-create-handler$ [NC]
+RewriteCond %1 !^customer-checklist-toggle-handler$ [NC]
 RewriteCond %1 !^index$ [NC]
 RewriteRule ^ /%1 [R=301,L]
 

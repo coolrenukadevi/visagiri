@@ -41,7 +41,7 @@ $cpNavItems = [
     ['key' => 'dashboard', 'label' => 'Dashboard', 'icon' => 'gauge-high', 'href' => 'customer-dashboard.php'],
     ['key' => 'enquiries', 'label' => 'My Enquiries', 'icon' => 'comments', 'href' => 'customer-enquiries.php'],
     ['key' => 'applications', 'label' => 'My Applications', 'icon' => 'passport', 'href' => 'customer-applications.php'],
-    ['key' => 'checklists', 'label' => 'Visa Checklists', 'icon' => 'clipboard-check', 'soon' => true],
+    ['key' => 'checklists', 'label' => 'Visa Checklists', 'icon' => 'clipboard-check', 'href' => 'customer-checklists.php'],
     ['key' => 'documents', 'label' => 'Documents', 'icon' => 'folder-open', 'soon' => true],
     ['key' => 'saved', 'label' => 'Saved Countries', 'icon' => 'bookmark', 'soon' => true],
     ['key' => 'notifications', 'label' => 'Notifications', 'icon' => 'bell', 'soon' => true],
