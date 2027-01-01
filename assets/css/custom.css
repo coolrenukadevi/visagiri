@@ -8849,6 +8849,8 @@ table.pp-table tr:hover td { background: var(--bg); }
     margin-left: auto; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em;
     background: rgba(255,255,255,0.15); color: #fff; padding: 2px 7px; border-radius: 20px;
 }
+.cp-sidebar-marquee { padding: 0 10px; flex-shrink: 0; }
+.cp-sidebar-marquee img { width: 100%; height: auto; display: block; }
 .cp-sidebar-user { display: flex; align-items: center; gap: 10px; padding: 16px 18px; border-top: 1px solid rgba(255,255,255,0.12); }
 .cp-user-avatar {
     width: 36px; height: 36px; border-radius: 50%; background: var(--brand-gold); color: var(--theme-2-dark);

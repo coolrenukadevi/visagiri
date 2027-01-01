@@ -92,6 +92,9 @@ $cpNavItems = [
                 <?php endif; ?>
             <?php endforeach; ?>
         </nav>
+        <div class="cp-sidebar-marquee">
+            <img src="assets/img/customer-portal-sidebar-marquee.svg" alt="" width="220" height="150" loading="lazy">
+        </div>
         <div class="cp-sidebar-user">
             <div class="cp-user-avatar"><?php echo htmlspecialchars(strtoupper(substr($cpCustomer['full_name'], 0, 1))); ?></div>
             <div class="cp-user-meta">
