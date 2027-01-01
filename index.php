@@ -41,24 +41,9 @@ include __DIR__ . '/includes/header-home.php';
                                 </div>
                             </div>
                         </div>
-                        <div class="hr-ss-step" data-step="applying">
-                            <button type="button" class="hr-ss-trigger">
-                                <span class="hr-ss-badge">02</span>
-                                <span class="hr-ss-info"><strong>Applying From Country <span class="hr-req">*</span></strong><small id="vsw-applying-summary">Required</small></span>
-                                <i class="fa-solid fa-chevron-down"></i>
-                            </button>
-                            <div class="hr-ss-body">
-                                <div class="hr-ss-field-autocomplete" id="vsw-applying-field">
-                                    <input type="text" id="vsw-applying-input" placeholder="Select Country" autocomplete="off">
-                                    <input type="hidden" id="vsw-applying-slug">
-                                    <div id="vsw-applying-results" class="vsw-autocomplete-results" hidden></div>
-                                    <span class="vsw-field-error" id="vsw-applying-error"></span>
-                                </div>
-                            </div>
-                        </div>
                         <div class="hr-ss-step" data-step="destination">
                             <button type="button" class="hr-ss-trigger">
-                                <span class="hr-ss-badge">03</span>
+                                <span class="hr-ss-badge">02</span>
                                 <span class="hr-ss-info"><strong>Destination Country <span class="hr-req">*</span></strong><small id="vsw-country-summary">Required</small></span>
                                 <i class="fa-solid fa-chevron-down"></i>
                             </button>
@@ -73,7 +58,7 @@ include __DIR__ . '/includes/header-home.php';
                         </div>
                         <div class="hr-ss-step" data-step="category">
                             <button type="button" class="hr-ss-trigger">
-                                <span class="hr-ss-badge">04</span>
+                                <span class="hr-ss-badge">03</span>
                                 <span class="hr-ss-info"><strong>Visa Category <span class="hr-req">*</span></strong><small id="vsw-purpose-summary"><?php echo htmlspecialchars(VISA_CATEGORY_DEFS[0]['name']); ?></small></span>
                                 <i class="fa-solid fa-chevron-down"></i>
                             </button>
@@ -93,7 +78,7 @@ include __DIR__ . '/includes/header-home.php';
                         </div>
                         <div class="hr-ss-step" data-step="authority">
                             <button type="button" class="hr-ss-trigger">
-                                <span class="hr-ss-badge">05</span>
+                                <span class="hr-ss-badge">04</span>
                                 <span class="hr-ss-info"><strong>Application Authority</strong><small id="vsw-authority-summary">Select Embassy / Consulate / VAC</small></span>
                                 <i class="fa-solid fa-chevron-down"></i>
                             </button>

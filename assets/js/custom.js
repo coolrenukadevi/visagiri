@@ -130,15 +130,14 @@ document.addEventListener('DOMContentLoaded', function () {
     })();
 
     /* ---- Homepage visa search widget: smart country autocomplete (passport
-       nationality, applying-from, destination), visa category, a live
-       application-authority preview, and an elegant results panel. ---- */
+       nationality, destination), visa category, a live application-authority
+       preview, and an elegant results panel. ---- */
     var vswForm = document.getElementById('visa-search-form');
     if (vswForm && window.VSW_COUNTRIES) {
         /* "india" is deliberately NOT a stopword here, unlike earlier versions
-           of this list: this same search function now also backs the
-           Nationality and Applying From fields, where "India" is itself the
-           single most common valid answer, not noise to strip out of a
-           sentence. */
+           of this list: this same search function also backs the
+           Nationality field, where "India" is itself the single most common
+           valid answer, not noise to strip out of a sentence. */
         var STOPWORDS = ['visa', 'visas', 'tourist', 'tourism', 'business', 'family', 'transit', 'sports', 'medical', 'crew', 'extension', 'requirements', 'requirement', 'apply', 'application', 'for', 'to', 'the', 'of', 'trip', 'from'];
         /* Short country abbreviations are real prefixes of unrelated country
            names too (e.g. "uk" is literally how "Ukraine" starts), so no
@@ -203,8 +202,8 @@ document.addEventListener('DOMContentLoaded', function () {
         });
 
         /* One reusable searchable-with-flags country autocomplete, instantiated
-           once per field (nationality / applying-from / destination) instead of
-           three separate hand-rolled copies. */
+           once per field (nationality / destination) instead of separate
+           hand-rolled copies. */
         function createCountryAutocomplete(opts) {
             var input = document.getElementById(opts.inputId);
             var slugField = document.getElementById(opts.slugFieldId);
@@ -332,11 +331,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         var nationalityAc = createCountryAutocomplete({
             inputId: 'vsw-nationality-input', slugFieldId: 'vsw-nationality-slug', resultsId: 'vsw-nationality-results',
-            summaryId: 'vsw-nationality-summary', nextStep: 'applying'
-        });
-        var applyingAc = createCountryAutocomplete({
-            inputId: 'vsw-applying-input', slugFieldId: 'vsw-applying-slug', resultsId: 'vsw-applying-results', errorId: 'vsw-applying-error',
-            summaryId: 'vsw-applying-summary', nextStep: 'destination'
+            summaryId: 'vsw-nationality-summary', nextStep: 'destination'
         });
         var destinationAc = createCountryAutocomplete({
             inputId: 'vsw-country-input', slugFieldId: 'vsw-country-slug', resultsId: 'vsw-country-results', errorId: 'vsw-country-error',
@@ -376,20 +371,12 @@ document.addEventListener('DOMContentLoaded', function () {
             e.preventDefault();
             if (vswSubmitting) { return; }
 
-            applyingAc.resolveTyped();
             destinationAc.resolveTyped();
 
-            var applyingSlug = document.getElementById('vsw-applying-slug').value;
             var countrySlug = document.getElementById('vsw-country-slug').value;
             var purpose = document.getElementById('vsw-purpose').value;
             var valid = true;
 
-            if (!applyingSlug) {
-                applyingAc.showError('Please select your applying country.');
-                valid = false;
-            } else {
-                applyingAc.clearError();
-            }
             if (!countrySlug) {
                 destinationAc.showError('Please select a destination country.');
                 valid = false;
@@ -421,7 +408,6 @@ document.addEventListener('DOMContentLoaded', function () {
             var destinationName = document.getElementById('vsw-country-input').value;
             var categoryName = purposeSummary.textContent;
             var nationalityName = document.getElementById('vsw-nationality-input').value || 'Not specified';
-            var applyingName = document.getElementById('vsw-applying-input').value;
 
             function finish() {
                 vswSubmitting = false;
@@ -460,7 +446,6 @@ document.addEventListener('DOMContentLoaded', function () {
                     '<div><label>Destination</label><span>' + destinationName + '</span></div>' +
                     '<div><label>Visa Category</label><span>' + categoryName + '</span></div>' +
                     '<div><label>Passport Nationality</label><span>' + nationalityName + '</span></div>' +
-                    '<div><label>Applying From</label><span>' + applyingName + '</span></div>' +
                     '<div class="vsw-result-wide"><label>Application Authority</label><span>' + authorityLine + '</span></div>' +
                     '</div>' +
                     (isRouteMissing ? '<p class="vsw-result-note">' + searchData.note + '</p>' : '') +
@@ -470,7 +455,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     '<a href="contact" class="theme-btn" data-open-enquiry' +
                     ' data-country="' + destinationName + '" data-visa-type="' + categoryName + '"' +
                     ' data-purpose="' + categoryName + ' &ndash; ' + destinationName + '"' +
-                    ' data-nationality="' + nationalityName + '" data-country-residence="' + applyingName + '">Start Visa Enquiry</a>' +
+                    ' data-nationality="' + nationalityName + '">Start Visa Enquiry</a>' +
                     '<a href="tel:+917844819819" class="theme-btn style-2">Talk to a Consultant</a>' +
                     '</div>' +
                     '</div>';
