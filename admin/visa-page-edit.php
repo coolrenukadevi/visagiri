@@ -28,6 +28,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'save_
     $status = $_POST['status'] ?? 'draft';
     if (!in_array($status, VISA_PAGE_STATUSES, true)) { $status = 'draft'; }
 
+    $beforeStmt = $pdo->prepare('SELECT status, content_status FROM country_visa_pages WHERE id = ?');
+    $beforeStmt->execute([$id]);
+    $before = $beforeStmt->fetch(PDO::FETCH_ASSOC);
+
     $scalar = [
         'official_visa_name' => trim($_POST['official_visa_name'] ?? '') ?: null,
         'visa_subclass_code' => trim($_POST['visa_subclass_code'] ?? '') ?: null,
@@ -50,6 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'save_
         'og_title' => trim($_POST['og_title'] ?? '') ?: null,
         'og_description' => trim($_POST['og_description'] ?? '') ?: null,
         'canonical_override' => trim($_POST['canonical_override'] ?? '') ?: null,
+        'author_name' => trim($_POST['author_name'] ?? '') ?: null,
         'status' => $status,
         'last_reviewed_date' => gmdate('Y-m-d'),
         'reviewed_by' => admin_name(),
@@ -58,6 +63,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'save_
     $sets = implode(', ', array_map(function ($k) { return "$k = :$k"; }, array_keys($scalar)));
     $scalar['id'] = $id;
     $pdo->prepare("UPDATE country_visa_pages SET $sets WHERE id = :id")->execute($scalar);
+
+    if ($before) {
+        visa_content_db_log_revision(
+            $pdo,
+            $id,
+            'admin_edit',
+            admin_name(),
+            $before['status'],
+            $status,
+            $before['content_status'],
+            $before['content_status'], // this form doesn't expose content_status for editing
+            true // every explicit human Save is worth recording, not just status changes
+        );
+    }
 
     $pdo->prepare('DELETE FROM visa_documents WHERE country_visa_page_id = ?')->execute([$id]);
     $docCats = $_POST['doc_category'] ?? [];
@@ -142,6 +161,10 @@ $sourcesStmt = $pdo->prepare('SELECT * FROM visa_sources WHERE country_visa_page
 $sourcesStmt->execute([$id]);
 $sources = $sourcesStmt->fetchAll(PDO::FETCH_ASSOC);
 
+$revisionsStmt = $pdo->prepare('SELECT * FROM country_visa_page_revisions WHERE country_visa_page_id = ? ORDER BY id DESC LIMIT 15');
+$revisionsStmt->execute([$id]);
+$revisions = $revisionsStmt->fetchAll(PDO::FETCH_ASSOC);
+
 $titleBase = $page['country_name'] . ' ' . $page['category_name'];
 ?>
 <div class="crm-page-header">
@@ -180,6 +203,7 @@ $titleBase = $page['country_name'] . ' ' . $page['category_name'];
                 </select>
             </div>
             <div class="crm-form-field"><label>Last Reviewed</label><input type="text" value="<?php echo $page['last_reviewed_date'] ? htmlspecialchars(date('j F Y', strtotime($page['last_reviewed_date']))) . ' by ' . htmlspecialchars($page['reviewed_by'] ?: '—') : 'Not yet reviewed'; ?>" disabled></div>
+            <div class="crm-form-field"><label>Author</label><input type="text" name="author_name" value="<?php echo htmlspecialchars($page['author_name'] ?? ''); ?>" placeholder="Who originally researched this page"></div>
         </div>
         <p class="crm-cell-sub" style="margin-top:8px;">Saving this form always updates Last Reviewed to today, under your name.</p>
     </div>
@@ -336,6 +360,34 @@ $titleBase = $page['country_name'] . ' ' . $page['category_name'];
             <div class="crm-form-field"><label>Canonical URL Override</label><input type="url" name="canonical_override" value="<?php echo htmlspecialchars($page['canonical_override'] ?? ''); ?>" placeholder="Leave blank to use the default canonical"></div>
             <div class="crm-form-field crm-form-field-full"><label>Open Graph Description</label><textarea name="og_description" rows="2"><?php echo htmlspecialchars($page['og_description'] ?? ''); ?></textarea></div>
         </div>
+    </div>
+</div>
+
+<div class="crm-card">
+    <div class="crm-form-section" style="border-bottom:none;margin-bottom:0;padding-bottom:0;">
+        <h4><i class="fa-solid fa-clock-rotate-left"></i> Revision History</h4>
+        <?php if (!$revisions): ?>
+        <p class="crm-cell-sub">No recorded changes yet — this log starts from the architecture audit Phase 4 upgrade; edits made before that aren't retroactively recorded.</p>
+        <?php else: ?>
+        <table class="crm-table">
+            <thead><tr><th style="width:170px;">When</th><th style="width:160px;">By</th><th style="width:110px;">Source</th><th>Status</th><th>Research Status</th></tr></thead>
+            <tbody>
+            <?php foreach ($revisions as $r): ?>
+            <tr>
+                <td><?php echo htmlspecialchars(date('j M Y, g:ia', strtotime($r['changed_at']))); ?></td>
+                <td><?php echo htmlspecialchars($r['changed_by'] ?: '—'); ?></td>
+                <td><?php echo $r['source'] === 'admin_edit' ? 'Admin edit' : 'Research batch'; ?></td>
+                <td><?php echo $r['old_status'] !== $r['new_status']
+                    ? htmlspecialchars(visa_page_status_label($r['old_status'])) . ' &rarr; ' . htmlspecialchars(visa_page_status_label($r['new_status']))
+                    : htmlspecialchars(visa_page_status_label($r['new_status'])) . ' (no change)'; ?></td>
+                <td><?php echo $r['old_content_status'] !== $r['new_content_status']
+                    ? htmlspecialchars($r['old_content_status']) . ' &rarr; ' . htmlspecialchars($r['new_content_status'])
+                    : htmlspecialchars($r['new_content_status']) . ' (no change)'; ?></td>
+            </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+        <?php endif; ?>
     </div>
 </div>
 
