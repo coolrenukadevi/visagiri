@@ -6,6 +6,7 @@ require_once __DIR__ . '/../includes/countries-data.php';
 require_once __DIR__ . '/../includes/email/email-components.php';
 require_once __DIR__ . '/../includes/email/status-update-notification.php';
 require_once __DIR__ . '/../includes/email/payment-receipt.php';
+require_once __DIR__ . '/../includes/email/missing-document-notification.php';
 
 $pdo = enquiry_db();
 $ref = trim($_GET['ref'] ?? '');
@@ -105,6 +106,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($action === 'verify_document') {
         $docId = (int) ($_POST['doc_id'] ?? 0);
         $decision = trim($_POST['decision'] ?? '');
+        $rejectReason = trim($_POST['reject_reason'] ?? '');
         if (in_array($decision, ['Verified', 'Rejected'], true)) {
             $pdo->prepare('UPDATE enquiry_documents SET status = ?, verified_by = ?, verified_at = ? WHERE id = ? AND enquiry_id = ?')
                 ->execute([$decision, admin_name(), gmdate('c'), $docId, $enquiry['id']]);
@@ -112,6 +114,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $docRow->execute([$docId]);
             $cat = $docRow->fetchColumn();
             crm_log_activity($pdo, $enquiry['id'], admin_name(), strtolower($decision) . " document: $cat");
+
+            // No customer-facing email existed for this before -- only the
+            // activity-log row above. This is an additive send, not a
+            // redesign of an existing one.
+            if ($decision === 'Rejected' && filter_var($enquiry['email'], FILTER_VALIDATE_EMAIL)) {
+                $docEmail = render_missing_document_email([
+                    'customer_name' => $enquiry['full_name'],
+                    'reference_number' => $enquiry['enquiry_ref'],
+                    'tracking_code' => $enquiry['tracking_code'],
+                    'service_name' => $enquiry['service_required'],
+                    'document_category' => $cat,
+                    'reason' => $rejectReason,
+                ]);
+                global $site_email;
+                $docEmailSent = email_send_multipart($enquiry['email'], $docEmail['subject'], $docEmail['html'], $docEmail['text'], $site_email);
+                crm_log_activity(
+                    $pdo, $enquiry['id'], 'System',
+                    'customer_email_' . ($docEmailSent ? 'sent' : 'failed'),
+                    $docEmailSent ? "Document resubmission request emailed to {$enquiry['email']}." : "Could not send document resubmission request to {$enquiry['email']} (mail() returned false)."
+                );
+            }
         }
 
     } elseif ($action === 'upload_document') {
@@ -472,10 +495,11 @@ $paymentStatus = crm_payment_status($enquiry);
                     <input type="hidden" name="decision" value="Verified">
                     <button type="submit" class="crm-btn crm-btn-ghost crm-btn-sm" title="Verify"><i class="fa-solid fa-check" style="color:var(--c-green);"></i></button>
                 </form>
-                <form method="post" style="display:inline;">
+                <form method="post" style="display:inline-flex;gap:6px;align-items:center;">
                     <input type="hidden" name="action" value="verify_document">
                     <input type="hidden" name="doc_id" value="<?php echo (int) $doc['id']; ?>">
                     <input type="hidden" name="decision" value="Rejected">
+                    <input type="text" name="reject_reason" placeholder="Reason (optional)" style="padding:6px 8px;border:1px solid var(--c-border);border-radius:6px;font-size:11.5px;width:130px;">
                     <button type="submit" class="crm-btn crm-btn-ghost crm-btn-sm" title="Reject"><i class="fa-solid fa-xmark" style="color:var(--c-red);"></i></button>
                 </form>
             </td>
