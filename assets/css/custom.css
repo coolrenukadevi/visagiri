@@ -7715,9 +7715,6 @@ table.pp-table tr:hover td { background: var(--bg); }
         height: 60%;
         background: var(--border);
     }
-    .hr-ss-step[data-step="authority"] {
-        display: none;
-    }
     .hr-ss-trigger {
         padding: 10px 14px;
         gap: 8px;

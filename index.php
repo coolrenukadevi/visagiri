@@ -30,36 +30,26 @@ include __DIR__ . '/includes/header-home.php';
                         <div class="hr-ss-step" data-step="nationality">
                             <button type="button" class="hr-ss-trigger">
                                 <span class="hr-ss-badge">01</span>
-                                <span class="hr-ss-info"><strong>Passport Nationality</strong><small id="vsw-nationality-summary">India</small></span>
+                                <span class="hr-ss-info"><strong>Citizen</strong><small id="vsw-nationality-summary">India</small></span>
                                 <i class="fa-solid fa-chevron-down"></i>
                             </button>
                             <div class="hr-ss-body">
-                                <div class="hr-ss-field-autocomplete" id="vsw-nationality-field">
-                                    <input type="text" id="vsw-nationality-input" placeholder="Select Nationality" value="India">
-                                    <input type="hidden" id="vsw-nationality-slug" value="india">
-                                    <div id="vsw-nationality-results" class="vsw-autocomplete-results" hidden></div>
+                                <div id="vsw-nationality-list" class="hr-ss-option-list">
+                                    <button type="button" class="is-active" data-value="india">India</button>
+                                    <button type="button" data-value="nepal">Nepal</button>
+                                    <button type="button" data-value="sri-lanka">Sri Lanka</button>
                                 </div>
-                            </div>
-                        </div>
-                        <div class="hr-ss-step" data-step="applying">
-                            <button type="button" class="hr-ss-trigger">
-                                <span class="hr-ss-badge">02</span>
-                                <span class="hr-ss-info"><strong>Applying From Country <span class="hr-req">*</span></strong><small id="vsw-applying-summary">Required</small></span>
-                                <i class="fa-solid fa-chevron-down"></i>
-                            </button>
-                            <div class="hr-ss-body">
-                                <div class="hr-ss-field-autocomplete" id="vsw-applying-field">
-                                    <input type="text" id="vsw-applying-input" placeholder="Select Country" autocomplete="off">
-                                    <input type="hidden" id="vsw-applying-slug">
-                                    <div id="vsw-applying-results" class="vsw-autocomplete-results" hidden></div>
-                                    <span class="vsw-field-error" id="vsw-applying-error"></span>
-                                </div>
+                                <select id="vsw-nationality" hidden aria-hidden="true" tabindex="-1">
+                                    <option value="india">India</option>
+                                    <option value="nepal">Nepal</option>
+                                    <option value="sri-lanka">Sri Lanka</option>
+                                </select>
                             </div>
                         </div>
                         <div class="hr-ss-step" data-step="destination">
                             <button type="button" class="hr-ss-trigger">
-                                <span class="hr-ss-badge">03</span>
-                                <span class="hr-ss-info"><strong>Destination Country <span class="hr-req">*</span></strong><small id="vsw-country-summary">Required</small></span>
+                                <span class="hr-ss-badge">02</span>
+                                <span class="hr-ss-info"><strong>Country Applying for <span class="hr-req">*</span></strong><small id="vsw-country-summary">Required</small></span>
                                 <i class="fa-solid fa-chevron-down"></i>
                             </button>
                             <div class="hr-ss-body">
@@ -73,7 +63,7 @@ include __DIR__ . '/includes/header-home.php';
                         </div>
                         <div class="hr-ss-step" data-step="category">
                             <button type="button" class="hr-ss-trigger">
-                                <span class="hr-ss-badge">04</span>
+                                <span class="hr-ss-badge">03</span>
                                 <span class="hr-ss-info"><strong>Visa Category <span class="hr-req">*</span></strong><small id="vsw-purpose-summary"><?php echo htmlspecialchars(VISA_CATEGORY_DEFS[0]['name']); ?></small></span>
                                 <i class="fa-solid fa-chevron-down"></i>
                             </button>
@@ -93,15 +83,27 @@ include __DIR__ . '/includes/header-home.php';
                         </div>
                         <div class="hr-ss-step" data-step="authority">
                             <button type="button" class="hr-ss-trigger">
-                                <span class="hr-ss-badge">05</span>
-                                <span class="hr-ss-info"><strong>Application Authority</strong><small id="vsw-authority-summary">Select Embassy / Consulate / VAC</small></span>
+                                <span class="hr-ss-badge">04</span>
+                                <span class="hr-ss-info"><strong>Application Authority <span class="hr-req">*</span></strong><small id="vsw-authority-summary">Required</small></span>
                                 <i class="fa-solid fa-chevron-down"></i>
                             </button>
                             <div class="hr-ss-body">
-                                <div class="hr-ss-authority-display">
-                                    <i class="fa-solid fa-building-columns"></i>
-                                    <span id="vsw-authority-text">Select a destination and visa category first.</span>
+                                <div id="vsw-authority-list" class="hr-ss-option-list">
+                                    <button type="button" data-value="delhi">Delhi</button>
+                                    <button type="button" data-value="mumbai">Mumbai</button>
+                                    <button type="button" data-value="kolkata">Kolkata</button>
+                                    <button type="button" data-value="hyderabad">Hyderabad</button>
+                                    <button type="button" data-value="chennai">Chennai</button>
                                 </div>
+                                <select id="vsw-authority" hidden aria-hidden="true" tabindex="-1">
+                                    <option value="">Select a city</option>
+                                    <option value="delhi">Delhi</option>
+                                    <option value="mumbai">Mumbai</option>
+                                    <option value="kolkata">Kolkata</option>
+                                    <option value="hyderabad">Hyderabad</option>
+                                    <option value="chennai">Chennai</option>
+                                </select>
+                                <span class="vsw-field-error" id="vsw-authority-error"></span>
                             </div>
                         </div>
                         <button type="submit" class="hr-ss-submit"><i class="fa-solid fa-magnifying-glass"></i> Find Visa Requirements <i class="fa-solid fa-arrow-right"></i></button>
