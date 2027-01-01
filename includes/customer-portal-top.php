@@ -21,17 +21,20 @@
 require_once __DIR__ . '/customer-db.php';
 require_once __DIR__ . '/customer-auth.php';
 require_once __DIR__ . '/customer-csrf.php';
+require_once __DIR__ . '/customer-notifications-db.php';
 require_once __DIR__ . '/site-contact.php';
 
 customer_require_login();
 
-$pdo = customer_db();
+$pdo = customer_notifications_db();
 $cpCustomer = customer_find_by_id($pdo, customer_session_id());
 if (!$cpCustomer) {
     customer_logout();
     header('Location: customer-login');
     exit;
 }
+
+$cpUnreadCount = customer_notifications_unread_count($pdo, (int) $cpCustomer['id'], $cpCustomer['notifications_last_read_at']);
 
 $CP_ACTIVE_NAV = $CP_ACTIVE_NAV ?? '';
 $CP_PAGE_TITLE = $CP_PAGE_TITLE ?? 'Customer Portal';
@@ -44,7 +47,7 @@ $cpNavItems = [
     ['key' => 'checklists', 'label' => 'Visa Checklists', 'icon' => 'clipboard-check', 'href' => 'customer-checklists.php'],
     ['key' => 'documents', 'label' => 'Documents', 'icon' => 'folder-open', 'href' => 'customer-documents.php'],
     ['key' => 'saved', 'label' => 'Saved Countries', 'icon' => 'bookmark', 'href' => 'customer-saved-countries.php'],
-    ['key' => 'notifications', 'label' => 'Notifications', 'icon' => 'bell', 'soon' => true],
+    ['key' => 'notifications', 'label' => 'Notifications', 'icon' => 'bell', 'href' => 'customer-notifications.php'],
     ['key' => 'profile', 'label' => 'My Profile', 'icon' => 'user', 'href' => 'customer-profile.php'],
     ['key' => 'support', 'label' => 'Support', 'icon' => 'headset', 'soon' => true],
 ];
@@ -112,7 +115,10 @@ $cpNavItems = [
                 <?php endif; ?>
             </div>
             <div class="cp-topbar-meta">
-                <span class="cp-icon-btn" title="Notifications module is being built next" style="cursor:default;opacity:0.5;"><i class="fa-solid fa-bell"></i></span>
+                <a href="customer-notifications.php" class="cp-icon-btn" title="Notifications" style="position:relative;">
+                    <i class="fa-solid fa-bell"></i>
+                    <?php if ($cpUnreadCount > 0): ?><span class="cp-badge"><?php echo $cpUnreadCount > 9 ? '9+' : $cpUnreadCount; ?></span><?php endif; ?>
+                </a>
                 <div class="cp-user-avatar small"><?php echo htmlspecialchars(strtoupper(substr($cpCustomer['full_name'], 0, 1))); ?></div>
             </div>
         </div>
