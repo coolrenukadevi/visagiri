@@ -15,6 +15,9 @@ require_once __DIR__ . '/includes/enquiry-db.php';
 require_once __DIR__ . '/includes/quick-enquiry-config.php';
 require_once __DIR__ . '/includes/public-csrf.php';
 require_once __DIR__ . '/includes/rate-limit.php';
+require_once __DIR__ . '/includes/email/email-components.php';
+require_once __DIR__ . '/includes/email/customer-enquiry-confirmation.php';
+require_once __DIR__ . '/includes/email/internal-new-enquiry-notification.php';
 
 function qe_fail(string $message, array $fieldErrors = [], int $code = 422): void
 {
@@ -239,15 +242,17 @@ crm_notify($pdo, null, 'new_enquiry', "New enquiry $enquiryRef created for $full
 // send's real result instead of discarding it, so a mail() failure
 // shows up on the enquiry's own activity trail instead of vanishing
 // silently (see that file for the full reasoning).
-$applicantEmailSent = crm_send_applicant_email(
-    $email,
-    "Your Enquiry is Registered — $trackingCode",
-    "Dear $fullName,\n\nThank you for reaching out to VisaAgency.in. Your enquiry has been successfully registered with our team.\n\n" .
-    "Reference Number: $enquiryRef\nTracking Code: $trackingCode\nService: {$svc['label']}\n\n" .
-    "Please save this reference. You can track your enquiry anytime using your Tracking Code and registered Mobile Number or Email Address:\n" .
-    (($_SERVER['HTTPS'] ?? '') === 'on' ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'visaagency.in') . "/track-application\n\n" .
-    "Our team will review your request and contact you shortly.\n\nRegards,\nVisaAgency.in"
-);
+global $site_email;
+$baseUrl = email_base_url();
+
+$customerEmail = render_customer_enquiry_confirmation_email([
+    'customer_name' => $fullName,
+    'reference_number' => $enquiryRef,
+    'tracking_code' => $trackingCode,
+    'service_name' => $svc['label'],
+    'received_at' => gmdate('j F Y, g:i A') . ' UTC',
+]);
+$applicantEmailSent = email_send_multipart($email, $customerEmail['subject'], $customerEmail['html'], $customerEmail['text'], $site_email);
 crm_log_activity(
     $pdo, $enquiryId, 'System',
     'customer_email_' . ($applicantEmailSent ? 'sent' : 'failed'),
@@ -257,15 +262,23 @@ if (!$applicantEmailSent) {
     error_log("quick-enquiry-handler.php: mail() failed sending applicant confirmation for $enquiryRef to $email");
 }
 
-$staffEmailSent = crm_send_staff_email(
-    "New Enquiry Received — $enquiryRef",
-    "A new enquiry was submitted via the Get Assistance dialogue on VisaAgency.in.\n\n" .
-    "Enquiry Ref: $enquiryRef\nName: $fullName\nEmail: $email\nMobile: +91$mobile\nWhatsApp: $whatsappFull\n\n" .
-    "Service: {$svc['label']}\nPurpose: $purpose\nDestination: $destinationCountry\nTravel Date: $travelDate\n" .
-    "Auto-assigned to: " . ($assignment['name'] ?? 'Unassigned') . " (" . ($assignment['role'] ?? '-') . ")\n\n" .
-    "Details:\n" . ($message !== '' ? $message : '(none)') . "\n\n" .
-    "View in CRM: " . (($_SERVER['HTTPS'] ?? '') === 'on' ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'visaagency.in') . "/admin/enquiry.php?ref=$enquiryRef"
-);
+$internalEmail = render_internal_new_enquiry_notification_email([
+    'customer_name' => $fullName,
+    'email' => $email,
+    'mobile' => $mobile,
+    'reference_number' => $enquiryRef,
+    'tracking_code' => $trackingCode,
+    'service_name' => $svc['label'],
+    'received_at' => gmdate('j F Y, g:i A') . ' UTC',
+    'lead_source' => 'Website — Get Assistance',
+    'status' => 'New Enquiry',
+    'assigned_to' => $assignment['name'] ?? null,
+    'destination_country' => $destinationCountry,
+    'message' => $purpose . ($message !== '' ? "\n" . $message : ''),
+    'enquiry_url' => $baseUrl . "/admin/enquiry.php?ref=$enquiryRef",
+    'assign_url' => $baseUrl . "/admin/enquiry.php?ref=$enquiryRef#status",
+]);
+$staffEmailSent = email_send_multipart(CRM_STAFF_FORWARD_EMAIL, $internalEmail['subject'], $internalEmail['html'], $internalEmail['text'], $site_email);
 crm_log_activity(
     $pdo, $enquiryId, 'System',
     'staff_email_' . ($staffEmailSent ? 'sent' : 'failed'),
