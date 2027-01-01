@@ -23,6 +23,27 @@ function visa_requirement_badge_class(string $level): string
     return 'visa-doc-badge-' . ($level === 'mandatory' ? 'mandatory' : ($level === 'conditional' ? 'conditional' : 'recommended'));
 }
 
+/* Original/Copy + copy-count label -- only ever built from real,
+   per-document researched values; returns null (no badge shown) for
+   the many documents that haven't had this specific detail recorded
+   yet, rather than guessing a default. */
+function visa_copy_requirement_label(array $doc): ?string
+{
+    $copyReq = $doc['copy_requirement'] ?? null;
+    $count = $doc['number_of_copies'] ?? null;
+    if ($copyReq === null && $count === null) {
+        return null;
+    }
+    if ($copyReq === 'original') {
+        return 'Original';
+    }
+    $count = (int) $count;
+    if ($count > 0) {
+        return $count . ' ' . ($count === 1 ? 'Copy' : 'Copies');
+    }
+    return $copyReq === 'copy' ? 'Copy' : null;
+}
+
 /* A document's icon is chosen purely from keywords already present in
    its own real label text -- never a per-document fact that could be
    wrong, just a visual cue for a type the label itself names. */
@@ -185,11 +206,16 @@ include __DIR__ . '/../header.php';
                             <?php if ($documentsByCategory): ?>
                             <?php foreach ($docCategoryOrder as $catLabel): if (empty($documentsByCategory[$catLabel])) continue; ?>
                             <h4 class="vcp-doc-group-title"><?php echo htmlspecialchars($catLabel); ?></h4>
-                            <?php foreach ($documentsByCategory[$catLabel] as $doc): $reqLevel = $doc['requirement_level'] ?: 'mandatory'; ?>
+                            <?php foreach ($documentsByCategory[$catLabel] as $doc): $reqLevel = $doc['requirement_level'] ?: 'mandatory'; $copyLabel = visa_copy_requirement_label($doc); ?>
                             <div class="vcp-doc-row">
                                 <div class="vcp-doc-icon"><i class="fa-solid <?php echo visa_document_icon($doc['label']); ?>"></i></div>
                                 <div class="vcp-doc-text"><?php echo htmlspecialchars($doc['label']); ?></div>
-                                <span class="vcp-doc-badge <?php echo visa_requirement_badge_class($reqLevel); ?>"><?php echo htmlspecialchars($requirementLevelLabels[$reqLevel] ?? 'Mandatory'); ?></span>
+                                <div class="vcp-doc-badges">
+                                    <span class="vcp-doc-badge <?php echo visa_requirement_badge_class($reqLevel); ?>"><?php echo htmlspecialchars($requirementLevelLabels[$reqLevel] ?? 'Mandatory'); ?></span>
+                                    <?php if ($copyLabel !== null): ?>
+                                    <span class="vcp-doc-badge vcp-doc-badge-copies"><?php echo htmlspecialchars($copyLabel); ?></span>
+                                    <?php endif; ?>
+                                </div>
                             </div>
                             <?php endforeach; ?>
                             <?php endforeach; ?>

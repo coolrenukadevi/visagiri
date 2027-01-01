@@ -156,9 +156,18 @@ function visa_content_db(): PDO
         category TEXT NOT NULL,
         label TEXT NOT NULL,
         sort_order INTEGER NOT NULL DEFAULT 0,
-        requirement_level TEXT NOT NULL DEFAULT 'mandatory'
+        requirement_level TEXT NOT NULL DEFAULT 'mandatory',
+        -- Original/Copy + copy-count indicators (approved premium PDF
+        -- checklist generator spec, section 5). Nullable and unset for
+        -- the large majority of documents that haven't had this specific
+        -- detail researched yet -- the UI only ever shows a badge when a
+        -- real value is present here, never a fabricated default.
+        copy_requirement TEXT,
+        number_of_copies INTEGER
     )");
     visa_content_db_add_column_if_missing($pdo, 'visa_documents', 'requirement_level', "TEXT NOT NULL DEFAULT 'mandatory'");
+    visa_content_db_add_column_if_missing($pdo, 'visa_documents', 'copy_requirement', 'TEXT');
+    visa_content_db_add_column_if_missing($pdo, 'visa_documents', 'number_of_copies', 'INTEGER');
 
     $pdo->exec("CREATE TABLE IF NOT EXISTS visa_process_steps (
         id INTEGER PRIMARY KEY AUTOINCREMENT,

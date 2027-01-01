@@ -63,6 +63,25 @@ $requirementLevelNote = [
     'recommended' => 'Recommended to strengthen your application; not strictly mandatory.',
 ];
 
+/* Original/Copy + copy-count label -- real per-document data only;
+   returns null (no second badge) when it hasn't been researched yet. */
+function visa_pdf_copy_requirement_label(array $doc): ?string
+{
+    $copyReq = $doc['copy_requirement'] ?? null;
+    $count = $doc['number_of_copies'] ?? null;
+    if ($copyReq === null && $count === null) {
+        return null;
+    }
+    if ($copyReq === 'original') {
+        return 'Original';
+    }
+    $count = (int) $count;
+    if ($count > 0) {
+        return $count . ' ' . ($count === 1 ? 'Copy' : 'Copies');
+    }
+    return $copyReq === 'copy' ? 'Copy' : null;
+}
+
 $feesStmt = $pdo->prepare('SELECT * FROM visa_fees WHERE country_visa_page_id = ? ORDER BY sort_order');
 $feesStmt->execute([$page['id']]);
 $fees = $feesStmt->fetchAll(PDO::FETCH_ASSOC);
@@ -496,6 +515,12 @@ if ($allDocs) {
             [$bg, $fg] = $badgeColors[$level] ?? $badgeColors['mandatory'];
             $badgeW = $pdf->GetStringWidth(strtoupper($levelLabel)) + 8;
             $pdf->Pill(VisaChecklistPdf::MARGIN + VisaChecklistPdf::CONTENT_W - $badgeW - 4, $cardY + 2.5, strtoupper($levelLabel), $bg, $fg);
+
+            $copyLabel = visa_pdf_copy_requirement_label($doc);
+            if ($copyLabel !== null) {
+                $copyBadgeW = $pdf->GetStringWidth(strtoupper($copyLabel)) + 8;
+                $pdf->Pill(VisaChecklistPdf::MARGIN + VisaChecklistPdf::CONTENT_W - $badgeW - $copyBadgeW - 8, $cardY + 2.5, strtoupper($copyLabel), [255, 248, 230], [138, 101, 30]);
+            }
 
             // Document title
             $pdf->SetFont('Arial', 'B', 9.5);
