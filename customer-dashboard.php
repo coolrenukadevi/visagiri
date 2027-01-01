@@ -13,6 +13,7 @@
  */
 require_once __DIR__ . '/includes/enquiry-db.php';
 require_once __DIR__ . '/includes/customer-checklists-db.php';
+require_once __DIR__ . '/includes/customer-saved-countries-db.php';
 
 $CP_PAGE_TITLE = 'Dashboard';
 $CP_ACTIVE_NAV = 'dashboard';
@@ -29,7 +30,12 @@ $applicationCountStmt = $pdo->prepare("SELECT COUNT(*) FROM enquiries WHERE cust
 $applicationCountStmt->execute(array_merge([$customerId], CRM_APPLICATION_STAGE_STATUSES));
 $applicationCount = (int) $applicationCountStmt->fetchColumn();
 
+// These two calls run their own tables' migrations (requiring the file
+// above only defines the functions) before anything queries them.
+customer_checklist_db();
+customer_saved_countries_db();
 $checklistCount = count(customer_checklist_list($pdo, $customerId));
+$savedCountryCount = count(customer_saved_countries_list($pdo, $customerId));
 
 $recentEnquiriesStmt = $pdo->prepare('SELECT * FROM enquiries WHERE customer_id = ? ORDER BY created_at DESC LIMIT 5');
 $recentEnquiriesStmt->execute([$customerId]);
@@ -75,10 +81,10 @@ function cp_format_date(string $iso): string
         <div class="cp-summary-icon"><i class="fa-solid fa-clipboard-check"></i></div>
         <div><div class="cp-summary-count"><?php echo $checklistCount; ?></div><div class="cp-summary-label">Visa Checklists</div></div>
     </a>
-    <div class="cp-summary-card is-soon" title="This module is being built next">
+    <a href="customer-saved-countries.php" class="cp-summary-card">
         <div class="cp-summary-icon"><i class="fa-solid fa-bookmark"></i></div>
-        <div><div class="cp-summary-count">&mdash;</div><div class="cp-summary-label">Saved Countries <span style="opacity:.7;">(Soon)</span></div></div>
-    </div>
+        <div><div class="cp-summary-count"><?php echo $savedCountryCount; ?></div><div class="cp-summary-label">Saved Countries</div></div>
+    </a>
 </div>
 
 <div class="cp-card">
@@ -86,7 +92,7 @@ function cp_format_date(string $iso): string
     <div class="cp-quick-actions">
         <a href="contact" class="cp-quick-action"><i class="fa-solid fa-circle-plus"></i><strong>New Enquiry</strong><small>Get visa assistance</small></a>
         <a href="track-application" class="cp-quick-action"><i class="fa-solid fa-magnifying-glass"></i><strong>Track Application</strong><small>Check current status</small></a>
-        <a href="customer-enquiries.php" class="cp-quick-action"><i class="fa-solid fa-cloud-arrow-up"></i><strong>Upload Documents</strong><small>Submit your files</small></a>
+        <a href="customer-documents.php" class="cp-quick-action"><i class="fa-solid fa-cloud-arrow-up"></i><strong>Upload Documents</strong><small>Submit your files</small></a>
         <a href="customer-checklists.php" class="cp-quick-action"><i class="fa-solid fa-clipboard-check"></i><strong>Create Checklist</strong><small>Track your documents</small></a>
     </div>
 </div>

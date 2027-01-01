@@ -16,6 +16,11 @@ require_once __DIR__ . '/includes/customer-portal-top.php';
 
 $customerId = (int) $cpCustomer['id'];
 
+// Re-assigns $pdo to the same underlying connection, but this call is
+// what actually runs the customer_checklists/customer_checklist_item_status
+// migration -- requiring the file above only defines the functions.
+$pdo = customer_checklist_db();
+
 $checklists = customer_checklist_list($pdo, $customerId);
 $progressByChecklist = [];
 foreach ($checklists as $cl) {
