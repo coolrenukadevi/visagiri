@@ -27,7 +27,7 @@ include __DIR__ . '/includes/header-home.php';
                         <p>Find the correct checklist for your application.</p>
                     </div>
                     <form id="visa-search-form" autocomplete="off">
-                        <div class="hr-ss-step is-open" data-step="nationality">
+                        <div class="hr-ss-step" data-step="nationality">
                             <button type="button" class="hr-ss-trigger">
                                 <span class="hr-ss-badge">01</span>
                                 <span class="hr-ss-info"><strong>Passport Nationality</strong><small id="vsw-nationality-summary">India</small></span>

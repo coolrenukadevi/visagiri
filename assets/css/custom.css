@@ -7635,6 +7635,149 @@ table.pp-table tr:hover td { background: var(--bg); }
     }
 }
 
+/* ---------------------------------------------------------------------
+   Capsule layout for the smart search widget on wide screens -- restores
+   the approved horizontal "curved pill" presentation (gold border, a
+   burgundy intro segment on the left, each field as its own compact
+   dropdown trigger, submit button inline) while keeping the phone/small
+   -tablet layout above exactly as the vertical accordion it already is.
+   Deliberately additive/overriding rather than a rewrite of the rules
+   above: every control here is the same #id/.class the search JS
+   (assets/js/custom.js) already queries for autocomplete, step-opening
+   and submit handling, so none of that logic needed to change -- only
+   how .hr-ss-step's open/closed state is *drawn* (an anchored popover
+   instead of an in-flow block) and how the steps are arranged (a row
+   instead of a stack). The Application Authority step has no real input
+   of its own (it is a read-only preview, populated once destination +
+   category are chosen) and isn't part of the approved capsule reference,
+   so it's hidden here -- its result still shows in the results panel
+   after submit; the element stays in the DOM so the JS that updates it
+   keeps working. */
+@media (min-width: 1280px) {
+    .hr-smart-search {
+        max-width: none;
+        width: 100%;
+        display: flex;
+        align-items: stretch;
+        border-radius: 999px;
+        border: 2px solid var(--brand-gold);
+        box-shadow: 0 20px 50px rgba(16, 24, 40, 0.18);
+        overflow: visible;
+    }
+    .hr-ss-head {
+        flex: none;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 2px;
+        background: var(--theme);
+        color: var(--white);
+        border-radius: 999px;
+        padding: 14px 22px;
+        margin: 4px;
+    }
+    .hr-ss-head h3 {
+        color: var(--white);
+        font-size: 14.5px;
+        white-space: nowrap;
+    }
+    .hr-ss-head p {
+        color: rgba(255, 255, 255, 0.78);
+        font-size: 11.5px;
+        white-space: nowrap;
+    }
+    #visa-search-form {
+        flex: 1;
+        display: flex;
+        align-items: stretch;
+        min-width: 0;
+    }
+    .hr-ss-step {
+        position: relative;
+        flex: 1;
+        min-width: 0;
+        border-top: none;
+        display: flex;
+    }
+    .hr-ss-step:not(:first-child)::before {
+        content: '';
+        align-self: center;
+        width: 1px;
+        height: 60%;
+        background: var(--border);
+    }
+    .hr-ss-step[data-step="authority"] {
+        display: none;
+    }
+    .hr-ss-trigger {
+        padding: 10px 14px;
+        gap: 8px;
+        width: 100%;
+    }
+    .hr-ss-badge {
+        display: none;
+    }
+    .hr-ss-trigger > i.fa-chevron-down {
+        font-size: 10px;
+        margin-left: auto;
+    }
+    .hr-ss-info strong {
+        font-size: 10.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.01em;
+        color: var(--text);
+        font-weight: 700;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 100%;
+        display: block;
+    }
+    .hr-ss-info small {
+        font-size: 13.5px;
+        font-weight: 700;
+        color: var(--header);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 100%;
+        display: block;
+    }
+    .hr-ss-body {
+        display: block;
+        visibility: hidden;
+        opacity: 0;
+        pointer-events: none;
+        position: absolute;
+        top: calc(100% + 14px);
+        left: 0;
+        width: max(100%, 280px);
+        max-height: 340px;
+        overflow: auto;
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        box-shadow: 0 20px 45px rgba(16, 24, 40, 0.2);
+        padding: 16px;
+        z-index: 30;
+        transition: opacity 0.15s ease;
+    }
+    .hr-ss-step.is-open .hr-ss-body {
+        visibility: visible;
+        opacity: 1;
+        pointer-events: auto;
+    }
+    .hr-ss-submit {
+        flex: none;
+        width: auto;
+        align-self: center;
+        border-radius: 999px;
+        padding: 14px 28px;
+        margin: 4px 4px 4px 0;
+        white-space: nowrap;
+    }
+}
+
 /* Stat strip below the search bar */
 .hr-hero-v2-stats {
     position: relative;
