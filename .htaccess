@@ -3,6 +3,13 @@ Options -MultiViews
 RewriteEngine On
 RewriteBase /
 
+# Canonical host (architecture audit Phase 6): www.visaagency.in -> visaagency.in,
+# matching the non-www host every canonical tag and sitemap URL already uses
+# (see includes/head-meta.php). This must run before every other rule in this
+# file so a www visit is redirected first, not served then duplicated.
+RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+RewriteRule ^(.*)$ https://%1/$1 [R=301,L]
+
 # Security headers (architecture audit Phase 2). Wrapped in <IfModule> —
 # same reasoning as the GET-blocking rule for the POST-only endpoints
 # further down this file: an unsupported directive in .htaccess causes a

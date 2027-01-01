@@ -10,6 +10,7 @@ header('Content-Type: application/json');
 
 require_once __DIR__ . '/includes/enquiry-db.php';
 require_once __DIR__ . '/includes/public-csrf.php';
+require_once __DIR__ . '/includes/rate-limit.php';
 
 function enquiry_fail(string $message, array $fieldErrors = [], int $code = 422): void
 {
@@ -20,6 +21,10 @@ function enquiry_fail(string $message, array $fieldErrors = [], int $code = 422)
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     enquiry_fail('Method not allowed.', [], 405);
+}
+
+if (!rate_limit_allow(enquiry_db(), 'enquiry-handler')) {
+    enquiry_fail('Too many requests. Please wait a moment and try again.', [], 429);
 }
 
 if (!public_csrf_valid()) {

@@ -14,6 +14,7 @@ header('Content-Type: application/json');
 require_once __DIR__ . '/includes/enquiry-db.php';
 require_once __DIR__ . '/includes/quick-enquiry-config.php';
 require_once __DIR__ . '/includes/public-csrf.php';
+require_once __DIR__ . '/includes/rate-limit.php';
 
 function qe_fail(string $message, array $fieldErrors = [], int $code = 422): void
 {
@@ -24,6 +25,10 @@ function qe_fail(string $message, array $fieldErrors = [], int $code = 422): voi
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     qe_fail('Method not allowed.', [], 405);
+}
+
+if (!rate_limit_allow(enquiry_db(), 'quick-enquiry-handler')) {
+    qe_fail('Too many requests. Please wait a moment and try again.', [], 429);
 }
 
 if (!public_csrf_valid()) {
