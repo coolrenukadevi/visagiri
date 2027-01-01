@@ -1,4 +1,7 @@
-<?php require_once __DIR__ . '/countries-data.php'; ?>
+<?php
+require_once __DIR__ . '/countries-data.php';
+require_once __DIR__ . '/public-csrf.php';
+?>
 <div class="enquiry-modal" id="enquiryModal" role="dialog" aria-modal="true" aria-labelledby="enquiryModalTitle" hidden>
     <div class="enquiry-modal-backdrop" data-enquiry-close></div>
     <div class="enquiry-modal-dialog">
@@ -19,6 +22,7 @@
                     <input type="text" id="enquiryWebsite" name="website" tabindex="-1" autocomplete="off">
                 </div>
 
+                <?php echo public_csrf_field(); ?>
                 <input type="hidden" name="submission_token" id="enquirySubmissionToken">
                 <input type="hidden" name="source_url" id="enquirySourceUrl">
                 <input type="hidden" name="utm_source" id="enquiryUtmSource">

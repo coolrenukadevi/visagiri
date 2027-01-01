@@ -13,6 +13,7 @@ header('Content-Type: application/json');
 
 require_once __DIR__ . '/includes/enquiry-db.php';
 require_once __DIR__ . '/includes/quick-enquiry-config.php';
+require_once __DIR__ . '/includes/public-csrf.php';
 
 function qe_fail(string $message, array $fieldErrors = [], int $code = 422): void
 {
@@ -23,6 +24,10 @@ function qe_fail(string $message, array $fieldErrors = [], int $code = 422): voi
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     qe_fail('Method not allowed.', [], 405);
+}
+
+if (!public_csrf_valid()) {
+    qe_fail('Security check failed. Please refresh the page and try again.', [], 403);
 }
 
 // Honeypot: real visitors never fill this hidden field.
