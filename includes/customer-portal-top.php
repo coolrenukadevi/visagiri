@@ -49,7 +49,7 @@ $cpNavItems = [
     ['key' => 'saved', 'label' => 'Saved Countries', 'icon' => 'bookmark', 'href' => 'customer-saved-countries.php'],
     ['key' => 'notifications', 'label' => 'Notifications', 'icon' => 'bell', 'href' => 'customer-notifications.php'],
     ['key' => 'profile', 'label' => 'My Profile', 'icon' => 'user', 'href' => 'customer-profile.php'],
-    ['key' => 'support', 'label' => 'Support', 'icon' => 'headset', 'soon' => true],
+    ['key' => 'support', 'label' => 'Support', 'icon' => 'headset', 'href' => 'customer-support.php'],
 ];
 ?>
 <!doctype html>
