@@ -162,16 +162,21 @@ function customer_lookup_token(PDO $pdo, string $rawToken, string $purpose): arr
     if (!$token) {
         return ['ok' => false, 'reason' => 'invalid'];
     }
-    if ($token['used_at'] !== null) {
-        return ['ok' => false, 'reason' => 'used'];
-    }
-    if (strtotime($token['expires_at']) < time()) {
-        return ['ok' => false, 'reason' => 'expired'];
-    }
 
+    // Attached even on a failing lookup (used/expired) so the caller can
+    // still offer "resend a fresh link to this account" without the
+    // visitor having to re-enter their email -- only a token that was
+    // never found at all ('invalid') has no customer to attach.
     $customer = customer_find_by_id($pdo, (int) $token['customer_id']);
     if (!$customer) {
         return ['ok' => false, 'reason' => 'invalid'];
+    }
+
+    if ($token['used_at'] !== null) {
+        return ['ok' => false, 'reason' => 'used', 'customer' => $customer];
+    }
+    if (strtotime($token['expires_at']) < time()) {
+        return ['ok' => false, 'reason' => 'expired', 'customer' => $customer];
     }
 
     return ['ok' => true, 'token' => $token, 'customer' => $customer];
