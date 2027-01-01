@@ -225,7 +225,19 @@ crm_log_activity($pdo, $enquiryId, 'Website', 'created this enquiry', 'Submitted
 crm_log_status_change($pdo, $enquiryId, null, 'New Enquiry', 'Website', 'Your enquiry has been received and registered with our visa management team.');
 crm_notify($pdo, null, 'new_enquiry', "New enquiry $enquiryRef created for $fullName.", $enquiryId);
 
-crm_send_applicant_email(
+// Both sends go through mail() (see crm_send_applicant_email() /
+// crm_send_staff_email() in includes/enquiry-db.php), which only
+// confirms local hand-off to the server's mail transport, not final
+// delivery -- and previously their bool result was discarded here,
+// so a failure left no trace anywhere (the enquiry itself still saved
+// correctly, since that happens before this point, which is exactly
+// why "it's in the dashboard but the email never arrived" could
+// happen with nothing to diagnose it from). Logged to the enquiry's
+// own activity trail -- already visible to staff on every enquiry's
+// admin page, no new UI needed -- mirroring the customer_email_sent/
+// customer_email_failed pattern already used in the Forex module
+// (see forex_notify_customer() in includes/forex-db.php).
+$applicantEmailSent = crm_send_applicant_email(
     $email,
     "Your Visa Enquiry is Registered — $trackingCode",
     "Dear $fullName,\n\n" .
@@ -238,8 +250,16 @@ crm_send_applicant_email(
     "Our team will contact you shortly with the next steps.\n\n" .
     "Regards,\nVisaAgency.in"
 );
+crm_log_activity(
+    $pdo, $enquiryId, 'System',
+    'customer_email_' . ($applicantEmailSent ? 'sent' : 'failed'),
+    $applicantEmailSent ? "Confirmation email sent to $email." : "Could not send confirmation email to $email (mail() returned false)."
+);
+if (!$applicantEmailSent) {
+    error_log("enquiry-handler.php: mail() failed sending applicant confirmation for $enquiryRef to $email");
+}
 
-crm_send_staff_email(
+$staffEmailSent = crm_send_staff_email(
     "New Enquiry Received — $enquiryRef",
     "A new customer enquiry has been submitted on VisaAgency.in.\n\n" .
     "Enquiry Ref: $enquiryRef\n" .
@@ -258,6 +278,14 @@ crm_send_staff_email(
     "Message:\n" . ($message !== '' ? $message : '(none)') . "\n\n" .
     "View in CRM: " . (($_SERVER['HTTPS'] ?? '') === 'on' ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'visaagency.in') . "/admin/enquiry.php?ref=$enquiryRef"
 );
+crm_log_activity(
+    $pdo, $enquiryId, 'System',
+    'staff_email_' . ($staffEmailSent ? 'sent' : 'failed'),
+    $staffEmailSent ? 'Internal notification email sent to ' . CRM_STAFF_FORWARD_EMAIL . '.' : 'Could not send internal notification email to ' . CRM_STAFF_FORWARD_EMAIL . ' (mail() returned false).'
+);
+if (!$staffEmailSent) {
+    error_log("enquiry-handler.php: mail() failed sending staff notification for $enquiryRef to " . CRM_STAFF_FORWARD_EMAIL);
+}
 
 // ---- Document uploads (best-effort: the enquiry itself is already saved) ----
 $allowedExt = ['pdf', 'jpg', 'jpeg', 'png'];

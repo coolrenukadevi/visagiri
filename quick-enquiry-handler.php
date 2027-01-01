@@ -235,7 +235,11 @@ if ($assignment) {
 }
 crm_notify($pdo, null, 'new_enquiry', "New enquiry $enquiryRef created for $fullName via Get Assistance ({$svc['label']}).", $enquiryId);
 
-crm_send_applicant_email(
+// Same visibility fix as enquiry-handler.php: capture and log each
+// send's real result instead of discarding it, so a mail() failure
+// shows up on the enquiry's own activity trail instead of vanishing
+// silently (see that file for the full reasoning).
+$applicantEmailSent = crm_send_applicant_email(
     $email,
     "Your Enquiry is Registered — $trackingCode",
     "Dear $fullName,\n\nThank you for reaching out to VisaAgency.in. Your enquiry has been successfully registered with our team.\n\n" .
@@ -244,8 +248,16 @@ crm_send_applicant_email(
     (($_SERVER['HTTPS'] ?? '') === 'on' ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'visaagency.in') . "/track-application\n\n" .
     "Our team will review your request and contact you shortly.\n\nRegards,\nVisaAgency.in"
 );
+crm_log_activity(
+    $pdo, $enquiryId, 'System',
+    'customer_email_' . ($applicantEmailSent ? 'sent' : 'failed'),
+    $applicantEmailSent ? "Confirmation email sent to $email." : "Could not send confirmation email to $email (mail() returned false)."
+);
+if (!$applicantEmailSent) {
+    error_log("quick-enquiry-handler.php: mail() failed sending applicant confirmation for $enquiryRef to $email");
+}
 
-crm_send_staff_email(
+$staffEmailSent = crm_send_staff_email(
     "New Enquiry Received — $enquiryRef",
     "A new enquiry was submitted via the Get Assistance dialogue on VisaAgency.in.\n\n" .
     "Enquiry Ref: $enquiryRef\nName: $fullName\nEmail: $email\nMobile: +91$mobile\nWhatsApp: $whatsappFull\n\n" .
@@ -254,6 +266,14 @@ crm_send_staff_email(
     "Details:\n" . ($message !== '' ? $message : '(none)') . "\n\n" .
     "View in CRM: " . (($_SERVER['HTTPS'] ?? '') === 'on' ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'visaagency.in') . "/admin/enquiry.php?ref=$enquiryRef"
 );
+crm_log_activity(
+    $pdo, $enquiryId, 'System',
+    'staff_email_' . ($staffEmailSent ? 'sent' : 'failed'),
+    $staffEmailSent ? 'Internal notification email sent to ' . CRM_STAFF_FORWARD_EMAIL . '.' : 'Could not send internal notification email to ' . CRM_STAFF_FORWARD_EMAIL . ' (mail() returned false).'
+);
+if (!$staffEmailSent) {
+    error_log("quick-enquiry-handler.php: mail() failed sending staff notification for $enquiryRef to " . CRM_STAFF_FORWARD_EMAIL);
+}
 
 echo json_encode([
     'success' => true,
