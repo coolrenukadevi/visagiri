@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/enquiry-db.php';
-$pdo = enquiry_db();
+require_once __DIR__ . '/includes/visa-content-db.php';
+$pdo = visa_content_db();
 
 $page_title = "Track Your Visa Application &ndash; Visa Agency";
 $page_description = "Enter your Tracking Code, Passport Number and registered Mobile Number or Email Address to securely check your visa application status.";
@@ -64,6 +65,26 @@ if ($enquiry) {
     $labels = crm_timeline_labels();
     $isCancelled = $enquiry['status'] === 'Cancelled';
     $paymentStatus = crm_payment_status($enquiry);
+
+    // Architecture audit Phase 8: let an applicant re-download their own
+    // document checklist from the tracking dashboard, reusing the same
+    // visa-checklist-pdf.php every country/category page already links
+    // to -- no new PDF logic. destination_country/visa_type on the
+    // enquiry are free-text names typed into the enquiry form, not
+    // slugs, so this only offers the link when they resolve to a real,
+    // published country_visa_pages row; otherwise it's simply not shown
+    // rather than linking to a guessed or broken URL.
+    $checklistUrl = null;
+    $slugStmt = $pdo->prepare("SELECT c.slug AS country_slug, vc.slug AS category_slug
+        FROM country_visa_pages cvp
+        JOIN countries c ON c.id = cvp.country_id
+        JOIN visa_categories vc ON vc.id = cvp.visa_category_id
+        WHERE LOWER(c.name) = LOWER(?) AND LOWER(vc.name) = LOWER(?) AND cvp.status = 'published'");
+    $slugStmt->execute([$enquiry['destination_country'], $enquiry['visa_type']]);
+    $slugRow = $slugStmt->fetch(PDO::FETCH_ASSOC);
+    if ($slugRow) {
+        $checklistUrl = 'visa-checklist-pdf?country=' . urlencode($slugRow['country_slug']) . '&amp;category=' . urlencode($slugRow['category_slug']);
+    }
 }
 
 include __DIR__ . '/includes/header.php';
@@ -169,6 +190,9 @@ include __DIR__ . '/includes/header.php';
                     <div class="track-docs-card">
                         <h3>Documents</h3>
                         <p><?php echo (int) ($docStats['verified'] ?? 0); ?> of <?php echo (int) ($docStats['total'] ?? 0); ?> documents verified.</p>
+                        <?php if ($checklistUrl): ?>
+                        <a href="<?php echo $checklistUrl; ?>" class="theme-btn style-2" target="_blank" rel="noopener"><i class="fa-solid fa-file-pdf"></i> Download Document Checklist (PDF)</a>
+                        <?php endif; ?>
                     </div>
 
                     <div class="track-actions">
