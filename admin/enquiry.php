@@ -5,6 +5,7 @@ admin_require_login();
 require_once __DIR__ . '/../includes/countries-data.php';
 require_once __DIR__ . '/../includes/email/email-components.php';
 require_once __DIR__ . '/../includes/email/status-update-notification.php';
+require_once __DIR__ . '/../includes/email/payment-receipt.php';
 
 $pdo = enquiry_db();
 $ref = trim($_GET['ref'] ?? '');
@@ -154,6 +155,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $pdo->prepare('UPDATE enquiries SET paid_amount = ?, updated_at = ? WHERE id = ?')->execute([$newPaid, gmdate('c'), $enquiry['id']]);
             crm_log_activity($pdo, $enquiry['id'], admin_name(), 'recorded a payment', "₹" . number_format($amount, 2) . ($method ? " via $method" : ''));
             crm_notify($pdo, null, 'payment', "Payment of ₹" . number_format($amount, 2) . " recorded for {$enquiry['enquiry_ref']}.", $enquiry['id']);
+
+            // No customer-facing email existed for this before -- only the
+            // internal crm_notify() above. This is an additive send, not a
+            // redesign of an existing one.
+            if (filter_var($enquiry['email'], FILTER_VALIDATE_EMAIL)) {
+                $balanceInfo = crm_payment_status(array_merge($enquiry, ['paid_amount' => $newPaid]));
+                $receiptEmail = render_payment_receipt_email([
+                    'customer_name' => $enquiry['full_name'],
+                    'reference_number' => $enquiry['enquiry_ref'],
+                    'tracking_code' => $enquiry['tracking_code'],
+                    'service_name' => $enquiry['service_required'],
+                    'payment_amount' => $amount,
+                    'payment_method' => $method,
+                    'payment_reference' => $reference,
+                    'payment_date' => date('j F Y', strtotime($payDate) ?: time()),
+                    'total_paid' => $newPaid,
+                    'balance_due' => $balanceInfo['balance'],
+                ]);
+                global $site_email;
+                $receiptSent = email_send_multipart($enquiry['email'], $receiptEmail['subject'], $receiptEmail['html'], $receiptEmail['text'], $site_email);
+                crm_log_activity(
+                    $pdo, $enquiry['id'], 'System',
+                    'customer_email_' . ($receiptSent ? 'sent' : 'failed'),
+                    $receiptSent ? "Payment receipt emailed to {$enquiry['email']}." : "Could not send payment receipt to {$enquiry['email']} (mail() returned false)."
+                );
+            }
         }
 
     } elseif ($action === 'update_application') {
