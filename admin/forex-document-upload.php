@@ -46,8 +46,7 @@ if ($file['size'] > $maxBytes) {
     exit;
 }
 $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
-$finfo = new finfo(FILEINFO_MIME_TYPE);
-$mime = $finfo->file($file['tmp_name']) ?: '';
+$mime = crm_detect_mime_type($file['tmp_name']);
 if (!in_array($ext, $allowedExt, true) || !in_array($mime, $allowedMime, true)) {
     header('Location: forex-request.php?ref=' . urlencode($request['forex_ref']) . '&upload_error=type');
     exit;

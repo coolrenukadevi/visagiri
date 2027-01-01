@@ -677,8 +677,7 @@ function b2b_save_uploaded_document(PDO $pdo, array $partner, string $docType, a
         'doc' => ['application/msword'],
         'docx' => ['application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/zip'],
     ];
-    $finfo = new finfo(FILEINFO_MIME_TYPE);
-    $detectedMime = $finfo->file($tmpPath);
+    $detectedMime = crm_detect_mime_type($tmpPath);
     $expectedMimes = $mimeAllowlist[$ext] ?? [];
     if (!in_array($detectedMime, $expectedMimes, true)) {
         return ['success' => false, 'code' => 422, 'message' => 'The file content does not match its extension. Please upload a genuine ' . strtoupper($ext) . ' file.'];

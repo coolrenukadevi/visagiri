@@ -561,3 +561,58 @@ function crm_payment_status(array $enquiry): array
 
     return ['label' => $label, 'class' => 'payment-' . strtolower(str_replace(' ', '-', $label)), 'balance' => $balance];
 }
+
+/**
+ * Sniff an uploaded file's real MIME type for the document-upload checks
+ * across enquiries/B2B/Forex. Prefers finfo (most accurate) but falls back
+ * to reading the file's own magic-byte signature when the fileinfo
+ * extension isn't available -- confirmed missing on the production host
+ * (error_log: "Uncaught Error: Class "finfo" not found" in enquiry-handler.php
+ * and includes/b2b-db.php), which previously made every document upload on
+ * those two code paths fatal the whole request instead of just rejecting
+ * the file. Covers exactly the file types these upload flows already
+ * allow (PDF, JPEG, PNG, and the zip container a modern .docx also is).
+ */
+function crm_detect_mime_type(string $tmpPath): string
+{
+    if (!is_file($tmpPath)) {
+        return '';
+    }
+
+    if (class_exists('finfo')) {
+        $finfo = new finfo(FILEINFO_MIME_TYPE);
+        $mime = $finfo->file($tmpPath);
+        if ($mime) {
+            return $mime;
+        }
+    }
+
+    $handle = @fopen($tmpPath, 'rb');
+    if (!$handle) {
+        return '';
+    }
+    $bytes = fread($handle, 8);
+    fclose($handle);
+    if ($bytes === false || $bytes === '') {
+        return '';
+    }
+
+    if (substr($bytes, 0, 4) === '%PDF') {
+        return 'application/pdf';
+    }
+    if (substr($bytes, 0, 3) === "\xFF\xD8\xFF") {
+        return 'image/jpeg';
+    }
+    if (substr($bytes, 0, 8) === "\x89PNG\r\n\x1a\n") {
+        return 'image/png';
+    }
+    if (substr($bytes, 0, 4) === "PK\x03\x04") {
+        return 'application/zip';
+    }
+    if (substr($bytes, 0, 8) === "\xD0\xCF\x11\xE0\xA1\xB1\x1A\xE1") {
+        // Legacy OLE/Compound File Binary signature -- covers the older
+        // .doc format (b2b-db.php's 'doc' => ['application/msword']).
+        return 'application/msword';
+    }
+    return '';
+}

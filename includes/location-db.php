@@ -125,6 +125,19 @@ function location_seed_all(PDO $pdo): void
         location_seed_states_def_phase4()
     );
 
+    // This runs on every request that calls location_db() (the static
+    // $migrated guard above only survives one request, not across them),
+    // always re-syncing every state/city/FAQ rather than skipping ones
+    // already up to date -- so under concurrent traffic, each request was
+    // acquiring and releasing SQLite's write lock for every single one of
+    // the (many dozens of) individual INSERT/UPDATE/DELETE statements
+    // below. One request's statement landing between another's was
+    // producing "database is locked" fatals in production (see
+    // error_log), despite the busy_timeout already set in enquiry_db().
+    // Wrapping the whole sync in one transaction, matching the pattern
+    // already established in visa_content_db()'s own seeding, collapses
+    // that to a single lock acquisition per request.
+    $pdo->beginTransaction();
     foreach ($allStateDefs as $stateDef) {
         $stmt = $pdo->prepare('SELECT id FROM states WHERE slug = ?');
         $stmt->execute([$stateDef['slug']]);
@@ -216,5 +229,8 @@ function location_seed_all(PDO $pdo): void
                     ->execute([$stateId, $cityId, $faq['q'], $faq['a'], $i]);
             }
         }
+    }
+    if ($pdo->inTransaction()) {
+        $pdo->commit();
     }
 }

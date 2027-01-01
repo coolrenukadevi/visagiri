@@ -821,8 +821,7 @@ function forex_save_uploaded_document(PDO $pdo, array $request, string $docType,
     if (!in_array($ext, $allowedExt, true)) {
         return ['success' => false, 'code' => 422, 'message' => 'Unsupported file type. Allowed: PDF, JPG, PNG.'];
     }
-    $finfo = new finfo(FILEINFO_MIME_TYPE);
-    $mime = $finfo->file($file['tmp_name']) ?: '';
+    $mime = crm_detect_mime_type($file['tmp_name']);
     if (!in_array($mime, $allowedMime, true)) {
         return ['success' => false, 'code' => 422, 'message' => 'The file content does not match its extension. Please upload a genuine file.'];
     }

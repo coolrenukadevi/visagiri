@@ -306,7 +306,6 @@ $targetDir = __DIR__ . '/uploads/enquiries/' . $enquiryRef;
 $docInsert = $pdo->prepare('INSERT INTO enquiry_documents
     (enquiry_id, category, original_filename, stored_filename, file_type, file_size, uploaded_at)
     VALUES (?, ?, ?, ?, ?, ?, ?)');
-$finfo = new finfo(FILEINFO_MIME_TYPE);
 
 foreach ($categories as $fieldName => $label) {
     if (empty($_FILES[$fieldName])) {
@@ -334,7 +333,7 @@ foreach ($categories as $fieldName => $label) {
             continue;
         }
         $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
-        $mime = $finfo->file($tmpPath) ?: '';
+        $mime = crm_detect_mime_type($tmpPath);
         if (!in_array($ext, $allowedExt, true) || !in_array($mime, $allowedMime, true)) {
             $uploadWarnings[] = "$label: \"$name\" is not a supported file type and was skipped.";
             continue;

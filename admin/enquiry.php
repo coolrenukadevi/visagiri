@@ -144,8 +144,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $allowedMime = ['application/pdf', 'image/jpeg', 'image/png'];
             $name = $_FILES['document']['name'];
             $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
-            $finfo = new finfo(FILEINFO_MIME_TYPE);
-            $mime = $finfo->file($_FILES['document']['tmp_name']) ?: '';
+            $mime = crm_detect_mime_type($_FILES['document']['tmp_name']);
             if (in_array($ext, $allowedExt, true) && in_array($mime, $allowedMime, true) && $_FILES['document']['size'] <= 5 * 1024 * 1024) {
                 $targetDir = __DIR__ . '/../uploads/enquiries/' . $enquiry['enquiry_ref'];
                 if (!is_dir($targetDir)) mkdir($targetDir, 0770, true);

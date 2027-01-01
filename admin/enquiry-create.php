@@ -119,7 +119,6 @@ $targetDir = __DIR__ . '/../uploads/enquiries/' . $enquiryRef;
 $docInsert = $pdo->prepare('INSERT INTO enquiry_documents
     (enquiry_id, category, original_filename, stored_filename, file_type, file_size, status, uploaded_at)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
-$finfo = new finfo(FILEINFO_MIME_TYPE);
 $docCount = 0;
 
 foreach ($_FILES as $fieldName => $fileGroup) {
@@ -135,7 +134,7 @@ foreach ($_FILES as $fieldName => $fileGroup) {
         if ($error === UPLOAD_ERR_NO_FILE || $error !== UPLOAD_ERR_OK) continue;
         if ($size > $maxBytes) continue;
         $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
-        $mime = $finfo->file($tmp) ?: '';
+        $mime = crm_detect_mime_type($tmp);
         if (!in_array($ext, $allowedExt, true) || !in_array($mime, $allowedMime, true)) continue;
         if (!is_dir($targetDir)) mkdir($targetDir, 0770, true);
         $stored = bin2hex(random_bytes(10)) . '.' . $ext;
