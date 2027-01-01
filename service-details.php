@@ -58,7 +58,7 @@ include __DIR__ . '/includes/header.php';
                                 We help applicants identify the right visa category, assist with documentation, and provide expert guidance to maximize the chances of a smooth application.
                             </p>
                             <div class="details-image">
-                                <img src="assets/img/inner-page/service-details/details-1.jpg" alt="img">
+                                <img src="assets/img/inner-page/service-details/details-1.jpg" alt="img" loading="lazy">
                             </div>
                             <h3 class="text">Service Overview</h3>
                             <p class="mt-3 mb-3">
@@ -101,14 +101,14 @@ include __DIR__ . '/includes/header.php';
                                 </div>
                                 <div class="col-lg-6">
                                     <div class="thumb">
-                                        <img src="assets/img/inner-page/service-details/details-2.jpg" alt="img">
+                                        <img src="assets/img/inner-page/service-details/details-2.jpg" alt="img" loading="lazy">
                                     </div>
                                 </div>
                             </div>
                             <div class="row mt-4 mt-xl-0 g-4">
                                 <div class="col-lg-6">
                                     <div class="thumb">
-                                        <img src="assets/img/inner-page/service-details/details-3.jpg" alt="img">
+                                        <img src="assets/img/inner-page/service-details/details-3.jpg" alt="img" loading="lazy">
                                     </div>
                                 </div>
                                 <div class="col-lg-6">

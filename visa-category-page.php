@@ -26,7 +26,7 @@ if (!preg_match('#^[a-z0-9-]+$#', $countrySlug) || !preg_match('#^[a-z0-9-]+$#',
 $pdo = visa_content_db();
 
 $stmt = $pdo->prepare("SELECT cvp.*, c.id AS c_id, c.name AS country_name, c.slug AS country_slug, c.flag AS country_flag,
-        vc.id AS vc_id, vc.name AS category_name, vc.slug AS category_slug
+        vc.id AS vc_id, vc.name AS category_name, vc.slug AS category_slug, vc.default_process_steps_json AS default_process_steps_json
     FROM country_visa_pages cvp
     JOIN countries c ON c.id = cvp.country_id
     JOIN visa_categories vc ON vc.id = cvp.visa_category_id

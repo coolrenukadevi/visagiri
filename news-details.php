@@ -54,7 +54,7 @@ include __DIR__ . '/includes/header.php';
                         <div class="col-lg-8 col-12">
                             <div class="news-details-post">
                                 <div class="news-details-image">
-                                    <img src="assets/img/inner-page/news-details/details-1.jpg" alt="img">
+                                    <img src="assets/img/inner-page/news-details/details-1.jpg" alt="img" loading="lazy">
                                 </div>
                                 <div class="details-content">
                                     <ul class="news-list">
@@ -90,12 +90,12 @@ include __DIR__ . '/includes/header.php';
                                     <div class="row g-4">
                                         <div class="col-lg-6">
                                              <div class="thumb">
-                                                <img src="assets/img/inner-page/news-details/details-2.jpg" alt="img">
+                                                <img src="assets/img/inner-page/news-details/details-2.jpg" alt="img" loading="lazy">
                                             </div>
                                         </div>
                                         <div class="col-lg-6">
                                              <div class="thumb">
-                                                <img src="assets/img/inner-page/news-details/details-3.jpg" alt="img">
+                                                <img src="assets/img/inner-page/news-details/details-3.jpg" alt="img" loading="lazy">
                                             </div>
                                         </div>
                                     </div>
@@ -134,7 +134,7 @@ include __DIR__ . '/includes/header.php';
                                         </div>
                                         <div class="news-single-comment d-flex gap-4 pt-4 pb-0">
                                             <div class="image">
-                                                <img src="assets/img/inner-page/news-details/comment-1.png" alt="image">
+                                                <img src="assets/img/inner-page/news-details/comment-1.png" alt="image" loading="lazy">
                                             </div>
                                             <div class="content">
                                                 <div class="head d-flex flex-wrap gap-2 align-items-center justify-content-between">
@@ -151,7 +151,7 @@ include __DIR__ . '/includes/header.php';
                                         </div>
                                         <div class="news-single-comment style-2 d-flex gap-4 pt-4 pb-0">
                                             <div class="image">
-                                                <img src="assets/img/inner-page/news-details/comment-2.png" alt="image">
+                                                <img src="assets/img/inner-page/news-details/comment-2.png" alt="image" loading="lazy">
                                             </div>
                                             <div class="content">
                                                 <div class="head d-flex flex-wrap gap-2 align-items-center justify-content-between">
@@ -168,7 +168,7 @@ include __DIR__ . '/includes/header.php';
                                         </div>
                                         <div class="news-single-comment d-flex gap-4 pt-4 pb-4">
                                             <div class="image">
-                                                <img src="assets/img/inner-page/news-details/comment-3.png" alt="image">
+                                                <img src="assets/img/inner-page/news-details/comment-3.png" alt="image" loading="lazy">
                                             </div>
                                             <div class="content">
                                                 <div class="head d-flex flex-wrap gap-2 align-items-center justify-content-between">
@@ -264,7 +264,7 @@ include __DIR__ . '/includes/header.php';
                                     <div class="recent-post-area">
                                         <div class="recent-items">
                                             <div class="recent-thumb">
-                                                <img src="assets/img/inner-page/news-details/post-1.jpg" alt="img">
+                                                <img src="assets/img/inner-page/news-details/post-1.jpg" alt="img" loading="lazy">
                                             </div>
                                             <div class="recent-content">
                                                 <h6>
@@ -281,7 +281,7 @@ include __DIR__ . '/includes/header.php';
                                         </div>
                                         <div class="recent-items">
                                             <div class="recent-thumb">
-                                              <img src="assets/img/inner-page/news-details/post-2.jpg" alt="img">
+                                              <img src="assets/img/inner-page/news-details/post-2.jpg" alt="img" loading="lazy">
                                             </div>
                                             <div class="recent-content">
                                                 <h6>
@@ -298,7 +298,7 @@ include __DIR__ . '/includes/header.php';
                                         </div>
                                         <div class="recent-items">
                                             <div class="recent-thumb">
-                                                <img src="assets/img/inner-page/news-details/post-3.jpg" alt="img">
+                                                <img src="assets/img/inner-page/news-details/post-3.jpg" alt="img" loading="lazy">
                                             </div>
                                             <div class="recent-content">
                                                 <h6>

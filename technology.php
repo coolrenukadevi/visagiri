@@ -38,7 +38,7 @@ include __DIR__ . '/includes/header.php';
                     </div>
                     <div class="col-lg-6">
                         <div class="thumb">
-                            <img src="assets/img/inner-page/service-details/details-2.jpg" alt="img" style="border-radius:20px;">
+                            <img src="assets/img/inner-page/service-details/details-2.jpg" alt="img" style="border-radius:20px;" loading="lazy">
                         </div>
                     </div>
                 </div>
