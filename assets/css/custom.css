@@ -8976,8 +8976,9 @@ img.cp-user-avatar { object-fit: cover; }
 .cp-two-col > div, .cp-detail-col > div { min-width: 0; }
 
 /* Split list/detail layout -- My Applications, My Enquiries */
-.cp-split-layout { display: grid; grid-template-columns: 360px 1fr; gap: 20px; align-items: start; }
-.cp-split-layout-docs { grid-template-columns: 1fr 300px; }
+.cp-split-layout { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 20px; align-items: start; }
+.cp-split-layout > * { min-width: 0; }
+.cp-split-layout-docs { grid-template-columns: minmax(0, 1fr) 300px; }
 .cp-split-list { display: flex; flex-direction: column; gap: 10px; max-height: calc(100vh - 260px); overflow-y: auto; padding-right: 4px; }
 .cp-split-list-item {
     display: block; text-decoration: none; color: inherit; background: #fff; border: 1px solid var(--border);
@@ -9024,7 +9025,7 @@ img.cp-user-avatar { object-fit: cover; }
 
 .cp-icon-btn.is-active { background: var(--theme); color: #fff; }
 
-.cp-split-layout-saved { grid-template-columns: 1fr 420px; }
+.cp-split-layout-saved { grid-template-columns: minmax(0, 1fr) 420px; }
 .cp-saved-country-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
 .cp-saved-country-grid.is-list { grid-template-columns: 1fr; }
 .cp-saved-country-card {
@@ -9042,7 +9043,7 @@ img.cp-user-avatar { object-fit: cover; }
 .cp-saved-country-card-body { padding: 12px 14px; }
 .cp-saved-country-card-title { font-weight: 700; font-size: 13.5px; color: var(--header); }
 
-.cp-split-layout-profile { grid-template-columns: 1fr 300px; align-items: start; }
+.cp-split-layout-profile { grid-template-columns: minmax(0, 1fr) 300px; align-items: start; }
 .cp-quick-link-row {
     display: flex; justify-content: space-between; align-items: center; padding: 9px 4px; text-decoration: none;
     color: var(--header); font-size: 12.5px; border-radius: 8px;
