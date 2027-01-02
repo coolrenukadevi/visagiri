@@ -1,0 +1,15 @@
+# Every file under uploads/ (enquiry documents, B2B documents, forex
+# documents) is meant to be served only through a gated PHP script that
+# checks ownership first -- admin/document.php, admin/b2b-document.php,
+# admin/forex-document.php, and the new customer-document-download.php --
+# never fetched directly by URL. Nothing in this codebase links to a raw
+# uploads/ path directly (confirmed by grep before adding this), so this
+# changes no existing behaviour; it only closes the gap where a guessed
+# or leaked direct URL could bypass every one of those ownership checks.
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order deny,allow
+    Deny from all
+</IfModule>

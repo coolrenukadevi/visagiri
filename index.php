@@ -1,615 +1,342 @@
 <?php
 $page_title = "Visa Agency &ndash; Trusted Visa Consultant in Patna, Ranchi, Raipur & Bhopal";
 $page_description = "Visa Agency is a Ministry of Tourism recognised visa consultancy offering fast, reliable and hassle-free visa solutions in Patna, Ranchi, Raipur and Bhopal.";
+require_once __DIR__ . '/includes/visa-content-db.php';
+$vswPdo = visa_content_db();
+$vswCountries = $vswPdo->query("SELECT name, slug, flag, iso2, iso3 FROM countries WHERE is_active = 1 ORDER BY popularity DESC, name ASC")->fetchAll(PDO::FETCH_ASSOC);
 include __DIR__ . '/includes/header-home.php';
 ?>
-        <!--Hero Section Start -->
-        <section class="hero-section hero-2 fix bg-cover" style="background-image: url(assets/img/home-2/hero/hero-bg.jpg);">
-            <div class="shape">
-                <img src="assets/img/home-2/hero/shape.png" alt="img">
+
+        <!-- ============ HERO ============ -->
+        <section class="hr-hero-v2">
+            <div class="hr-hero-v2-bg" style="background-image:url('assets/img/visaagency-hero.webp')"></div>
+            <div class="hr-hero-floaters" aria-hidden="true">
+                <div class="hr-float-card hr-float-1"><img src="assets/img/hero-floating/floating-1-map-compass.webp" alt="" loading="lazy" width="320" height="320"></div>
+                <div class="hr-float-card hr-float-2"><img src="assets/img/hero-floating/floating-2-passport-rug.webp" alt="" loading="lazy" width="320" height="320"></div>
+                <div class="hr-float-card hr-float-3"><img src="assets/img/hero-floating/floating-3-passport-cards.webp" alt="" loading="lazy" width="320" height="320"></div>
+                <div class="hr-float-card hr-float-4"><img src="assets/img/hero-floating/floating-4-visa-stamps.webp" alt="" loading="lazy" width="320" height="320"></div>
+                <div class="hr-float-card hr-float-5"><img src="assets/img/hero-floating/floating-5-flatlay-map.webp" alt="" loading="lazy" width="320" height="320"></div>
             </div>
-            <div class="container-fluid">
-                <div class="row g-4 align-items-center">
-                    <div class="col-lg-6 order-2 order-lg-1">
-                        <div class="hero-image">
-                            <img src="assets/img/home-2/hero/hero.png" alt="img">
-                        </div>
+            <div class="container">
+                <div class="hr-hero-v2-inner">
+                <p class="hr-eyebrow">Case Intake</p>
+                <h1>We don't simplify visas. <em>We handle them.</em></h1>
+                <p class="hr-hero-sub">One consultant owns your case from first document to final stamp &mdash; across 200+ countries, apostille &amp; attestation, and outward forex.</p>
+                <ul class="hr-hero-v2-checks">
+                    <li><i class="fa-solid fa-circle-check"></i> End-to-End Visa Assistance</li>
+                    <li><i class="fa-solid fa-circle-check"></i> Documentation &amp; Filing Support</li>
+                </ul>
+                </div>
+
+                <div class="hr-smart-search" id="visa-search">
+                    <div class="hr-ss-head">
+                        <h3><i class="fa-solid fa-magnifying-glass"></i> Smart Visa Requirements</h3>
+                        <p>Find the correct checklist for your application.</p>
                     </div>
-                    <div class="col-lg-6 order-1 order-lg-2">
-                        <div class="hero-content">
-                            <h6 class="wow fadeInUp" data-wow-delay=".3s">Global Education Simplified</h6>
-                            <h1 class="split-text-right split-text-in-right">
-                                Fast, Reliable & Hassle-Free Travel Visa Solutions
-                            </h1>
-                            <p>
-                                We simplify the entire travel visa process with expert guidance, quick processing, and personalized support. From application to approval, we ensure your journey is smooth and stress-free.
-                            </p>
-                            <div class="hero-button wow fadeInUp" data-wow-delay=".5s">
-                                <a href="country-details.php" class="theme-btn">
-                                Get Your Visa
-                                    <i class="fa-solid fa-arrow-right"></i>
-                                </a>
-                                <a href="contact.php" class="theme-btn style-2">
-                                    Free Consultation
-                                    <i class="fa-solid fa-arrow-right"></i>
-                                </a>
+                    <form id="visa-search-form" autocomplete="off">
+                        <div class="hr-ss-step" data-step="nationality">
+                            <button type="button" class="hr-ss-trigger">
+                                <span class="hr-ss-badge">01</span>
+                                <span class="hr-ss-info"><strong>Citizen</strong><small id="vsw-nationality-summary">India</small></span>
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </button>
+                            <div class="hr-ss-body">
+                                <div id="vsw-nationality-list" class="hr-ss-option-list">
+                                    <button type="button" class="is-active" data-value="india">India</button>
+                                    <button type="button" data-value="nepal">Nepal</button>
+                                    <button type="button" data-value="sri-lanka">Sri Lanka</button>
+                                </div>
+                                <select id="vsw-nationality" hidden aria-hidden="true" tabindex="-1">
+                                    <option value="india">India</option>
+                                    <option value="nepal">Nepal</option>
+                                    <option value="sri-lanka">Sri Lanka</option>
+                                </select>
                             </div>
                         </div>
+                        <div class="hr-ss-step" data-step="destination">
+                            <button type="button" class="hr-ss-trigger">
+                                <span class="hr-ss-badge">02</span>
+                                <span class="hr-ss-info"><strong>Country Applying for <span class="hr-req">*</span></strong><small id="vsw-country-summary">Required</small></span>
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </button>
+                            <div class="hr-ss-body">
+                                <div class="hr-ss-field-autocomplete vsw-field-autocomplete">
+                                    <input type="text" id="vsw-country-input" placeholder="Select Country">
+                                    <input type="hidden" id="vsw-country-slug" name="country_slug">
+                                    <div id="vsw-country-results" class="vsw-autocomplete-results" hidden></div>
+                                    <span class="vsw-field-error" id="vsw-country-error"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hr-ss-step" data-step="category">
+                            <button type="button" class="hr-ss-trigger">
+                                <span class="hr-ss-badge">03</span>
+                                <span class="hr-ss-info"><strong>Visa Category <span class="hr-req">*</span></strong><small id="vsw-purpose-summary"><?php echo htmlspecialchars(VISA_CATEGORY_DEFS[0]['name']); ?></small></span>
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </button>
+                            <div class="hr-ss-body">
+                                <div id="vsw-purpose-list" class="hr-ss-option-list">
+                                    <?php foreach (VISA_CATEGORY_DEFS as $i => $cat): ?>
+                                    <button type="button" class="<?php echo $i === 0 ? 'is-active' : ''; ?>" data-value="<?php echo htmlspecialchars($cat['slug']); ?>"><?php echo htmlspecialchars($cat['name']); ?></button>
+                                    <?php endforeach; ?>
+                                </div>
+                                <select id="vsw-purpose" hidden aria-hidden="true" tabindex="-1">
+                                    <?php foreach (VISA_CATEGORY_DEFS as $cat): ?>
+                                    <option value="<?php echo htmlspecialchars($cat['slug']); ?>"><?php echo htmlspecialchars($cat['name']); ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                                <span class="vsw-field-error" id="vsw-purpose-error"></span>
+                            </div>
+                        </div>
+                        <div class="hr-ss-step" data-step="authority">
+                            <button type="button" class="hr-ss-trigger">
+                                <span class="hr-ss-badge">04</span>
+                                <span class="hr-ss-info"><strong>Application Authority <span class="hr-req">*</span></strong><small id="vsw-authority-summary">Required</small></span>
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </button>
+                            <div class="hr-ss-body">
+                                <div id="vsw-authority-list" class="hr-ss-option-list">
+                                    <button type="button" data-value="delhi">Delhi</button>
+                                    <button type="button" data-value="mumbai">Mumbai</button>
+                                    <button type="button" data-value="kolkata">Kolkata</button>
+                                    <button type="button" data-value="hyderabad">Hyderabad</button>
+                                    <button type="button" data-value="chennai">Chennai</button>
+                                </div>
+                                <select id="vsw-authority" hidden aria-hidden="true" tabindex="-1">
+                                    <option value="">Select a city</option>
+                                    <option value="delhi">Delhi</option>
+                                    <option value="mumbai">Mumbai</option>
+                                    <option value="kolkata">Kolkata</option>
+                                    <option value="hyderabad">Hyderabad</option>
+                                    <option value="chennai">Chennai</option>
+                                </select>
+                                <span class="vsw-field-error" id="vsw-authority-error"></span>
+                            </div>
+                        </div>
+                        <button type="submit" class="hr-ss-submit"><i class="fa-solid fa-magnifying-glass"></i> Find Visa Requirements <i class="fa-solid fa-arrow-right"></i></button>
+                    </form>
+                    <script>window.VSW_COUNTRIES = <?php echo json_encode($vswCountries, JSON_UNESCAPED_SLASHES); ?>;</script>
+                </div>
+
+                <!-- Sibling of .hr-smart-search, not a child -- keeps the results
+                     panel out of the accordion card's own box/shadow styling. -->
+                <div id="vsw-result" class="vsw-result"></div>
+
+                <div class="hr-hero-v2-stats">
+                    <span><i class="fa-solid fa-earth-americas"></i> <?php echo count($VISA_AGENCY_COUNTRIES); ?>+ Destination Countries</span>
+                    <span><i class="fa-solid fa-building"></i> 4 City Offices <small>(Patna, Ranchi, Raipur, Bhopal)</small></span>
+                    <span><i class="fa-solid fa-user-tie"></i> Dedicated Case Manager</span>
+                    <span><i class="fa-solid fa-award"></i> Ministry of Tourism Recognised</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ SERVICES ============ -->
+        <section class="hr-section" id="services">
+            <div class="container">
+                <div class="hr-head">
+                    <p class="hr-eyebrow">Services</p>
+                    <h2>Six ways in, one point of contact</h2>
+                    <p>Every category below is run by a consultant who has personally filed that visa type before &mdash; not a shared queue.</p>
+                </div>
+                <div class="hr-svc-grid">
+
+                    <a href="visa-tourist" class="hr-svc-card">
+                        <svg viewBox="0 0 56 56" fill="none" aria-hidden="true">
+                            <rect x="14" y="6" width="28" height="40" rx="4" stroke="var(--brand-navy)" stroke-width="1.4"/>
+                            <circle cx="28" cy="20" r="6" stroke="var(--brand-navy)" stroke-width="1.2"/>
+                            <circle cx="38" cy="38" r="9" fill="#fff" stroke="var(--brand-gold)" stroke-width="1.4"/>
+                            <path d="M34.5 38l2.5 2.6 5-5.6" stroke="var(--brand-gold)" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <h3>Tourist Visa</h3>
+                        <p>Leisure, sightseeing and family visits &mdash; itinerary and funding documentation prepared to the destination's exact format.</p>
+                    </a>
+
+                    <a href="visa-business" class="hr-svc-card">
+                        <svg viewBox="0 0 56 56" fill="none" aria-hidden="true">
+                            <rect x="14" y="6" width="28" height="40" rx="4" stroke="var(--brand-navy)" stroke-width="1.4"/>
+                            <rect x="20" y="16" width="16" height="12" rx="1.5" stroke="var(--brand-navy)" stroke-width="1.2"/>
+                            <path d="M25 16v-2a3 3 0 0 1 6 0v2" stroke="var(--brand-navy)" stroke-width="1.2" fill="none"/>
+                            <circle cx="38" cy="38" r="9" fill="#fff" stroke="var(--brand-gold)" stroke-width="1.4"/>
+                            <path d="M34.5 38l2.5 2.6 5-5.6" stroke="var(--brand-gold)" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <h3>Business Visa</h3>
+                        <p>Meetings, conferences and trade visits &mdash; invitation letters and company documentation reviewed line by line.</p>
+                    </a>
+
+                    <a href="visa-family" class="hr-svc-card">
+                        <svg viewBox="0 0 56 56" fill="none" aria-hidden="true">
+                            <rect x="12" y="8" width="22" height="36" rx="4" stroke="var(--brand-navy)" stroke-width="1.4"/>
+                            <rect x="24" y="14" width="20" height="32" rx="4" fill="#fff" stroke="var(--brand-navy)" stroke-width="1.4"/>
+                            <circle cx="34" cy="30" r="5" stroke="var(--brand-navy)" stroke-width="1.1"/>
+                            <circle cx="38" cy="38" r="9" fill="#fff" stroke="var(--brand-gold)" stroke-width="1.4"/>
+                            <path d="M34.5 38l2.5 2.6 5-5.6" stroke="var(--brand-gold)" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <h3>Family &amp; Dependent Visa</h3>
+                        <p>Spouse, child and parent applications &mdash; relationship evidence and sponsorship proof assembled as one coherent file.</p>
+                    </a>
+
+                    <a href="visa-transit" class="hr-svc-card">
+                        <svg viewBox="0 0 56 56" fill="none" aria-hidden="true">
+                            <rect x="14" y="6" width="28" height="40" rx="4" stroke="var(--brand-navy)" stroke-width="1.4"/>
+                            <path d="M20 26l16-4-5 8 5 8-16-4z" stroke="var(--brand-navy)" stroke-width="1.2" fill="none" stroke-linejoin="round"/>
+                            <circle cx="38" cy="38" r="9" fill="#fff" stroke="var(--brand-gold)" stroke-width="1.4"/>
+                            <path d="M34.5 38l2.5 2.6 5-5.6" stroke="var(--brand-gold)" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <h3>Transit Visa</h3>
+                        <p>Layovers and onward connections &mdash; confirmed against your exact routing so nothing is missed at the connecting airport.</p>
+                    </a>
+
+                    <a href="visa-medical" class="hr-svc-card">
+                        <svg viewBox="0 0 56 56" fill="none" aria-hidden="true">
+                            <rect x="14" y="6" width="28" height="40" rx="4" stroke="var(--brand-navy)" stroke-width="1.4"/>
+                            <path d="M28 16v12M22 22h12" stroke="var(--brand-navy)" stroke-width="1.6" stroke-linecap="round"/>
+                            <circle cx="38" cy="38" r="9" fill="#fff" stroke="var(--brand-gold)" stroke-width="1.4"/>
+                            <path d="M34.5 38l2.5 2.6 5-5.6" stroke="var(--brand-gold)" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <h3>Medical Visa</h3>
+                        <p>Treatment invitation letters, hospital correspondence and attendant visas, coordinated against appointment dates.</p>
+                    </a>
+
+                    <a href="visa-extension" class="hr-svc-card">
+                        <svg viewBox="0 0 56 56" fill="none" aria-hidden="true">
+                            <rect x="14" y="6" width="28" height="40" rx="4" stroke="var(--brand-navy)" stroke-width="1.4"/>
+                            <path d="M22 24a6 6 0 1 1 1.8 4.3M22 24v-5M22 24h5" stroke="var(--brand-navy)" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle cx="38" cy="38" r="9" fill="#fff" stroke="var(--brand-gold)" stroke-width="1.4"/>
+                            <path d="M34.5 38l2.5 2.6 5-5.6" stroke="var(--brand-gold)" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <h3>Visa Extension</h3>
+                        <p>Already travelling and need more time? We prepare and file extension requests before your current visa lapses.</p>
+                    </a>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ WHY US ============ -->
+        <section class="hr-section" style="background:#fff; border-top:1px solid var(--border-color); border-bottom:1px solid var(--border-color);">
+            <div class="container hr-why-grid">
+                <div class="hr-why-copy">
+                    <p class="hr-eyebrow">The Difference</p>
+                    <h2>A case manager, not a call centre</h2>
+                    <p>Most agencies route you through whoever's free. We assign one consultant to your file on day one &mdash; the same person reviews every document, books every appointment, and reads every refusal letter, so nothing gets lost in a handoff.</p>
+                </div>
+                <div class="hr-diff-list">
+                    <div class="hr-diff-item">
+                        <span class="hr-diff-index">A</span>
+                        <div><h4>One dedicated consultant, start to finish</h4><p>No rotating agents. Your consultant knows your case history and is reachable directly by phone or WhatsApp throughout.</p></div>
+                    </div>
+                    <div class="hr-diff-item">
+                        <span class="hr-diff-index">B</span>
+                        <div><h4>Refusal guidance, not just filing</h4><p>If a prior application was refused, we read the actual refusal letter and rebuild the case around what it cited &mdash; not a generic reapplication.</p></div>
+                    </div>
+                    <div class="hr-diff-item">
+                        <span class="hr-diff-index">C</span>
+                        <div><h4>24&times;7 support during travel-critical windows</h4><p>Appointment day, biometrics, or an embassy query the week before departure &mdash; your consultant is reachable outside office hours when it matters.</p></div>
+                    </div>
+                    <div class="hr-diff-item">
+                        <span class="hr-diff-index">D</span>
+                        <div><h4>Transparent, itemised pricing</h4><p>Government fee and our service fee are always quoted as two separate lines &mdash; you see exactly what goes to the embassy and what comes to us.</p></div>
                     </div>
                 </div>
             </div>
         </section>
-    
-       <!-- Service Section Start -->
-       <section class="service-section-2 section-padding fix">
+
+        <!-- ============ PROCESS ============ -->
+        <section class="hr-section" id="process">
             <div class="container">
-                <div class="section-title text-center">
-                    <span class="sub-title wow fadeInUp">Services We Provide</span>
-                    <h2 class="split-text-right split-text-in-right">
-                       Explore Our Visa Assistance
-                    </h2>
+                <div class="hr-head">
+                    <p class="hr-eyebrow">The Process</p>
+                    <h2>Six stages, one file, start to finish</h2>
                 </div>
-                <div class="service-wrapper-2">
-                    <div class="swiper service-slider">
-                        <div class="swiper-wrapper">
-                            <div class="swiper-slide">
-                                <div class="service-box-item">
-                                    <div class="service-image">
-                                        <img src="assets/img/home-2/service.jpg" alt="img">
-                                    </div>
-                                    <h2>01</h2>
-                                    <h3>
-                                        <a href="service-details.php">Tourist Visa <br> Assistance</a>
-                                    </h3>
-                                </div>
-                            </div>
-                            <div class="swiper-slide">
-                                <div class="service-box-item">
-                                    <div class="service-image">
-                                        <img src="assets/img/home-2/service.jpg" alt="img">
-                                    </div>
-                                    <h2>02</h2>
-                                    <h3>
-                                        <a href="service-details.php">Student Visa <br> Support</a>
-                                    </h3>
-                                </div>
-                            </div>
-                            <div class="swiper-slide">
-                                <div class="service-box-item">
-                                    <div class="service-image">
-                                        <img src="assets/img/home-2/service.jpg" alt="img">
-                                    </div>
-                                    <h2>03</h2>
-                                    <h3>
-                                        <a href="service-details.php">Business Visa <br> Services</a>
-                                    </h3>
-                                </div>
-                            </div>
-                            <div class="swiper-slide">
-                                <div class="service-box-item">
-                                    <div class="service-image">
-                                        <img src="assets/img/home-2/service.jpg" alt="img">
-                                    </div>
-                                    <h2>04</h2>
-                                    <h3>
-                                        <a href="service-details.php">Work Visa  <br> Consulting</a>
-                                    </h3>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="service-bottom">
-                    <div class="service-pagi-items">
-                        <div class="service-dot"></div>
-                    </div>
-                    <div class="array-buttons-3">
-                        <button class="array-prev"><i class="fa-solid fa-arrow-left"></i></button>
-                        <button class="array-next"><i class="fa-solid fa-arrow-right"></i></button>
-                    </div>
+                <div class="hr-timeline">
+                    <div class="hr-tl-step"><span class="hr-n">01</span><h4>Discovery Call</h4><p>20 minutes to understand your destination, timeline and travel history.</p></div>
+                    <div class="hr-tl-step"><span class="hr-n">02</span><h4>Document Audit</h4><p>We tell you exactly what's missing before the embassy does.</p></div>
+                    <div class="hr-tl-step"><span class="hr-n">03</span><h4>Application Drafting</h4><p>Every field cross-checked against your supporting documents.</p></div>
+                    <div class="hr-tl-step"><span class="hr-n">04</span><h4>Embassy Filing</h4><p>Appointment booked, fees paid, application submitted on your behalf.</p></div>
+                    <div class="hr-tl-step"><span class="hr-n">05</span><h4>Interview Prep</h4><p>A mock run-through where the destination requires one.</p></div>
+                    <div class="hr-tl-step"><span class="hr-n">06</span><h4>Decision &amp; Beyond</h4><p>We track the outcome and stay on call for onward travel questions.</p></div>
                 </div>
             </div>
-       </section>
+        </section>
 
-       <!-- Feature Section Start -->
-       <section class="feature-section section-padding fix section-bg-1">
+        <!-- ============ DESTINATION EXPLORER (reuses existing search/filter widget) ============ -->
+        <section class="hr-section hr-dest country-explorer-section" style="background:#fff; border-top:1px solid var(--border-color); border-bottom:1px solid var(--border-color);">
             <div class="container">
-                <div class="feature-wrapper-2">
-                    <div class="row g-4">
-                        <div class="col-lg-6">
-                            <div class="feature-image tp-clip-anim p-relative">
-                                <img src="assets/img/home-2/feature/01.png" alt="img" class="tp-anim-img" data-animate="true">
-                            </div>
-                        </div>
-                        <div class="col-lg-6">
-                            <div class="feature-content">
-                                <div class="section-title mb-0">
-                                    <span class="sub-title-2 wow fadeInUp">Who We Are</span>
-                                    <h2 class="split-text-right split-text-in-right">
-                                        Trusted Guidance for Every Visa Journey
-                                    </h2>
-                                </div>
-                                <p class="text">
-                                    We provide expert guidance for every visa application, ensuring smooth processing, personalized support, and reliable assistance to make your travel experience seamless and stress-free.”
-                                </p>
-                                <div class="feature-count">
-                                    <div class="content">
-                                        <div class="count-image">
-                                            <img src="assets/img/home-2/feature/Years.png" alt="img">
-                                        </div>
-                                        <h5>Years of Experience</h5>
-                                    </div>
-                                    <ul class="list">
-                                        <li>
-                                            <i class="fa-solid fa-chevrons-right"></i>
-                                            Experienced Visa Consultants
-                                        </li>
-                                        <li>
-                                            <i class="fa-solid fa-chevrons-right"></i>
-                                            Fast & Reliable Processing
-                                        </li>
-                                        <li>
-                                            <i class="fa-solid fa-chevrons-right"></i>
-                                            Personalized Travel Assistance
-                                        </li>
-                                        <li>
-                                            <i class="fa-solid fa-chevrons-right"></i>
-                                            Global Reach and Support
-                                        </li>
-                                    </ul>
-                                </div>
-                                <a href="contact.php" class="theme-btn">
-                                    Get Your Visa
-                                    <i class="fa-solid fa-arrow-right"></i>
-                                </a>
-                            </div>
-                        </div>
-                    </div>
+                <div class="hr-head">
+                    <p class="hr-eyebrow">Destinations</p>
+                    <h2>Search <?php echo count($VISA_AGENCY_COUNTRIES); ?>+ countries by destination</h2>
+                    <p>Browse every destination we assist with, or jump straight to the one you need.</p>
+                </div>
+                <div class="country-explorer-search">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" class="country-nav-search" placeholder="Search country or visa destination...">
+                </div>
+                <div class="country-explorer-filters country-nav-filters">
+                    <button type="button" class="active" data-region="all">All</button>
+                    <button type="button" data-region="Asia">Asia</button>
+                    <button type="button" data-region="Europe">Europe</button>
+                    <button type="button" data-region="North America">North America</button>
+                    <button type="button" data-region="Middle East">Middle East</button>
+                    <button type="button" data-region="Oceania">Oceania</button>
+                </div>
+                <div class="country-explorer-grid country-nav-grid">
+                    <?php foreach ($VISA_AGENCY_COUNTRIES as $c): ?>
+                    <a href="country-<?php echo $c['slug']; ?>" class="country-chip" data-name="<?php echo strtolower($c['name']); ?>" data-region="<?php echo $c['region']; ?>">
+                        <span class="flag"><?php echo $c['flag']; ?></span>
+                        <span><?php echo $c['name']; ?></span>
+                    </a>
+                    <?php endforeach; ?>
+                </div>
+                <div class="text-center mt-4">
+                    <a href="country-list" class="theme-btn style-2">View All Countries</a>
                 </div>
             </div>
-       </section>
+        </section>
 
-       <!-- Choose-us-section-2 Start -->
-       <section class="choose-us-section-2 section-padding fix bg-cover" style="background-image: url(assets/img/home-2/feature/bg-shape.png);">
+        <!-- ============ CHECKLIST TOOL (reuses existing checklist widget) ============ -->
+        <section class="hr-section" id="checklist">
             <div class="container">
-                <div class="choose-us-wrapper-2">
-                    <div class="row g-4">
-                        <div class="col-lg-6">
-                            <div class="feature-content">
-                                 <div class="section-title mb-0">
-                                    <span class="sub-title-2 wow fadeInUp">Your Travel Made Easy</span>
-                                    <h2 class="split-text-right split-text-in-right">
-                                        Smooth Visa Journey Guaranteed
-                                    </h2>
-                                </div>
-                                <p class="text">
-                                    We provide expert guidance for every visa application, ensuring smooth processing, personalized support, and reliable assistance 
-                                </p>
-                                <div class="choose-us-box">
-                                    <div class="icon">
-                                        <img src="assets/img/home-2/icon/01.png" alt="img">
-                                    </div>
-                                    <div class="content">
-                                        <h5>Expert Consultants</h5>
-                                        <p>
-                                            Skilled and knowledgeable visa advisors. Skilled and knowled geable visa advisors.
-                                        </p>
-                                    </div>
-                                </div>
-                                <div class="choose-us-box">
-                                    <div class="icon">
-                                        <img src="assets/img/home-2/icon/01.png" alt="img">
-                                    </div>
-                                    <div class="content">
-                                        <h5>Personalized Support</h5>
-                                        <p>
-                                            Skilled and knowledgeable visa advisors. Skilled and knowled geable visa advisors.
-                                        </p>
-                                    </div>
-                                </div>
-                                <div class="choose-us-box">
-                                    <div class="icon">
-                                        <img src="assets/img/home-2/icon/01.png" alt="img">
-                                    </div>
-                                    <div class="content">
-                                        <h5>Transparent Process</h5>
-                                        <p>
-                                            Skilled and knowledgeable visa advisors. Skilled and knowled geable visa advisors.
-                                        </p>
-                                    </div>
-                                </div>
-                                 <a href="contact.php" class="theme-btn">
-                                    Get Started Today
-                                    <i class="fa-solid fa-arrow-right"></i>
-                                </a>
-                            </div>
-                        </div>
-                        <div class="col-lg-6">
-                            <div class="choose-us-image tp-clip-anim p-relative">
-                                <img src="assets/img/home-2/feature/02.png" alt="img" class="tp-anim-img" data-animate="true">
-                            </div>
-                        </div>
-                    </div>
+                <div class="hr-head">
+                    <p class="hr-eyebrow">Document Checklist</p>
+                    <h2>Build your document list</h2>
+                    <p>Choose a country and visa type to see what's typically required.</p>
                 </div>
-            </div>
-       </section>
-
-       <!-- Visa-provide-section-2 Start -->
-       <section class="visa-provide-section section-padding fix header-bg">
-           <div class="container">
-              <div class="section-title text-center">
-                    <span class="sub-title-2 theme">Services We Provide</span>
-                    <h2 class="text-white">
-                       Explore Our Visa Assistance
-                    </h2>
-                </div>
-           </div>
-           <div class="swiper visa-slider">
-            <div class="swiper-wrapper">
-                <div class="swiper-slide">
-                    <div class="visa-provide-box">
-                        <div class="visa-top-item">
-                            <div class="visa-left">
-                                <div class="icon">
-                                    <img src="assets/img/home-2/visa/01.png" alt="img">
-                                </div>
-                                <div class="content">
-                                    <p>Visa Service</p>
-                                    <h3>
-                                        <a href="country-details.php">Japan</a>
-                                    </h3>
-                                </div>
+                <div class="hr-checklist-wrap">
+                    <div class="checklist-widget">
+                        <form id="checklist-form" class="checklist-controls">
+                            <select id="cl-country">
+                                <option value="">Select Country</option>
+                                <?php foreach ($VISA_AGENCY_COUNTRIES as $c): ?>
+                                <option value="<?php echo htmlspecialchars($c['slug']); ?>"><?php echo $c['flag'] . ' ' . htmlspecialchars($c['name']); ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                            <select id="cl-visa-type">
+                                <?php foreach (VISA_CATEGORY_DEFS as $cat): ?>
+                                <option value="<?php echo htmlspecialchars($cat['slug']); ?>"><?php echo htmlspecialchars($cat['name']); ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                            <select id="cl-profile">
+                                <option>Indian Passport</option>
+                                <option>NRI / Foreign Resident</option>
+                                <option>First-time Applicant</option>
+                                <option>Previous Visa Holder</option>
+                            </select>
+                            <button type="submit">Create My Checklist</button>
+                        </form>
+                        <p id="cl-error" class="checklist-error" hidden>Please select a country to continue.</p>
+                        <div id="checklist-output" class="checklist-output">
+                            <h4 id="checklist-heading">Your Checklist</h4>
+                            <div id="checklist-where" class="checklist-where" hidden>
+                                <strong><i class="fa-solid fa-building-columns"></i> Where You'll Apply</strong>
+                                <p id="checklist-where-text"></p>
                             </div>
-                            <a href="country-details.php" class="theme-btn">
-                                Read More
-                                <i class="fa-solid fa-arrow-right"></i>
-                            </a>
-                        </div>
-                        <div class="visa-list-item">
-                            <ul class="list">
-                                <li>
-                                    <i class="fa-regular fa-arrow-right"></i>
-                                    Student Visa & Admission
-                                </li>
-                                <li>
-                                    <i class="fa-regular fa-arrow-right"></i>
-                                    Work Visa – H1B
-                                </li>
-                            </ul>
-                            <ul class="list">
-                                <li>
-                                    <i class="fa-regular fa-arrow-right"></i>
-                                    Work permit for Canada
-                                </li>
-                                <li>
-                                    <i class="fa-regular fa-arrow-right"></i>
-                                    Student Visa for Canada
-                                </li>
-                            </ul>
-                        </div>
-                </div>
-                </div>
-                <div class="swiper-slide">
-                    <div class="visa-provide-box">
-                        <div class="visa-top-item">
-                            <div class="visa-left">
-                                <div class="icon">
-                                    <img src="assets/img/home-2/visa/01.png" alt="img">
-                                </div>
-                                <div class="content">
-                                    <p>Visa Service</p>
-                                    <h3>
-                                        <a href="country-details.php">Japan</a>
-                                    </h3>
-                                </div>
-                            </div>
-                            <a href="country-details.php" class="theme-btn">
-                                Read More
-                                <i class="fa-solid fa-arrow-right"></i>
-                            </a>
-                        </div>
-                        <div class="visa-list-item">
-                            <ul class="list">
-                                <li>
-                                    <i class="fa-regular fa-arrow-right"></i>
-                                    Student Visa & Admission
-                                </li>
-                                <li>
-                                    <i class="fa-regular fa-arrow-right"></i>
-                                    Work Visa – H1B
-                                </li>
-                            </ul>
-                            <ul class="list">
-                                <li>
-                                    <i class="fa-regular fa-arrow-right"></i>
-                                    Work permit for Canada
-                                </li>
-                                <li>
-                                    <i class="fa-regular fa-arrow-right"></i>
-                                    Student Visa for Canada
-                                </li>
-                            </ul>
-                        </div>
-                </div>
-                </div>
-                <div class="swiper-slide">
-                    <div class="visa-provide-box">
-                        <div class="visa-top-item">
-                            <div class="visa-left">
-                                <div class="icon">
-                                    <img src="assets/img/home-2/visa/02.png" alt="img">
-                                </div>
-                                <div class="content">
-                                    <p>Visa Service</p>
-                                    <h3>
-                                        <a href="country-details.php">Canada</a>
-                                    </h3>
-                                </div>
-                            </div>
-                            <a href="country-details.php" class="theme-btn">
-                                Read More
-                                <i class="fa-solid fa-arrow-right"></i>
-                            </a>
-                        </div>
-                        <div class="visa-list-item">
-                            <ul class="list">
-                                <li>
-                                    <i class="fa-regular fa-arrow-right"></i>
-                                    Student Visa & Admission
-                                </li>
-                                <li>
-                                    <i class="fa-regular fa-arrow-right"></i>
-                                    Work Visa – H1B
-                                </li>
-                            </ul>
-                            <ul class="list">
-                                <li>
-                                    <i class="fa-regular fa-arrow-right"></i>
-                                    Work permit for Canada
-                                </li>
-                                <li>
-                                    <i class="fa-regular fa-arrow-right"></i>
-                                    Student Visa for Canada
-                                </li>
-                            </ul>
-                        </div>
-                   </div>
-                </div>
-                <div class="swiper-slide">
-                   <div class="visa-provide-box">
-                        <div class="visa-top-item">
-                            <div class="visa-left">
-                                <div class="icon">
-                                    <img src="assets/img/home-2/visa/03.png" alt="img">
-                                </div>
-                                <div class="content">
-                                    <p>Visa Service</p>
-                                    <h3>
-                                        <a href="country-details.php">France</a>
-                                    </h3>
-                                </div>
-                            </div>
-                            <a href="country-details.php" class="theme-btn">
-                                Read More
-                                <i class="fa-solid fa-arrow-right"></i>
-                            </a>
-                        </div>
-                        <div class="visa-list-item">
-                            <ul class="list">
-                                <li>
-                                    <i class="fa-regular fa-arrow-right"></i>
-                                    Student Visa & Admission
-                                </li>
-                                <li>
-                                    <i class="fa-regular fa-arrow-right"></i>
-                                    Work Visa – H1B
-                                </li>
-                            </ul>
-                            <ul class="list">
-                                <li>
-                                    <i class="fa-regular fa-arrow-right"></i>
-                                    Work permit for Canada
-                                </li>
-                                <li>
-                                    <i class="fa-regular fa-arrow-right"></i>
-                                    Student Visa for Canada
-                                </li>
-                            </ul>
-                        </div>
-                   </div>
-                </div>
-            </div>
-           </div>
-           <div class="visa-bottom">
-              <div class="container">
-                  <div class="visa-arrow-item">
-                      <button class="array-prev">
-                        <i class="fa-solid fa-arrow-left"></i>
-                    </button>
-                    <div class="flag-item">
-                        <div class="flag-thumb">
-                            <img src="assets/img/home-2/visa/04.png" alt="img">
-                            <div class="country-name">
-                                <h4>bangladesh</h4>
-                            </div>
-                        </div>
-                        <div class="flag-thumb">
-                            <img src="assets/img/home-2/visa/05.png" alt="img">
-                            <div class="country-name">
-                                <h4>Usa</h4>
-                            </div>
-                        </div>
-                        <div class="flag-thumb">
-                            <img src="assets/img/home-2/visa/06.png" alt="img">
-                            <div class="country-name">
-                                <h4>Rwanda</h4>
-                            </div>
-                        </div>
-                        <div class="flag-thumb">
-                            <img src="assets/img/home-2/visa/07.png" alt="img">
-                            <div class="country-name">
-                                <h4>Kanada</h4>
-                            </div>
-                        </div>
-                        <div class="flag-thumb">
-                            <img src="assets/img/home-2/visa/08.png" alt="img">
-                            <div class="country-name">
-                                <h4>australia</h4>
-                            </div>
-                        </div>
-                        <div class="flag-thumb">
-                            <img src="assets/img/home-2/visa/09.png" alt="img">
-                            <div class="country-name">
-                                <h4>Netherlands</h4>
-                            </div>
-                        </div>
-                        <div class="flag-thumb">
-                            <img src="assets/img/home-2/visa/10.png" alt="img">
-                            <div class="country-name">
-                                <h4>Germany</h4>
-                            </div>
-                        </div>
-                    </div>
-                    <button class="array-next">
-                        <i class="fa-solid fa-arrow-right"></i>
-                    </button>
-                  </div>
-              </div>
-           </div>
-       </section>
-
-        <!-- Pricing Section Start -->
-        <section class="pricing-section-2 section-padding fix section-bg-1">
-            <div class="container">
-                <div class="pricing-wrapper-2">
-                    <div class="row g-4 align-items-center">
-                        <div class="col-xl-6 col-lg-5">
-                            <div class="pricing-content">
-                                <div class="section-title mb-0">
-                                    <span class="sub-title-2 wow fadeInUp">pricing plan</span>
-                                    <h2 class="split-text-right split-text-in-right">
-                                        Flexible Plans to Suit Every Traveler
-                                    </h2>
-                                </div>
-                                <p class="pricing-text wow fadeInUp" data-wow-delay=".5s">
-                                    Choose the plan that fits your visa needs and enjoy expert guidance every step of the way.
-                                </p>
-                                <div class="d-flex mt-3 mt-md-0 wow fadeInUp" data-wow-delay=".5s">
-                                    <div class="pricing-two__tab">
-                                        <nav>
-                                            <div class="nav nav-tabs" id="nav-tab" role="tablist">
-                                                <button class="nav-link active" id="pt-1-tab" data-bs-toggle="tab" data-bs-target="#pt-1" type="button" role="tab" aria-controls="pt-1" aria-selected="true">Monthly</button>
-                                                <button class="nav-link" id="pt-2-tab" data-bs-toggle="tab" data-bs-target="#pt-2" type="button" role="tab" aria-controls="pt-2" aria-selected="false" tabindex="-1">Yearly</button>
-                                            </div>
-                                        </nav>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-xl-6 col-lg-7">
-                            <div class="pricing__tab-content">
-                                <div class="tab-content" id="nav-tabContent">
-                                    <div class="tab-pane fade active show" id="pt-1" role="tabpanel" aria-labelledby="pt-1-tab">
-                                        <div class="pricing-right-items">
-                                            <div class="pricing-box-items">
-                                                <div class="pricing-header">
-                                                    <h2>
-                                                        <sup>$</sup>
-                                                        32
-                                                        <sub>/mo</sub>
-                                                    </h2>
-                                                    <span class="sub-texts">Basic Plan</span>
-                                                </div>
-                                                <a href="pricing.php" class="theme-btn">
-                                                    Get Started Today
-                                                    <i class="fa-solid fa-arrow-right"></i>
-                                                </a>
-                                                <ul class="pricing-list">
-                                                    <li><i class="fa-solid fa-chevrons-right"></i> Everything in Basic Plan</li>
-                                                    <li><i class="fa-solid fa-chevrons-right"></i> Visa Interview Preparation</li>
-                                                    <li>
-                                                        <i class="fa-solid fa-chevrons-right"></i> Priority Processing Support
-                                                    </li>
-                                                    <li><i class="fa-solid fa-chevrons-right"></i> Phone & Email Assistance</li>
-                                                    <li><i class="fa-solid fa-chevrons-right"></i> Step-by-Step Application Support</li>
-                                                </ul>
-                                            </div>
-                                            <div class="pricing-box-items style-2">
-                                                <div class="pricing-header">
-                                                    <h2>
-                                                        <sup>$</sup>
-                                                        32
-                                                        <sub>/mo</sub>
-                                                    </h2>
-                                                    <span class="sub-texts">Premium Plan</span>
-                                                </div>
-                                                <a href="pricing.php" class="theme-btn style-2">
-                                                    Get Started Today
-                                                    <i class="fa-solid fa-arrow-right"></i>
-                                                </a>
-                                                 <ul class="pricing-list">
-                                                    <li><i class="fa-solid fa-chevrons-right"></i> Everything in Basic Plan</li>
-                                                    <li><i class="fa-solid fa-chevrons-right"></i> Visa Interview Preparation</li>
-                                                    <li>
-                                                        <i class="fa-solid fa-chevrons-right"></i> Priority Processing Support
-                                                    </li>
-                                                    <li><i class="fa-solid fa-chevrons-right"></i> Phone & Email Assistance</li>
-                                                    <li><i class="fa-solid fa-chevrons-right"></i> Step-by-Step Application Support</li>
-                                                </ul>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="tab-pane fade" id="pt-2" role="tabpanel" aria-labelledby="pt-2-tab">
-                                        <div class="pricing-right-items">
-                                            <div class="pricing-box-items">
-                                                <div class="pricing-header">
-                                                    <h2>
-                                                        <sup>$</sup>
-                                                        32
-                                                        <sub>/mo</sub>
-                                                    </h2>
-                                                    <span class="sub-texts">Basic Plan</span>
-                                                </div>
-                                                <a href="pricing.php" class="theme-btn">
-                                                    Get Started Today
-                                                    <i class="fa-solid fa-arrow-right"></i>
-                                                </a>
-                                                <ul class="pricing-list">
-                                                    <li><i class="fa-solid fa-chevrons-right"></i> Everything in Basic Plan</li>
-                                                    <li><i class="fa-solid fa-chevrons-right"></i> Visa Interview Preparation</li>
-                                                    <li>
-                                                        <i class="fa-solid fa-chevrons-right"></i> Priority Processing Support
-                                                    </li>
-                                                    <li><i class="fa-solid fa-chevrons-right"></i> Phone & Email Assistance</li>
-                                                    <li><i class="fa-solid fa-chevrons-right"></i> Step-by-Step Application Support</li>
-                                                </ul>
-                                            </div>
-                                            <div class="pricing-box-items style-2">
-                                                <div class="pricing-header">
-                                                    <h2>
-                                                        <sup>$</sup>
-                                                        32
-                                                        <sub>/mo</sub>
-                                                    </h2>
-                                                    <span class="sub-texts">Premium Plan</span>
-                                                </div>
-                                                <a href="pricing.php" class="theme-btn style-2">
-                                                    Get Started Today
-                                                    <i class="fa-solid fa-arrow-right"></i>
-                                                </a>
-                                                 <ul class="pricing-list">
-                                                    <li><i class="fa-solid fa-chevrons-right"></i> Everything in Basic Plan</li>
-                                                    <li><i class="fa-solid fa-chevrons-right"></i> Visa Interview Preparation</li>
-                                                    <li>
-                                                        <i class="fa-solid fa-chevrons-right"></i> Priority Processing Support
-                                                    </li>
-                                                    <li><i class="fa-solid fa-chevrons-right"></i> Phone & Email Assistance</li>
-                                                    <li><i class="fa-solid fa-chevrons-right"></i> Step-by-Step Application Support</li>
-                                                </ul>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
+                            <ul id="checklist-items" class="checklist-items"></ul>
+                            <div class="checklist-actions">
+                                <a id="checklist-view-link" href="#" hidden><i class="fa-solid fa-arrow-up-right-from-square"></i> View Full Requirements</a>
+                                <a href="contact"><i class="fa-solid fa-paper-plane"></i> Start Enquiry</a>
+                                <a href="https://wa.me/917844819819" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Send on WhatsApp</a>
+                                <button type="button" onclick="window.print()"><i class="fa-solid fa-download"></i> Download / Print</button>
                             </div>
                         </div>
                     </div>
@@ -617,436 +344,123 @@ include __DIR__ . '/includes/header-home.php';
             </div>
         </section>
 
-        <!-- Contact-section-2 Start -->
-       <section class="contact-section-2 section-padding fix section-padding bg-cover" style="background-image: url(assets/img/home-2/bg.jpg);">
-        <div class="container">
-            <div class="contact-wrapper-2">
-                <div class="contact-from-box">
-                    <h3 class="split-text-right split-text-in-right">BOOK AN APPOINTMENT</h3>
-                    <div class="row">
-                        <div class="col-lg-6">
-                            <div class="form-clt">
-                                <div class="form">
-                                    <select class="single-select w-100">
-                                        <option>Select Country</option>
-                                        <option> Australia</option>
-                                        <option> Kanada</option>
-                                        <option> Russia</option>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-lg-6">
-                            <div class="form-clt">
-                                <div class="form">
-                                    <select class="single-select w-100">
-                                        <option>Select Service</option>
-                                        <option> Tourist Visa</option>
-                                        <option> Student Visa</option>
-                                        <option> Work Visa</option>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-lg-6">
-                            <div class="form-clt">
-                               <input type="text" name="Name" id="Name2" placeholder="Name">
-                            </div>
-                        </div>
-                        <div class="col-lg-6">
-                            <div class="form-clt">
-                                <input type="text" name="Number" id="Number" placeholder="Phone Number">
-                            </div>
-                        </div>
-                        <div class="col-lg-6">
-                            <div class="form-clt">
-                                <div class="form">
-                                    <select class="single-select w-100">
-                                        <option>Select Date</option>
-                                        <option> 01</option>
-                                        <option> 02</option>
-                                        <option> 03</option>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-lg-6">
-                            <div class="form-clt">
-                                <div class="form">
-                                    <select class="single-select w-100">
-                                        <option>Select Time</option>
-                                        <option> 09:00 AM</option>
-                                        <option> 09:30 AM</option>
-                                        <option> 10:00</option>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="contact-btn">
-                        <button type="submit" class="theme-btn">
-                            Contact-Us
-                            <i class="fa-solid fa-arrow-right"></i>
-                        </button>
-                    </div>
-                    <h5>Help Line Anytime</h5>
-                    <h2> <a href="tel:+917844819819">+91 78448 19819</a></h2>
-                    <p>The Support Centre is abailable 24/7</p>
-                </div>
-                <a href="https://www.youtube.com/watch?v=Cn4G2lZ_g2I" class="video-btn video-popup">
-                    <i class="fa-duotone fa-play"></i>
-                </a>
-            </div>
-        </div>
-       </section>
-
-       <!-- Testimonial-section-2 Start -->
-       <section class="testimonial-section section-padding fix">
+        <!-- ============ PRICING ============ -->
+        <section class="hr-section" id="pricing" style="background:#fff; border-top:1px solid var(--border-color); border-bottom:1px solid var(--border-color);">
             <div class="container">
-                <div class="section-title text-center">
-                    <span class="sub-title-2">Why Clients Trust Us</span>
-                    <h2 class="split-text-right split-text-in-right">
-                        Stories of Successful Journeys
-                    </h2>
+                <div class="hr-head">
+                    <p class="hr-eyebrow">Engagement Models</p>
+                    <h2>Two ways to work with us</h2>
+                    <p>Every application is different, so fees are quoted for your specific visa type and destination &mdash; not a flat subscription.</p>
                 </div>
-                <div class="testimonial-wrapper-2">
-                    <div class="row g-4">
-                        <div class="col-lg-5">
-                            <div class="testimonial-image image-scale-animation">
-                                <img src="assets/img/home-2/testimonial/01.jpg" alt="img" class="image-scale-animation-item">
-                            </div>
-                        </div>
-                        <div class="col-lg-7">
-                            <div class="testimonial-item">
-                                <div class="swiper testimonial-slider-2">
-                                    <div class="swiper-wrapper">
-                                        <div class="swiper-slide">
-                                            <div class="testimonial-left">
-                                                <div class="testimonial-box">
-                                                    <div class="star">
-                                                        <i class="fa-solid fa-star"></i>
-                                                        <i class="fa-solid fa-star"></i>
-                                                        <i class="fa-solid fa-star"></i>
-                                                        <i class="fa-solid fa-star"></i>
-                                                        <i class="fa-solid fa-star"></i>
-                                                    </div>
-                                                    <p>
-                                                        Excellent service! The team guided me through every step, managed documents perfectly, and ensured my visa approval quickly. Truly reliable and professional consultancy service.”
-                                                    </p>
-                                                </div>
-                                                <div class="info-item">
-                                                    <img src="assets/img/home-2/testimonial/client-1.png" alt="img">
-                                                    <div class="content">
-                                                        <h5>David Lee</h5>
-                                                        <span>David Lee</span>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="swiper-slide">
-                                            <div class="testimonial-left">
-                                                <div class="testimonial-box">
-                                                    <div class="star">
-                                                        <i class="fa-solid fa-star"></i>
-                                                        <i class="fa-solid fa-star"></i>
-                                                        <i class="fa-solid fa-star"></i>
-                                                        <i class="fa-solid fa-star"></i>
-                                                        <i class="fa-solid fa-star"></i>
-                                                    </div>
-                                                    <p>
-                                                        Excellent service! The team guided me through every step, managed documents perfectly, and ensured my visa approval quickly. Truly reliable and professional consultancy service.”
-                                                    </p>
-                                                </div>
-                                                <div class="info-item">
-                                                    <img src="assets/img/home-2/testimonial/client-1.png" alt="img">
-                                                    <div class="content">
-                                                        <h5>David Lee</h5>
-                                                        <span>David Lee</span>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="swiper-slide">
-                                            <div class="testimonial-left">
-                                                <div class="testimonial-box">
-                                                    <div class="star">
-                                                        <i class="fa-solid fa-star"></i>
-                                                        <i class="fa-solid fa-star"></i>
-                                                        <i class="fa-solid fa-star"></i>
-                                                        <i class="fa-solid fa-star"></i>
-                                                        <i class="fa-solid fa-star"></i>
-                                                    </div>
-                                                    <p>
-                                                        Excellent service! The team guided me through every step, managed documents perfectly, and ensured my visa approval quickly. Truly reliable and professional consultancy service.”
-                                                    </p>
-                                                </div>
-                                                <div class="info-item">
-                                                    <img src="assets/img/home-2/testimonial/client-1.png" alt="img">
-                                                    <div class="content">
-                                                        <h5>David Lee</h5>
-                                                        <span>David Lee</span>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="right-item">
-                                    <div class="swiper test-slider">
-                                        <div class="swiper-wrapper">
-                                            <div class="swiper-slide">
-                                                <div class="client-image">
-                                                    <img src="assets/img/home-2/testimonial/client-2.png" alt="img">
-                                                </div>
-                                            </div>
-                                            <div class="swiper-slide">
-                                                <div class="client-image">
-                                                    <img src="assets/img/home-2/testimonial/client-3.jpg" alt="img">
-                                                </div>
-                                            </div>
-                                            <div class="swiper-slide">
-                                                <div class="client-image">
-                                                    <img src="assets/img/home-2/testimonial/client-4.jpg" alt="img">
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-       </section>
+                <div class="hr-pricing-grid">
 
-        <!-- Visa-Certification-section-2 Start -->
-       <section class="visa-certification-section fix section-bg-1">
-        <div class="container">
-            <div class="visa-certification-wrapper">
-                <div class="row g-4 align-items-center">
-                    <div class="col-lg-4">
-                        <div class="visa-image">
-                            <img src="assets/img/home-2/feature/03.png" alt="img">
-                        </div>
+                    <div class="hr-price-card">
+                        <h3>Self-Guided</h3>
+                        <p style="font-size:14.5px; color:var(--text); margin:0;">For applicants who know their process and just need a documentation check.</p>
+                        <ul class="hr-price-list">
+                            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12l5 5L20 6"/></svg>Document checklist &amp; review</li>
+                            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12l5 5L20 6"/></svg>Application form guidance</li>
+                            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12l5 5L20 6"/></svg>Email support</li>
+                            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12l5 5L20 6"/></svg>Status tracking</li>
+                            <li class="hr-no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>Dedicated consultant</li>
+                        </ul>
+                        <a href="contact" class="hr-link" data-open-quick-enquiry>Get a free quote &rarr;</a>
                     </div>
-                    <div class="col-lg-8">
-                        <div class="visa-certification-content">
-                            <div class="section-title mb-0">
-                                <span class="sub-title-2">CERTIFICATION</span>
-                                <h2 class="split-text-right split-text-in-right">
-                                    Globally Recognized Credentials
-                                </h2>
-                            </div>
-                            <div class="visa-item">
-                                <ul class="nav" role="tablist">
-                                    <li class="nav-item">
-                                        <a href="#technical" data-bs-toggle="tab" class="nav-link" aria-selected="false" role="tab" tabindex="-1">
-                                            <i class="fa-regular fa-arrow-right"></i>
-                                           British Council
-                                        </a>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a href="#work" data-bs-toggle="tab" class="nav-link active" aria-selected="true" role="tab">
-                                            <i class="fa-regular fa-arrow-right"></i>
-                                            Aus Embassy
-                                        </a>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a href="#ambition" data-bs-toggle="tab" class="nav-link" aria-selected="false" role="tab" tabindex="-1">
-                                            <i class="fa-regular fa-arrow-right"></i>
-                                            UK Embassy
-                                        </a>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a href="#skill" data-bs-toggle="tab" class="nav-link" aria-selected="false" role="tab" tabindex="-1">
-                                            <i class="fa-regular fa-arrow-right"></i>
-                                            USA Embassy
-                                        </a>
-                                    </li>
-                                </ul>
-                                <div class="tab-content">
-                                    <div id="technical" class="tab-pane fade" role="tabpanel">
-                                        <div class="content">
-                                            <div class="icon">
-                                                <img src="assets/img/home-2/feature/Icon.png" alt="img">
-                                            </div>
-                                            <h3>
-                                                Dedicated to Delivering the Best <br> Visa Services
-                                            </h3>
-                                            <p>
-                                                We provide expert visa guidance, personalized support, and trusted solutions to ensure a smooth, stress-free, and successful travel journey.
-                                            </p>
-                                            <a href="contact.php" class="theme-btn">
-                                                Get Services
-                                                <i class="fa-solid fa-arrow-right"></i>
-                                            </a>
-                                        </div>
-                                    </div>
-                                    <div id="work" class="tab-pane fade active show" role="tabpanel">
-                                        <div class="content">
-                                            <div class="icon">
-                                                <img src="assets/img/home-2/feature/Icon.png" alt="img">
-                                            </div>
-                                            <h3>
-                                                Dedicated to Delivering the Best <br> Visa Services
-                                            </h3>
-                                            <p>
-                                                We provide expert visa guidance, personalized support, and trusted solutions to ensure a smooth, stress-free, and successful travel journey.
-                                            </p>
-                                            <a href="contact.php" class="theme-btn">
-                                                Get Services
-                                                <i class="fa-solid fa-arrow-right"></i>
-                                            </a>
-                                        </div>
-                                    </div>
-                                    <div id="ambition" class="tab-pane fade" role="tabpanel">
-                                        <div class="content">
-                                            <div class="icon">
-                                                <img src="assets/img/home-2/feature/Icon.png" alt="img">
-                                            </div>
-                                            <h3>
-                                                Dedicated to Delivering the Best <br> Visa Services
-                                            </h3>
-                                            <p>
-                                                We provide expert visa guidance, personalized support, and trusted solutions to ensure a smooth, stress-free, and successful travel journey.
-                                            </p>
-                                            <a href="contact.php" class="theme-btn">
-                                                Get Services
-                                                <i class="fa-solid fa-arrow-right"></i>
-                                            </a>
-                                        </div>
-                                    </div>
-                                    <div id="skill" class="tab-pane fade" role="tabpanel">
-                                        <div class="content">
-                                            <div class="icon">
-                                                <img src="assets/img/home-2/feature/Icon.png" alt="img">
-                                            </div>
-                                            <h3>
-                                                Dedicated to Delivering the Best <br> Visa Services
-                                            </h3>
-                                            <p>
-                                                We provide expert visa guidance, personalized support, and trusted solutions to ensure a smooth, stress-free, and successful travel journey.
-                                            </p>
-                                            <a href="contact.php" class="theme-btn">
-                                                Get Services
-                                                <i class="fa-solid fa-arrow-right"></i>
-                                            </a>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+
+                    <div class="hr-price-card is-primary">
+                        <span class="hr-tag">Most Chosen</span>
+                        <h3>Fully Assisted</h3>
+                        <p style="font-size:14.5px; color:var(--text); margin:0;">End-to-end support from a dedicated consultant, start to visa decision.</p>
+                        <ul class="hr-price-list">
+                            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12l5 5L20 6"/></svg>Everything in Self-Guided</li>
+                            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12l5 5L20 6"/></svg>Dedicated visa consultant</li>
+                            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12l5 5L20 6"/></svg>Visa interview preparation</li>
+                            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12l5 5L20 6"/></svg>Priority processing support</li>
+                            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12l5 5L20 6"/></svg>Phone &amp; WhatsApp support</li>
+                        </ul>
+                        <a href="contact" class="theme-btn hr-btn-gold" data-open-quick-enquiry>Get a free quote <i class="fa-solid fa-arrow-right"></i></a>
                     </div>
+
                 </div>
             </div>
-        </div>
-       </section>
+        </section>
 
-       <!-- News-section-2 Start -->
-       <section class="news-section section-padding fix">
-        <div class="container">
-            <div class="section-title-area">
-                 <div class="section-title">
-                        <span class="sub-title wow fadeInUp">Visa Tips & Guides</span>
-                        <h2 class="split-text-right split-text-in-right">
-                           Latest Travel & Visa Insights
-                        </h2>
-                    </div>
-                <a href="news.php" class="theme-btn">
-                    View Article
-                    <i class="fa-solid fa-arrow-right"></i>
-                </a>
-            </div>
-            <div class="row">
-                <div class="col-xl-12">
-                    <div class="news-main-item fade-up-anim">
-                        <div class="news-left-content">
-                            <h2><sup>25</sup> <span>August,2025</span></h2>
-                            <h3>
-                                <a href="news-details.php">
-                                    Student Visa vs. Work Visa Which One is <br> Right for You?
-                                </a>
-                            </h3>
-                            <div class="news-post">
-                                <span>by admin</span>
-                                <span>StudentVisa</span>
-                            </div>
-                        </div>
-                        <div class="news-right-content">
-                            <div class="news-image">
-                                <img src="assets/img/home-2/news/01.jpg" alt="img">
-                            </div>
-                            <div class="content">
-                                <p>
-                                    Choosing between a student visa and a work visa depends on your goals. Understand the benefits, requirements, and opportunities to select the path that suits your future.”
-                                </p>
-                                <a href="contact.php" class="theme-btn">
-                                    View Article
-                                    <i class="fa-solid fa-arrow-right"></i>
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="news-main-item fade-up-anim">
-                        <div class="news-left-content">
-                            <h2><sup>25</sup> <span>August,2025</span></h2>
-                            <h3>
-                                <a href="news-details.php">
-                                   Common Mistakes Applicants Make <br> During Visa Processing
-                                </a>
-                            </h3>
-                            <div class="news-post">
-                                <span>by admin</span>
-                                <span>StudentVisa</span>
-                            </div>
-                        </div>
-                        <div class="news-right-content">
-                            <div class="news-image">
-                                <img src="assets/img/home-2/news/02.jpg" alt="img">
-                            </div>
-                            <div class="content">
-                                <p>
-                                    Many applicants face delays due to incomplete documents, missed deadlines, or incorrect details. Avoiding these common mistakes ensures a smoother, faster
-                                </p>
-                                <a href="contact.php" class="theme-btn">
-                                    View Article
-                                    <i class="fa-solid fa-arrow-right"></i>
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="news-main-item fade-up-anim">
-                        <div class="news-left-content">
-                            <h2><sup>25</sup> <span>August,2025</span></h2>
-                            <h3>
-                                <a href="news-details.php">
-                                   Latest Visa Policy Updates Every <br> Traveler Should Know
-                                </a>
-                            </h3>
-                            <div class="news-post">
-                                <span>by admin</span>
-                                <span>StudentVisa</span>
-                            </div>
-                        </div>
-                        <div class="news-right-content">
-                            <div class="news-image">
-                                <img src="assets/img/home-2/news/03.jpg" alt="img">
-                            </div>
-                            <div class="content">
-                                <p>
-                                    Stay informed with the latest visa policy updates, including travel restrictions, document requirements, and processing changes, to ensure a smooth, hassle-free journey abroad.
-                                </p>
-                                <a href="contact.php" class="theme-btn">
-                                    View Article
-                                    <i class="fa-solid fa-arrow-right"></i>
-                                </a>
-                            </div>
-                        </div>
-                    </div>
+        <!-- ============ TESTIMONIALS ============ -->
+        <section class="hr-section" id="stories">
+            <div class="container">
+                <div class="hr-head">
+                    <p class="hr-eyebrow">Closed Files</p>
+                    <h2>Recently approved</h2>
+                </div>
+                <div class="hr-test-grid">
+
+                    <article class="hr-test-card">
+                        <span class="hr-test-stamp">Approved</span>
+                        <blockquote>&ldquo;Excellent service! The team guided me through every step, managed documents perfectly, and ensured my visa approval quickly. Truly reliable and professional consultancy service.&rdquo;</blockquote>
+                        <div class="hr-test-who"><b>David Lee</b>Tourist Visa, Australia</div>
+                    </article>
+
+                    <article class="hr-test-card">
+                        <span class="hr-test-stamp">Approved</span>
+                        <blockquote>&ldquo;From document checklist to embassy submission, everything was handled smoothly. The consultant flagged an issue with my paperwork before it became a problem &mdash; saved me weeks of delay.&rdquo;</blockquote>
+                        <div class="hr-test-who"><b>Ananya Sharma</b>Business Visa, Germany</div>
+                    </article>
+
+                    <article class="hr-test-card">
+                        <span class="hr-test-stamp">Approved</span>
+                        <blockquote>&ldquo;We used Visa Agency for our whole team's corporate travel visas. Clear communication, on-time processing, and a single point of contact for every application &mdash; exactly what we needed.&rdquo;</blockquote>
+                        <div class="hr-test-who"><b>Rajeev Menon</b>Corporate Travel Desk, UAE</div>
+                    </article>
+
                 </div>
             </div>
-        </div>
-       </section>
+        </section>
 
-        <!--Footer Section Start -->
-<?php include __DIR__ . '/includes/footer-home.php'; ?>
+        <!-- ============ APOSTILLE / FOREX CROSS-SELL ============ -->
+        <section class="hr-crosssell">
+            <div class="container hr-cross-grid">
+                <div class="hr-cross-item">
+                    <svg class="hr-cross-icon" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                        <rect x="8" y="6" width="26" height="34" rx="2" stroke="var(--brand-navy)" stroke-width="1.4"/>
+                        <path d="M13 14h16M13 20h16M13 26h10" stroke="var(--brand-navy)" stroke-width="1.2" stroke-linecap="round"/>
+                        <circle cx="33" cy="33" r="9" fill="#fff" stroke="var(--brand-gold)" stroke-width="1.4"/>
+                        <path d="M33 28.5v4.9l3.2 2" stroke="var(--brand-gold)" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <h4>Apostille &amp; attestation</h4>
+                    <p>MEA apostille, HRD attestation and Chamber of Commerce legalisation for documents travelling alongside your visa &mdash; degree certificates, marriage certificates, company papers.</p>
+                    <a href="apostille" class="hr-link">See apostille services &rarr;</a>
+                </div>
+                <div class="hr-cross-item">
+                    <svg class="hr-cross-icon" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                        <rect x="6" y="13" width="30" height="20" rx="3" stroke="var(--brand-navy)" stroke-width="1.4"/>
+                        <circle cx="21" cy="23" r="5.5" stroke="var(--brand-navy)" stroke-width="1.2"/>
+                        <path d="M10 13v-2.5a2 2 0 0 1 2-2h22a2 2 0 0 1 2 2V29" stroke="var(--brand-navy)" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+                        <circle cx="34" cy="34" r="9" fill="#fff" stroke="var(--brand-gold)" stroke-width="1.4"/>
+                        <path d="M30.8 34h6.4M33 31.2v5.6" stroke="var(--brand-gold)" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+                    </svg>
+                    <h4>Forex for your trip</h4>
+                    <p>Currency notes, a prepaid forex card, or a compliant outward remittance &mdash; arranged alongside your visa so you're not juggling two providers.</p>
+                    <a href="forex" class="hr-link">See forex services &rarr;</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ FINAL CTA ============ -->
+        <section class="hr-section">
+            <div class="container">
+                <div class="hr-final-cta">
+                    <h2>Your case, one consultant, from first document to final stamp.</h2>
+                    <p>Free discovery call &mdash; no obligation, no generic script.</p>
+                    <a href="contact" class="theme-btn hr-btn-gold" data-open-quick-enquiry>Book your discovery call <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+                <p class="compliance-note mt-4">
+                    Visa Agency provides visa consultancy and documentation assistance. Visa decisions are made
+                    solely by the relevant embassy, consulate, immigration authority or government department.
+                    Visa approval is not guaranteed. Requirements, fees and processing times may change without
+                    notice. Applicants should verify current requirements before submission. Visa Agency is a
+                    technology-enabled visa consultancy and a unit of Tripgation Private Limited.
+                </p>
+            </div>
+        </section>
+
+<?php include __DIR__ . '/includes/footer.php'; ?>

@@ -1,0 +1,190 @@
+# Visa Agency — clean URLs (no .php in public URLs)
+Options -MultiViews
+RewriteEngine On
+RewriteBase /
+
+# Canonical host (architecture audit Phase 6): www.visaagency.in -> visaagency.in,
+# matching the non-www host every canonical tag and sitemap URL already uses
+# (see includes/head-meta.php). This must run before every other rule in this
+# file so a www visit is redirected first, not served then duplicated.
+RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+RewriteRule ^(.*)$ https://%1/$1 [R=301,L]
+
+# Security headers (architecture audit Phase 2). Wrapped in <IfModule> —
+# same reasoning as the GET-blocking rule for the POST-only endpoints
+# further down this file: an unsupported directive in .htaccess causes a
+# 500 Internal Server Error for every request on the site on hosts
+# without the matching module, so every directive here must be able to
+# silently no-op instead of failing the whole file.
+#
+# CSP is intentionally 'unsafe-inline' for script-src/style-src rather
+# than locked down further: this codebase uses inline <script> blocks
+# (e.g. passing PHP-rendered data like window.VSW_COUNTRIES into the
+# page) and inline style="" attributes throughout its 349 PHP entry
+# points. Moving those to a nonce-based policy is real work across the
+# whole codebase and belongs in its own later phase, not bundled into
+# this one; what's below still stops the cheap, common attacks
+# (clickjacking, loading script/image/frame content from a third-party
+# origin, <object>/<embed> injection, <base> tag hijacking) without
+# touching a single existing inline script or style attribute.
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "geolocation=(), camera=(), microphone=()"
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; object-src 'none'"
+</IfModule>
+
+# Disable LiteSpeed's server-level full-page cache (LSCache) entirely.
+# Several cPanel/LiteSpeed hosts turn this on by default at the server
+# or account level, independent of anything in this file -- and it is
+# NOT safe for this site: a page cache stores the whole rendered HTML
+# response, including the one-time CSRF token PHP embeds in the public
+# enquiry forms (see includes/public-csrf.php), and then serves that
+# exact same frozen HTML to every subsequent visitor. Their real PHP
+# session never has that frozen token, so every submission fails
+# "Security check failed" -- 100% of the time, for every visitor, on
+# every browser, until the cache either expires or is purged. This is
+# the same reasoning the static-asset/PHP-page split right below this
+# already documents; LSCache is just a layer further upstream that
+# isn't controlled by the ExpiresByType/Cache-Control rules there.
+<IfModule LiteSpeed>
+    CacheLookup off
+</IfModule>
+
+# Static-asset caching (architecture audit Phase 2). Content-hashed or
+# not, these assets already change through a normal deploy (new files
+# replace old ones at the same path), so a moderate cache lifetime is
+# safe without a cache-busting scheme; PHP pages are deliberately left
+# uncached here since most of them reflect live DB content (enquiry
+# status, CMS edits) that must never be served stale from a shared cache.
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 7 days"
+    ExpiresByType application/javascript "access plus 7 days"
+    ExpiresByType text/javascript "access plus 7 days"
+    ExpiresByType image/png "access plus 30 days"
+    ExpiresByType image/jpeg "access plus 30 days"
+    ExpiresByType image/webp "access plus 30 days"
+    ExpiresByType image/svg+xml "access plus 30 days"
+    ExpiresByType image/x-icon "access plus 30 days"
+    ExpiresByType font/woff2 "access plus 30 days"
+    ExpiresByType font/woff "access plus 30 days"
+</IfModule>
+<IfModule mod_headers.c>
+    <FilesMatch "\.(css|js|png|jpe?g|webp|svg|ico|woff2?)$">
+        Header set Cache-Control "public, max-age=604800"
+    </FilesMatch>
+</IfModule>
+
+# Redirect direct *.php requests to their clean equivalent (except mail-handler.php,
+# which is a form-submission endpoint, not a browsable page).
+RewriteCond %{THE_REQUEST} \s/+([a-zA-Z0-9_-]+)\.php[\s?] [NC]
+RewriteCond %1 !^mail-handler$ [NC]
+RewriteCond %1 !^enquiry-handler$ [NC]
+RewriteCond %1 !^newsletter-subscribe$ [NC]
+RewriteCond %1 !^quick-enquiry-handler$ [NC]
+RewriteCond %1 !^analytics-event$ [NC]
+RewriteCond %1 !^b2b-otp-send$ [NC]
+RewriteCond %1 !^b2b-otp-verify$ [NC]
+RewriteCond %1 !^b2b-partner-register-handler$ [NC]
+RewriteCond %1 !^b2b-document-upload$ [NC]
+RewriteCond %1 !^b2b-login-handler$ [NC]
+RewriteCond %1 !^b2b-reset-password$ [NC]
+RewriteCond %1 !^b2b-new-application-handler$ [NC]
+RewriteCond %1 !^b2b-checklist-save-handler$ [NC]
+RewriteCond %1 !^b2b-support-create-handler$ [NC]
+RewriteCond %1 !^b2b-support-reply-handler$ [NC]
+RewriteCond %1 !^b2b-support-close-handler$ [NC]
+RewriteCond %1 !^b2b-bulk-enquiry-handler$ [NC]
+RewriteCond %1 !^b2b-logo-upload-handler$ [NC]
+RewriteCond %1 !^customer-signup-handler$ [NC]
+RewriteCond %1 !^customer-login-handler$ [NC]
+RewriteCond %1 !^customer-forgot-password-handler$ [NC]
+RewriteCond %1 !^customer-reset-password-handler$ [NC]
+RewriteCond %1 !^customer-resend-verification-handler$ [NC]
+RewriteCond %1 !^customer-document-upload-handler$ [NC]
+RewriteCond %1 !^customer-avatar-upload-handler$ [NC]
+RewriteCond %1 !^customer-profile-update-handler$ [NC]
+RewriteCond %1 !^customer-email-change-handler$ [NC]
+RewriteCond %1 !^customer-email-checklist-handler$ [NC]
+RewriteCond %1 !^customer-checklist-create-handler$ [NC]
+RewriteCond %1 !^customer-checklist-toggle-handler$ [NC]
+RewriteCond %1 !^customer-checklist-delete-handler$ [NC]
+RewriteCond %1 !^customer-saved-country-toggle-handler$ [NC]
+RewriteCond %1 !^customer-support-create-handler$ [NC]
+RewriteCond %1 !^customer-support-reply-handler$ [NC]
+RewriteCond %1 !^customer-support-close-handler$ [NC]
+RewriteCond %1 !^customer-traveller-save-handler$ [NC]
+RewriteCond %1 !^customer-traveller-delete-handler$ [NC]
+RewriteCond %1 !^customer-security-password-handler$ [NC]
+RewriteCond %1 !^customer-security-deactivate-handler$ [NC]
+RewriteCond %1 !^index$ [NC]
+RewriteRule ^ /%1 [R=301,L]
+
+# Redirect /index to /
+RewriteCond %{THE_REQUEST} \s/+index(?:\.php)?[\s?] [NC]
+RewriteRule ^ / [R=301,L]
+
+# Retired duplicate URLs: each of these used to be a second, competing page
+# for content that already has a canonical URL elsewhere on the site.
+RewriteRule ^news-grid/?$ /news [R=301,L]
+RewriteRule ^appointment/?$ /visa-appointment [R=301,L]
+
+# Renamed when Company pages were split back out of /about (see why-choose-us.php).
+RewriteRule ^why-us/?$ /why-choose-us [R=301,L]
+
+# Merged overview pages: the standalone overview page was retired in favour of
+# the hub page for that category, but each category/sub-service still has its
+# own live URL (see visa-services.php, travel-services.php).
+RewriteRule ^our-services/?$ /visa-services [R=301,L]
+RewriteRule ^visa-consultancy-services/?$ /visa-services [R=301,L]
+RewriteRule ^other-services/?$ /travel-services [R=301,L]
+
+# Serve index.php for the homepage
+RewriteRule ^$ index.php [L]
+
+# Dynamically-generated XML sitemap index + type-segmented sub-sitemaps,
+# always in sync with the countries/locations database instead of a stale
+# hand-maintained file.
+RewriteRule ^sitemap\.xml$ sitemap-xml.php [L]
+RewriteRule ^sitemap-pages\.xml$ sitemap-pages-xml.php [L]
+RewriteRule ^sitemap-countries\.xml$ sitemap-countries-xml.php [L]
+RewriteRule ^sitemap-locations\.xml$ sitemap-locations-xml.php [L]
+
+# Country x visa-purpose SEO pages: /countries/{slug}/ and
+# /countries/{country-slug}-{category-slug}/ both dispatch to countries.php,
+# which resolves the slug against the DB and renders the hub or content page.
+RewriteRule ^countries/([a-z0-9-]+)/?$ countries.php?slug=$1 [L,QSA]
+
+# State/city visa-consultant location pages: /visa-consultant/{state}/ and
+# /visa-consultant/{state}/{city}/.
+RewriteRule ^visa-consultant/([a-z0-9-]+)/([a-z0-9-]+)/?$ visa-consultant-city.php?state=$1&city=$2 [L,QSA]
+RewriteRule ^visa-consultant/([a-z0-9-]+)/?$ visa-consultant-state.php?state=$1 [L,QSA]
+
+# Dedicated country x visa-category pages: /japan/tourist-visa, /united-states/business-visa,
+# etc. Must come after the visa-consultant rules above (so /visa-consultant/{state} keeps
+# matching its own specific rule first) and before the generic single-segment catch-all
+# below. visa-category-page.php 404s itself if the two segments don't resolve to a
+# published country_visa_pages row -- this rule only shapes the URL, nothing more.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^([a-z0-9-]+)/([a-z0-9-]+)/?$ visa-category-page.php?country=$1&category=$2 [L,QSA]
+
+# Map a clean URL to its .php file when the file exists and no real
+# file/directory already matches the request.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{DOCUMENT_ROOT}/$1.php -f
+RewriteRule ^([a-zA-Z0-9_-]+)/?$ $1.php [L]
+
+# 404 fallback
+ErrorDocument 404 /404.php
+
+# Never allow mail-handler.php / enquiry-handler.php to be listed/browsed
+# directly via GET from the address bar — they are POST-only endpoints.
+# (Uses mod_rewrite, already required above, rather than <If>/mod_version —
+# some hosts don't have mod_version enabled, and an unsupported directive in
+# .htaccess causes a 500 Internal Server Error for every request on the site.)
+RewriteCond %{REQUEST_METHOD} =GET
+RewriteRule ^(mail-handler|enquiry-handler|newsletter-subscribe|quick-enquiry-handler|analytics-event|b2b-otp-send|b2b-otp-verify|b2b-partner-register-handler|b2b-document-upload|b2b-login-handler|b2b-reset-password|b2b-new-application-handler|b2b-checklist-save-handler|b2b-support-create-handler|b2b-support-reply-handler|b2b-support-close-handler|b2b-bulk-enquiry-handler|b2b-logo-upload-handler)\.php$ - [F,L]

@@ -1,71 +1,62 @@
-        <footer class="footer-section fix bg-cover" style="background-image: url(assets/img/home-1/footer-bg.jpg);">
+<?php
+require_once __DIR__ . '/site-contact.php';
+?>
+
+        <footer class="footer-section footer-pro fix">
             <div class="container">
+<?php include __DIR__ . '/footer-cta.php'; ?>
                 <div class="footer-wrapper">
-                    <div class="row">
-                        <div class="col-xl-12">
-                            <div class="footer-item">
-                                <h2>
-                                    <a href="tel:+917844819819">+91 78448 19819</a>
-                                </h2>
-                                <h2 class="text">#302, Sharda Mansion Apartment, Kailash Puri, Hanuman Nagar, Patna, Bihar 800020</h2>
-                                <div class="footer-list-item">
-                                    <a href="index.php">
-                                        <img src="assets/img/logo/white-logo.svg" alt="img">
-                                    </a>
-                                    <ul class="footer-list">
-                                        <li>
-                                            <a href="index.php">Home</a>
-                                        </li>
-                                        <li>
-                                            <a href="about.php">About Us</a>
-                                        </li>
-                                        <li>
-                                            <a href="country-details.php">Visa</a>
-                                        </li>
-                                        <li>
-                                            <a href="news-details.php">Pages</a>
-                                        </li>
-                                        <li>
-                                            <a href="news.php">Article</a>
-                                        </li>
-                                        <li>
-                                            <a href="contact.php">Contact Us</a>
-                                        </li>
-                                    </ul>
-                                    <div class="social-icon">
-                                        <a href="#"><i class="fa-brands fa-twitter"></i></a>
-                                        <a href="#"><i class="fa-brands fa-instagram"></i></a>
-                                        <a href="#"><i class="fa-brands fa-linkedin"></i></a>
-                                        <a href="#"><i class="fa-brands fa-youtube"></i></a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+<?php include __DIR__ . '/footer-columns.php'; ?>
+                </div>
+            </div>
+            <div class="footer-bottom-bar">
+                <div class="container">
+                    <div class="footer-legal-inline">
+<?php include __DIR__ . '/footer-legal.php'; ?>
                     </div>
                 </div>
             </div>
         </footer>
 
-        <!--Footer-Bottom Section Start -->
-        <div class="footer-bottom">
-            <div class="container">
-                <div class="footer-wrapper">
-                    <p>
-                        Copyright© <span>VISA AGENCY</span> All Rights Reserved.
-                    </p>
-                    <ul class="bottom-list">
-                        <li>
-                            <a href="contact.php">Terms & Conditions</a>
-                        </li>
-                        <li>
-                            <a href="contact.php">Privacy Policy</a>
-                        </li>
-                        <li>
-                            <a href="contact.php">Contact Us</a>
-                        </li>
-                    </ul>
-                </div>
+        <?php
+        $qeWhatsappMsg = rawurlencode('Hello VisaGiri, I would like assistance with a travel/visa-related enquiry.');
+        ?>
+        <div class="qhelp-fab" id="qhelpFab">
+            <div class="qhelp-panel" id="qhelpPanel" role="menu" aria-hidden="true">
+                <button type="button" class="qhelp-option qhelp-option-primary" data-open-quick-enquiry role="menuitem">
+                    <span class="qhelp-option-icon"><i class="fa-solid fa-headset" aria-hidden="true"></i></span>
+                    <span class="qhelp-option-text"><strong>Enquire Now</strong><span>Start a quick enquiry</span></span>
+                </button>
+                <a href="<?php echo $site_whatsapp_url; ?>?text=<?php echo $qeWhatsappMsg; ?>" target="_blank" rel="noopener" class="qhelp-option" role="menuitem" data-track-click="whatsapp_click">
+                    <span class="qhelp-option-icon qhelp-icon-whatsapp"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i></span>
+                    <span class="qhelp-option-text"><strong>WhatsApp Us</strong><span><?php echo $site_phone_display; ?></span></span>
+                </a>
+                <a href="tel:<?php echo $site_phone_e164; ?>" class="qhelp-option" role="menuitem" data-track-click="call_click">
+                    <span class="qhelp-option-icon qhelp-icon-call"><i class="fa-solid fa-phone" aria-hidden="true"></i></span>
+                    <span class="qhelp-option-text"><strong>Call Us</strong><span><?php echo $site_phone_display; ?></span></span>
+                </a>
+                <a href="mailto:info@tripgation.com" class="qhelp-option" role="menuitem" data-track-click="email_click">
+                    <span class="qhelp-option-icon qhelp-icon-email"><i class="fa-solid fa-envelope" aria-hidden="true"></i></span>
+                    <span class="qhelp-option-text"><strong>Email Us</strong><span>info@tripgation.com</span></span>
+                </a>
             </div>
+            <button type="button" class="qhelp-toggle" id="qhelpToggle" aria-expanded="false" aria-controls="qhelpPanel">
+                <span class="qhelp-toggle-icon"><i class="fa-solid fa-comment-dots qhelp-icon-open" aria-hidden="true"></i><i class="fa-solid fa-xmark qhelp-icon-close" aria-hidden="true"></i></span>
+                <span class="qhelp-toggle-label">Need Help?</span>
+            </button>
+        </div>
+
+        <button type="button" class="back-to-top" id="backToTop" aria-label="Back to top">
+            <i class="fa-solid fa-arrow-up"></i>
+        </button>
+
+        <?php include __DIR__ . '/enquiry-modal.php'; ?>
+        <?php include __DIR__ . '/quick-enquiry-modal.php'; ?>
+
+        <div class="mobile-sticky-cta">
+            <a href="tel:<?php echo $site_phone_e164; ?>" data-track-click="call_click"><i class="fa-solid fa-phone"></i> Call</a>
+            <a href="<?php echo $site_whatsapp_url; ?>?text=<?php echo $qeWhatsappMsg; ?>" target="_blank" rel="noopener" data-track-click="whatsapp_click"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
+            <a href="contact" data-open-quick-enquiry><i class="fa-solid fa-paper-plane"></i> Enquire Now</a>
         </div>
 
 
@@ -101,5 +92,9 @@
          <script src="assets/js/SplitText.min.js"></script>
         <!--<< Main.js >>-->
         <script src="assets/js/main.js"></script>
+        <script src="assets/js/currency-rate.js"></script>
+        <script src="assets/js/custom.js<?php echo function_exists('va_asset_v') ? va_asset_v('assets/js/custom.js') : ''; ?>"></script>
+        <script src="assets/js/enquiry-modal.js"></script>
+        <script src="assets/js/quick-enquiry-modal.js"></script>
     </body>
 </html>
