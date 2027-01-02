@@ -268,6 +268,36 @@ button { font-family: inherit; }
     color: #A8707D;
     padding: 18px 12px 7px;
 }
+.crm-nav-group-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    margin-top: 6px;
+    border: none;
+    background: none;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #D9AEB8;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+.crm-nav-group-toggle:hover { background: rgba(255,255,255,0.06); color: #fff; }
+.crm-nav-group-toggle i:first-child { width: 16px; text-align: center; font-size: 13px; }
+.crm-nav-group-toggle span { flex: 1; }
+.crm-nav-group-chevron { font-size: 10px; transition: transform 0.18s ease; color: #A8707D; }
+.crm-nav-group-toggle.is-open .crm-nav-group-chevron { transform: rotate(90deg); }
+.crm-nav-group-toggle.is-open { color: #fff; }
+.crm-nav-group {
+    max-height: 0;
+    overflow: hidden;
+    padding-left: 4px;
+    transition: max-height 0.2s ease;
+}
+.crm-nav-group.is-open { max-height: 1000px; }
 .crm-nav-item {
     display: flex;
     align-items: center;

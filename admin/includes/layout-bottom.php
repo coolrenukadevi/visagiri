@@ -40,6 +40,24 @@
         toggle.addEventListener('click', function () { sidebar.classList.toggle('is-open'); });
     }
 
+    // ---- Sidebar group accordion ----
+    document.querySelectorAll('.crm-nav-group-toggle').forEach(function (btn) {
+        var panel = document.getElementById(btn.dataset.navGroup);
+        if (!panel) { return; }
+        var remembered = null;
+        try { remembered = localStorage.getItem('crmNav_' + btn.dataset.navGroup); } catch (e) {}
+        if (remembered === '1' && !btn.classList.contains('is-open')) {
+            btn.classList.add('is-open');
+            panel.classList.add('is-open');
+        }
+        btn.addEventListener('click', function () {
+            var nowOpen = !btn.classList.contains('is-open');
+            btn.classList.toggle('is-open', nowOpen);
+            panel.classList.toggle('is-open', nowOpen);
+            try { localStorage.setItem('crmNav_' + btn.dataset.navGroup, nowOpen ? '1' : '0'); } catch (e) {}
+        });
+    });
+
     // ---- Global search ----
     var searchInput = document.getElementById('crmGlobalSearch');
     var searchResults = document.getElementById('crmSearchResults');

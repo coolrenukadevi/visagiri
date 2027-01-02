@@ -24,8 +24,8 @@ $ADMIN_PAGE_TITLE = $ADMIN_PAGE_TITLE ?? 'CRM';
 $ADMIN_BREADCRUMB = $ADMIN_BREADCRUMB ?? ['CRM'];
 
 $navItems = [
-    ['section' => 'CRM'],
-    ['key' => 'dashboard', 'label' => 'Dashboard', 'icon' => 'gauge-high', 'href' => 'index.php'],
+    ['section' => 'CRM', 'icon' => 'briefcase'],
+    ['key' => 'dashboard', 'label' => 'Dashboard', 'icon' => 'gauge-high', 'href' => 'index.php', 'standalone' => true],
     ['key' => 'enquiries', 'label' => 'Enquiries', 'icon' => 'inbox', 'href' => 'enquiries.php'],
     ['key' => 'my-enquiries', 'label' => 'My Enquiries', 'icon' => 'user-check', 'href' => 'enquiries.php?mine=1'],
     ['key' => 'followups', 'label' => 'Follow-ups', 'icon' => 'phone-volume', 'href' => 'followups.php'],
@@ -36,14 +36,14 @@ $navItems = [
     ['key' => 'reports', 'label' => 'Reports', 'icon' => 'chart-line', 'href' => 'reports.php', 'roles' => ['Super Admin', 'Admin', 'Sales Manager', 'Visa Manager']],
     ['key' => 'team', 'label' => 'Team Management', 'icon' => 'people-group', 'href' => 'team.php', 'roles' => ['Super Admin']],
 
-    ['section' => 'Visa Management'],
+    ['section' => 'Visa Management', 'icon' => 'passport'],
     ['key' => 'countries', 'label' => 'Countries', 'icon' => 'earth-americas', 'href' => 'countries.php'],
     ['key' => 'visa-pages', 'label' => 'Content Pages', 'icon' => 'file-lines', 'href' => 'visa-pages.php'],
     ['key' => 'visa-types', 'label' => 'Visa Types', 'icon' => 'stamp', 'href' => 'visa-types.php'],
     ['key' => 'resource-articles', 'label' => 'Resource Articles', 'icon' => 'newspaper', 'href' => 'resource-articles.php'],
     ['key' => 'visa-updates', 'label' => 'Visa Updates', 'icon' => 'bell', 'href' => 'resource-articles.php?category=visa-update'],
 
-    ['section' => 'Forex Management'],
+    ['section' => 'Forex Management', 'icon' => 'money-bill-transfer'],
     ['key' => 'forex-dashboard', 'label' => 'Forex Dashboard', 'icon' => 'gauge-high', 'href' => 'forex-dashboard.php'],
     ['key' => 'forex-new', 'label' => 'New Forex Request', 'icon' => 'plus', 'href' => 'forex-request-new.php'],
     ['key' => 'forex-all', 'label' => 'All Requests', 'icon' => 'money-bill-transfer', 'href' => 'forex-requests.php'],
@@ -59,7 +59,7 @@ $navItems = [
     ['key' => 'forex-declaration-templates', 'label' => 'Declaration Templates', 'icon' => 'file-contract', 'href' => 'forex-declaration-templates.php', 'roles' => ['Super Admin', 'Forex Manager']],
     ['key' => 'forex-settings', 'label' => 'Forex Settings', 'icon' => 'sliders', 'href' => 'forex-settings.php', 'roles' => ['Super Admin', 'Forex Manager']],
 
-    ['section' => 'B2B Partner Management'],
+    ['section' => 'B2B Partner Management', 'icon' => 'handshake'],
     ['key' => 'b2b-overview', 'label' => 'Partner Overview', 'icon' => 'gauge-high', 'href' => 'b2b-overview.php'],
     ['key' => 'b2b-partners', 'label' => 'Partner Applications', 'icon' => 'building', 'href' => 'b2b-partners.php'],
     ['key' => 'b2b-partners-approved', 'label' => 'Approved Partners', 'icon' => 'circle-check', 'href' => 'b2b-partners.php?status=Approved'],
@@ -74,14 +74,54 @@ $navItems = [
     ['key' => 'b2b-audit', 'label' => 'Audit Log', 'icon' => 'shield-alt', 'href' => 'b2b-audit.php', 'roles' => ['Super Admin', 'B2B Admin', 'Compliance / Audit']],
     ['key' => 'b2b-recycle-bin', 'label' => 'Recycle Bin', 'icon' => 'trash-can', 'href' => 'b2b-recycle-bin.php', 'roles' => ['Super Admin', 'B2B Admin']],
 
-    ['section' => 'Marketing'],
+    ['section' => 'Marketing', 'icon' => 'bullhorn'],
     ['key' => 'newsletter', 'label' => 'Newsletter Subscribers', 'icon' => 'envelope-open-text', 'href' => 'newsletter.php', 'roles' => ['Super Admin', 'Admin', 'Sales Manager']],
     ['key' => 'enquiry-analytics', 'label' => 'Get Assistance Analytics', 'icon' => 'chart-line', 'href' => 'enquiry-analytics.php', 'roles' => ['Super Admin', 'Admin', 'Sales Manager']],
 
-    ['section' => 'System Administration'],
+    ['section' => 'System Administration', 'icon' => 'gear'],
     ['key' => 'activity-logs', 'label' => 'Activity Logs', 'icon' => 'clock-rotate-left', 'href' => 'activity-logs.php', 'roles' => ['Super Admin', 'B2B Admin', 'Forex Manager', 'Compliance / Audit']],
     ['key' => 'settings', 'label' => 'Settings', 'icon' => 'gear', 'href' => 'settings.php'],
 ];
+
+// Group the flat $navItems list into collapsible sections for the sidebar:
+// each 'section' marker starts a new group, items before the first marker
+// (or flagged 'standalone') render outside any group, and a role check
+// happens here so an empty group (everything in it hidden from this role)
+// never renders a header with nothing underneath it.
+$navGroups = [];
+$standaloneItems = [];
+$currentGroup = null;
+foreach ($navItems as $item) {
+    if (isset($item['section'])) {
+        if ($currentGroup !== null) {
+            $navGroups[] = $currentGroup;
+        }
+        $currentGroup = ['label' => $item['section'], 'icon' => $item['icon'], 'items' => []];
+        continue;
+    }
+    if (!empty($item['roles']) && !in_array(admin_role(), $item['roles'], true)) {
+        continue;
+    }
+    if (!empty($item['standalone']) || $currentGroup === null) {
+        $standaloneItems[] = $item;
+        continue;
+    }
+    $currentGroup['items'][] = $item;
+}
+if ($currentGroup !== null) {
+    $navGroups[] = $currentGroup;
+}
+$navGroups = array_values(array_filter($navGroups, fn($g) => !empty($g['items'])));
+
+$activeGroupIndex = null;
+foreach ($navGroups as $gi => $group) {
+    foreach ($group['items'] as $item) {
+        if (!empty($item['key']) && $item['key'] === $ADMIN_ACTIVE_NAV) {
+            $activeGroupIndex = $gi;
+            break 2;
+        }
+    }
+}
 ?>
 <!doctype html>
 <html lang="en">
@@ -106,22 +146,32 @@ $navItems = [
             <img src="../assets/img/logo/visaagency-logo-dark.png" alt="Visa Agency">
         </div>
         <nav class="crm-nav">
-            <?php foreach ($navItems as $item): ?>
-                <?php if (isset($item['section'])): ?>
-                <div class="crm-nav-section"><?php echo htmlspecialchars($item['section']); ?></div>
-                <?php continue; ?>
-                <?php endif; ?>
-                <?php if (!empty($item['roles']) && !in_array(admin_role(), $item['roles'], true)) continue; ?>
-                <?php if (!empty($item['soon'])): ?>
-                <span class="crm-nav-item is-soon" title="Coming in a later phase">
-                    <i class="fa-solid fa-<?php echo $item['icon']; ?>"></i> <?php echo $item['label']; ?>
-                    <span class="crm-soon-pill">Soon</span>
-                </span>
-                <?php else: ?>
+            <?php foreach ($standaloneItems as $item): ?>
                 <a href="<?php echo $item['href']; ?>" class="crm-nav-item <?php echo $ADMIN_ACTIVE_NAV === $item['key'] ? 'active' : ''; ?>">
                     <i class="fa-solid fa-<?php echo $item['icon']; ?>"></i> <?php echo $item['label']; ?>
                 </a>
-                <?php endif; ?>
+            <?php endforeach; ?>
+            <?php foreach ($navGroups as $gi => $group): ?>
+                <?php $isOpen = $gi === $activeGroupIndex; ?>
+                <button type="button" class="crm-nav-group-toggle <?php echo $isOpen ? 'is-open' : ''; ?>" data-nav-group="group-<?php echo $gi; ?>">
+                    <i class="fa-solid fa-<?php echo $group['icon']; ?>"></i>
+                    <span><?php echo htmlspecialchars($group['label']); ?></span>
+                    <i class="fa-solid fa-chevron-right crm-nav-group-chevron"></i>
+                </button>
+                <div class="crm-nav-group <?php echo $isOpen ? 'is-open' : ''; ?>" id="group-<?php echo $gi; ?>">
+                    <?php foreach ($group['items'] as $item): ?>
+                        <?php if (!empty($item['soon'])): ?>
+                        <span class="crm-nav-item is-soon" title="Coming in a later phase">
+                            <i class="fa-solid fa-<?php echo $item['icon']; ?>"></i> <?php echo $item['label']; ?>
+                            <span class="crm-soon-pill">Soon</span>
+                        </span>
+                        <?php else: ?>
+                        <a href="<?php echo $item['href']; ?>" class="crm-nav-item <?php echo $ADMIN_ACTIVE_NAV === $item['key'] ? 'active' : ''; ?>">
+                            <i class="fa-solid fa-<?php echo $item['icon']; ?>"></i> <?php echo $item['label']; ?>
+                        </a>
+                        <?php endif; ?>
+                    <?php endforeach; ?>
+                </div>
             <?php endforeach; ?>
         </nav>
         <div class="crm-sidebar-user">
