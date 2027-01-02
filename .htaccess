@@ -35,6 +35,23 @@ RewriteRule ^(.*)$ https://%1/$1 [R=301,L]
     Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; object-src 'none'"
 </IfModule>
 
+# Disable LiteSpeed's server-level full-page cache (LSCache) entirely.
+# Several cPanel/LiteSpeed hosts turn this on by default at the server
+# or account level, independent of anything in this file -- and it is
+# NOT safe for this site: a page cache stores the whole rendered HTML
+# response, including the one-time CSRF token PHP embeds in the public
+# enquiry forms (see includes/public-csrf.php), and then serves that
+# exact same frozen HTML to every subsequent visitor. Their real PHP
+# session never has that frozen token, so every submission fails
+# "Security check failed" -- 100% of the time, for every visitor, on
+# every browser, until the cache either expires or is purged. This is
+# the same reasoning the static-asset/PHP-page split right below this
+# already documents; LSCache is just a layer further upstream that
+# isn't controlled by the ExpiresByType/Cache-Control rules there.
+<IfModule LiteSpeed>
+    CacheLookup off
+</IfModule>
+
 # Static-asset caching (architecture audit Phase 2). Content-hashed or
 # not, these assets already change through a normal deploy (new files
 # replace old ones at the same path), so a moderate cache lifetime is
