@@ -42,35 +42,66 @@ $messages = customer_support_messages($pdo, (int) $ticket['id']);
     <span class="cp-status-pill <?php echo $ticket['status'] === 'Resolved' ? 'cp-status-completed' : 'cp-status-open'; ?>"><?php echo htmlspecialchars($ticket['status']); ?></span>
 </div>
 
-<div class="cp-card">
-    <div style="display:flex;flex-direction:column;gap:14px;">
-        <?php foreach ($messages as $m): ?>
-        <div style="padding:12px 14px;border-radius:10px;background:<?php echo $m['sender_type'] === 'customer' ? 'var(--bg)' : '#fff'; ?>;border:1px solid var(--border);">
-            <div style="font-size:11.5px;font-weight:700;color:var(--header);margin-bottom:4px;"><?php echo $m['sender_type'] === 'customer' ? htmlspecialchars($cpCustomer['full_name']) : 'VISA AGENCY Support'; ?> <span style="font-weight:400;color:var(--text);">&middot; <?php echo htmlspecialchars(gmdate('d M Y, g:i A', strtotime($m['created_at']))); ?></span></div>
-            <div style="font-size:13px;color:var(--header);white-space:pre-wrap;"><?php echo htmlspecialchars($m['message']); ?></div>
-        </div>
-        <?php endforeach; ?>
+<div class="cp-card" style="padding-bottom:0;">
+    <div class="cp-detail-tabs">
+        <button type="button" class="cp-detail-tab is-active" data-panel-tab="conversation">Conversation (<?php echo count($messages); ?>)</button>
+        <button type="button" class="cp-detail-tab" data-panel-tab="info">Ticket Info</button>
     </div>
 
-    <?php if ($ticket['status'] !== 'Resolved'): ?>
-    <div style="margin-top:20px;padding-top:18px;border-top:1px solid var(--border);">
-        <form id="replyForm" method="post">
-            <div class="cp-form-group">
-                <label class="cp-form-label">Add a Reply</label>
-                <textarea name="message" class="cp-form-input" rows="3" required></textarea>
-                <div class="cp-form-error-text" data-error-for="message"></div>
+    <div class="cp-detail-tab-panel is-active" data-panel-content="conversation" style="padding:20px 4px;">
+        <div style="display:flex;flex-direction:column;gap:14px;">
+            <?php foreach ($messages as $m): ?>
+            <div style="padding:12px 14px;border-radius:10px;background:<?php echo $m['sender_type'] === 'customer' ? 'var(--bg)' : '#fff'; ?>;border:1px solid var(--border);">
+                <div style="font-size:11.5px;font-weight:700;color:var(--header);margin-bottom:4px;"><?php echo $m['sender_type'] === 'customer' ? htmlspecialchars($cpCustomer['full_name']) : 'VISA AGENCY Support'; ?> <span style="font-weight:400;color:var(--text);">&middot; <?php echo htmlspecialchars(gmdate('d M Y, g:i A', strtotime($m['created_at']))); ?></span></div>
+                <div style="font-size:13px;color:var(--header);white-space:pre-wrap;"><?php echo htmlspecialchars($m['message']); ?></div>
             </div>
-            <div class="cp-form-actions">
-                <button type="submit" class="cp-btn cp-btn-primary" id="replyBtn"><i class="fa-solid fa-paper-plane"></i> Send Reply</button>
-                <button type="button" class="cp-btn cp-btn-secondary" id="closeTicketBtn">Mark as Resolved</button>
-            </div>
-            <div class="cp-form-banner" id="replyBanner"></div>
-        </form>
+            <?php endforeach; ?>
+        </div>
+
+        <?php if ($ticket['status'] !== 'Resolved'): ?>
+        <div style="margin-top:20px;padding-top:18px;border-top:1px solid var(--border);">
+            <form id="replyForm" method="post">
+                <div class="cp-form-group">
+                    <label class="cp-form-label">Add a Reply</label>
+                    <textarea name="message" class="cp-form-input" rows="3" required></textarea>
+                    <div class="cp-form-error-text" data-error-for="message"></div>
+                </div>
+                <div class="cp-form-actions">
+                    <button type="submit" class="cp-btn cp-btn-primary" id="replyBtn"><i class="fa-solid fa-paper-plane"></i> Send Reply</button>
+                    <button type="button" class="cp-btn cp-btn-secondary" id="closeTicketBtn">Mark as Resolved</button>
+                </div>
+                <div class="cp-form-banner" id="replyBanner"></div>
+            </form>
+        </div>
+        <?php else: ?>
+        <div class="cp-form-hint" style="margin-top:18px;">This ticket is marked resolved. Open a new ticket if you need further help.</div>
+        <?php endif; ?>
     </div>
-    <?php else: ?>
-    <div class="cp-form-hint" style="margin-top:18px;">This ticket is marked resolved. Open a new ticket if you need further help.</div>
-    <?php endif; ?>
+
+    <div class="cp-detail-tab-panel" data-panel-content="info" style="padding:20px 4px;">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;font-size:13px;">
+            <div><div style="color:var(--text);font-size:11px;text-transform:uppercase;margin-bottom:3px;">Ticket Reference</div><strong><?php echo htmlspecialchars($ticket['ticket_ref']); ?></strong></div>
+            <div><div style="color:var(--text);font-size:11px;text-transform:uppercase;margin-bottom:3px;">Status</div><strong><?php echo htmlspecialchars($ticket['status']); ?></strong></div>
+            <div><div style="color:var(--text);font-size:11px;text-transform:uppercase;margin-bottom:3px;">Opened</div><strong><?php echo htmlspecialchars(gmdate('d M Y, g:i A', strtotime($ticket['created_at']))); ?></strong></div>
+            <div><div style="color:var(--text);font-size:11px;text-transform:uppercase;margin-bottom:3px;">Last Updated</div><strong><?php echo htmlspecialchars(gmdate('d M Y, g:i A', strtotime($ticket['updated_at']))); ?></strong></div>
+            <div><div style="color:var(--text);font-size:11px;text-transform:uppercase;margin-bottom:3px;">Messages</div><strong><?php echo count($messages); ?></strong></div>
+        </div>
+        <div class="cp-form-hint" style="margin-top:18px;">There's no file-attachment feature for support tickets yet -- if you need to share a document, mention it in your reply and our team will follow up by email.</div>
+    </div>
 </div>
+
+<script>
+(function () {
+    var tabs = document.querySelectorAll('.cp-detail-tab');
+    var panels = document.querySelectorAll('.cp-detail-tab-panel');
+    tabs.forEach(function (t) {
+        t.addEventListener('click', function () {
+            tabs.forEach(function (x) { x.classList.toggle('is-active', x === t); });
+            panels.forEach(function (p) { p.classList.toggle('is-active', p.dataset.panelContent === t.dataset.panelTab); });
+        });
+    });
+})();
+</script>
 
 <script>
 var ticketId = <?php echo (int) $ticket['id']; ?>;

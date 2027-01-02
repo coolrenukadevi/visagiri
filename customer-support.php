@@ -17,6 +17,8 @@ $pdo = customer_support_db();
 $customerId = (int) $cpCustomer['id'];
 
 $tickets = customer_support_list_tickets($pdo, $customerId);
+$openCount = count(array_filter($tickets, fn($t) => $t['status'] !== 'Resolved'));
+$resolvedCount = count($tickets) - $openCount;
 
 function cp_ticket_status_class(string $status): string
 {
@@ -25,10 +27,27 @@ function cp_ticket_status_class(string $status): string
 ?>
 <div class="cp-page-head">
     <div>
-        <h1>Support</h1>
-        <p>Have a question about your enquiry, application or account? Open a ticket and our team will get back to you by email.</p>
+        <h1>Support & Assistance</h1>
+        <p>Our team is here to help you throughout your visa and travel journey.</p>
     </div>
-    <button type="button" class="cp-btn cp-btn-primary" id="newTicketBtn"><i class="fa-solid fa-plus"></i> New Ticket</button>
+    <div class="cp-card" style="margin:0;padding:10px 16px;">
+        <div class="cp-form-hint"><i class="fa-solid fa-clock" style="color:var(--brand-gold);margin-right:5px;"></i>Support Hours</div>
+        <div style="font-size:12.5px;font-weight:700;color:var(--header);"><?php echo $site_hours; ?></div>
+    </div>
+</div>
+
+<div class="cp-summary-grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));">
+    <a href="<?php echo htmlspecialchars($site_whatsapp_url); ?>" target="_blank" rel="noopener" class="cp-summary-card"><div class="cp-summary-icon"><i class="fa-brands fa-whatsapp"></i></div><div><div style="font-size:14px;font-weight:700;color:var(--header);">WhatsApp Support</div><div class="cp-summary-label">Chat with our team</div></div></a>
+    <a href="tel:<?php echo htmlspecialchars($site_phone_e164); ?>" class="cp-summary-card"><div class="cp-summary-icon"><i class="fa-solid fa-phone"></i></div><div><div style="font-size:14px;font-weight:700;color:var(--header);">Call Us</div><div class="cp-summary-label"><?php echo htmlspecialchars($site_phone_display); ?></div></div></a>
+    <button type="button" class="cp-summary-card" id="newTicketBtn" style="border:none;text-align:left;width:100%;font:inherit;"><div class="cp-summary-icon"><i class="fa-solid fa-ticket"></i></div><div><div style="font-size:14px;font-weight:700;color:var(--header);">Raise a Support Request</div><div class="cp-summary-label">Open a ticket</div></div></button>
+</div>
+
+<div class="cp-split-layout cp-split-layout-saved">
+<div>
+<div class="cp-summary-grid" style="margin-bottom:16px;">
+    <div class="cp-summary-card" style="cursor:default;"><div class="cp-summary-icon"><i class="fa-solid fa-headset"></i></div><div><div class="cp-summary-count"><?php echo count($tickets); ?></div><div class="cp-summary-label">All Tickets</div></div></div>
+    <div class="cp-summary-card" style="cursor:default;"><div class="cp-summary-icon"><i class="fa-solid fa-hourglass-half"></i></div><div><div class="cp-summary-count"><?php echo $openCount; ?></div><div class="cp-summary-label">Open</div></div></div>
+    <div class="cp-summary-card" style="cursor:default;"><div class="cp-summary-icon"><i class="fa-solid fa-circle-check"></i></div><div><div class="cp-summary-count"><?php echo $resolvedCount; ?></div><div class="cp-summary-label">Resolved</div></div></div>
 </div>
 
 <div class="cp-card" id="newTicketCard" style="display:none;">
@@ -55,7 +74,7 @@ function cp_ticket_status_class(string $status): string
 </div>
 
 <div class="cp-card">
-    <div class="cp-card-head"><h2>Your Tickets (<?php echo count($tickets); ?>)</h2></div>
+    <div class="cp-card-head"><h2>My Support Tickets (<?php echo count($tickets); ?>)</h2></div>
     <?php if (!$tickets): ?>
     <div class="cp-empty"><i class="fa-solid fa-headset"></i>No support tickets yet.</div>
     <?php else: ?>
@@ -76,6 +95,29 @@ function cp_ticket_status_class(string $status): string
     </table>
     </div>
     <?php endif; ?>
+</div>
+</div>
+
+<div>
+    <div class="cp-card">
+        <div class="cp-profile-section-title" style="font-size:14px;">Frequently Asked Questions</div>
+        <div style="display:flex;flex-direction:column;gap:2px;margin-top:8px;">
+            <a href="customer-checklists.php" class="cp-quick-link-row"><span><i class="fa-solid fa-clipboard-check"></i> Visa Checklist Guide</span><i class="fa-solid fa-chevron-right"></i></a>
+            <a href="customer-applications.php" class="cp-quick-link-row"><span><i class="fa-solid fa-passport"></i> Application Tracking</span><i class="fa-solid fa-chevron-right"></i></a>
+            <a href="customer-documents.php" class="cp-quick-link-row"><span><i class="fa-solid fa-cloud-arrow-up"></i> Document Upload Guide</span><i class="fa-solid fa-chevron-right"></i></a>
+            <a href="visa-faqs" class="cp-quick-link-row"><span><i class="fa-solid fa-circle-question"></i> General Visa FAQs</span><i class="fa-solid fa-chevron-right"></i></a>
+        </div>
+    </div>
+
+    <div class="cp-card">
+        <div class="cp-profile-section-title" style="font-size:14px;">Contact Information</div>
+        <div style="display:flex;flex-direction:column;gap:12px;margin-top:10px;font-size:12.5px;">
+            <div><i class="fa-solid fa-phone" style="color:var(--brand-gold);margin-right:6px;"></i><strong><?php echo htmlspecialchars($site_phone_display); ?></strong></div>
+            <div><i class="fa-solid fa-envelope" style="color:var(--brand-gold);margin-right:6px;"></i><strong><?php echo htmlspecialchars($site_email); ?></strong></div>
+            <div><i class="fa-solid fa-location-dot" style="color:var(--brand-gold);margin-right:6px;"></i><?php echo htmlspecialchars($site_address); ?></div>
+        </div>
+    </div>
+</div>
 </div>
 
 <script>
