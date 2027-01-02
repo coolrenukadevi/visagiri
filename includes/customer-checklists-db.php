@@ -153,6 +153,31 @@ function customer_checklist_set_item_status(PDO $pdo, int $checklistId, int $vis
     $pdo->prepare('UPDATE customer_checklists SET updated_at = ? WHERE id = ?')->execute([$now, $checklistId]);
 }
 
+/** Real country_visa_pages row for this checklist's page -- backs the Visa Requirements / Processing Time tabs. Never fabricated: every field here is whatever content has actually been published for this country+category. */
+function customer_checklist_page(PDO $pdo, int $countryVisaPageId): ?array
+{
+    $stmt = $pdo->prepare('SELECT * FROM country_visa_pages WHERE id = ?');
+    $stmt->execute([$countryVisaPageId]);
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+    return $row ?: null;
+}
+
+/** Real application-process steps for this checklist's page, in order -- empty array if none have been published yet (no fallback/generic steps). */
+function customer_checklist_process_steps(PDO $pdo, int $countryVisaPageId): array
+{
+    $stmt = $pdo->prepare('SELECT * FROM visa_process_steps WHERE country_visa_page_id = ? ORDER BY step_number');
+    $stmt->execute([$countryVisaPageId]);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+/** Real published FAQs for this checklist's page -- empty array if none exist. */
+function customer_checklist_faqs(PDO $pdo, int $countryVisaPageId): array
+{
+    $stmt = $pdo->prepare('SELECT * FROM visa_faqs WHERE country_visa_page_id = ? ORDER BY sort_order');
+    $stmt->execute([$countryVisaPageId]);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
 function customer_checklist_delete(PDO $pdo, int $checklistId, int $customerId): bool
 {
     $stmt = $pdo->prepare('DELETE FROM customer_checklists WHERE id = ? AND customer_id = ?');
