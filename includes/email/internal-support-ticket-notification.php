@@ -7,7 +7,9 @@
  * this email is currently the only way staff learn about a ticket.
  *
  * $data keys: customer_name, customer_email, ticket_ref, subject,
- * message, is_new (bool), created_at.
+ * message, is_new (bool), created_at, party_label (optional, defaults
+ * to 'Customer' -- pass 'Partner' for a B2B partner's own ticket so
+ * staff aren't told a B2B company is a "Customer").
  */
 
 require_once __DIR__ . '/email-components.php';
@@ -21,6 +23,7 @@ function render_internal_support_ticket_notification_email(array $data): array
     $message = trim((string) ($data['message'] ?? ''));
     $isNew = (bool) ($data['is_new'] ?? true);
     $createdAt = (string) ($data['created_at'] ?? gmdate('j F Y, g:i A') . ' UTC');
+    $partyLabel = (string) ($data['party_label'] ?? 'Customer');
 
     $emailSubject = ($isNew ? '[NEW SUPPORT TICKET] ' : '[TICKET REPLY] ') . $ticketRef . ' — ' . $subject;
     $preheader = $customerName . ' — ' . $subject;
@@ -37,8 +40,8 @@ function render_internal_support_ticket_notification_email(array $data): array
         . email_information_card([
             ['Ticket Reference', $ticketRef],
             ['Subject', $subject],
-            ['Customer Name', $customerName],
-            ['Customer Email', $customerEmail],
+            [$partyLabel . ' Name', $customerName],
+            [$partyLabel . ' Email', $customerEmail],
             ['Submitted', $createdAt],
         ])
         . '</td></tr>
@@ -51,7 +54,7 @@ function render_internal_support_ticket_notification_email(array $data): array
         </table>
       </td></tr>
       <tr><td style="padding:0 32px 28px;">'
-        . email_notice('Reply to the customer directly at ' . email_esc($customerEmail) . ' -- there is no in-app staff reply UI for support tickets yet.')
+        . email_notice('Reply to the ' . strtolower($partyLabel) . ' directly at ' . email_esc($customerEmail) . ' -- there is no in-app staff reply UI for support tickets yet.')
         . '</td></tr>
     </table>';
 
@@ -62,11 +65,11 @@ function render_internal_support_ticket_notification_email(array $data): array
     $text = ($isNew ? "A new support ticket has been submitted on VisaAgency.in.\n\n" : "A new reply has been added to a support ticket on VisaAgency.in.\n\n")
         . "Ticket Reference: {$ticketRef}\n"
         . "Subject: {$subject}\n"
-        . "Customer Name: {$customerName}\n"
-        . "Customer Email: {$customerEmail}\n"
+        . "{$partyLabel} Name: {$customerName}\n"
+        . "{$partyLabel} Email: {$customerEmail}\n"
         . "Submitted: {$createdAt}\n\n"
         . "Message:\n{$message}\n\n"
-        . "Reply to the customer directly at {$customerEmail} -- there is no in-app staff reply UI for support tickets yet.\n\n"
+        . "Reply to the " . strtolower($partyLabel) . " directly at {$customerEmail} -- there is no in-app staff reply UI for support tickets yet.\n\n"
         . "--\nVisaAgency.in (A unit of Tripgation Private Limited)\nCIN: U63030UP2020PTC128661\n"
         . "Support: +91 78448 19819 | info@tripgation.com | visaagency.in";
 

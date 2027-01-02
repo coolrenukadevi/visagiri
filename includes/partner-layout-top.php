@@ -39,12 +39,12 @@ $ppNavItems = [
     ['key' => 'quotations', 'label' => 'Quotations', 'icon' => 'file-invoice-dollar', 'href' => 'b2b-quotations.php', 'permission' => 'view_quotations'],
     ['key' => 'invoices', 'label' => 'Invoices &amp; Payments', 'icon' => 'file-invoice', 'href' => 'b2b-invoices.php', 'permission' => 'view_invoices'],
     ['key' => 'wallet', 'label' => 'Wallet &amp; Credit', 'icon' => 'wallet', 'href' => 'b2b-wallet.php', 'permission' => 'view_payments'],
-    ['key' => 'documents', 'label' => 'Documents', 'icon' => 'folder-open', 'href' => 'b2b-documents-partner.php', 'soon' => true],
+    ['key' => 'documents', 'label' => 'Documents', 'icon' => 'folder-open', 'href' => 'b2b-documents-partner.php'],
     ['key' => 'messages', 'label' => 'Messages', 'icon' => 'comments', 'href' => 'b2b-messages.php'],
     ['key' => 'team', 'label' => 'Team Management', 'icon' => 'people-group', 'href' => 'b2b-team.php', 'permission' => 'manage_users'],
     ['key' => 'reports', 'label' => 'Reports', 'icon' => 'chart-line', 'href' => 'b2b-reports-partner.php'],
     ['key' => 'profile', 'label' => 'Company Profile', 'icon' => 'building', 'href' => 'b2b-profile.php'],
-    ['key' => 'support', 'label' => 'Support', 'icon' => 'headset', 'href' => 'b2b-support.php', 'soon' => true],
+    ['key' => 'support', 'label' => 'Support', 'icon' => 'headset', 'href' => 'b2b-support.php'],
 ];
 ?>
 <!doctype html>

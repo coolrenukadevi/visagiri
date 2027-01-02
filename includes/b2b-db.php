@@ -316,6 +316,33 @@ function b2b_db(): PDO
         created_at TEXT NOT NULL
     )");
 
+    // Formal ticket/reply thread, separate from b2b_messages (the free-form
+    // direct chat with a Relationship Manager) -- mirrors
+    // includes/customer-support-db.php's support_tickets/support_ticket_messages
+    // exactly, just partner-scoped. Same real limitation: there is no
+    // dedicated staff support-inbox UI yet, so every new ticket/reply emails
+    // the internal staff inbox instead, same as every other internal
+    // notification in this codebase.
+    $pdo->exec("CREATE TABLE IF NOT EXISTS b2b_support_tickets (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        ticket_ref TEXT UNIQUE NOT NULL,
+        partner_id INTEGER NOT NULL REFERENCES b2b_partners(id) ON DELETE CASCADE,
+        raised_by_user_id INTEGER REFERENCES b2b_partner_users(id),
+        subject TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'Open',
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    )");
+
+    $pdo->exec("CREATE TABLE IF NOT EXISTS b2b_support_ticket_messages (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        ticket_id INTEGER NOT NULL REFERENCES b2b_support_tickets(id) ON DELETE CASCADE,
+        sender_type TEXT NOT NULL DEFAULT 'Partner',
+        sender_name TEXT,
+        message TEXT NOT NULL,
+        created_at TEXT NOT NULL
+    )");
+
     // Deliberately its own table rather than reusing the shared `notifications`
     // table (which the staff CRM bell already reads with a `user_id IS NULL OR
     // user_id = ?` filter — partner-facing rows would either leak into every
@@ -516,6 +543,60 @@ function b2b_generate_ref(PDO $pdo, string $prefix): string
     }
 
     return sprintf('%s-%s-%06d', $prefix, $year, $number);
+}
+
+/**
+ * Support ticket helpers -- same shape as includes/customer-support-db.php's
+ * functions, partner-scoped instead of customer-scoped, and using this
+ * file's own b2b_generate_ref() (TKT-2027-000123) instead of a random ref.
+ */
+function b2b_support_create_ticket(PDO $pdo, int $partnerId, int $userId, string $subject, string $message): array
+{
+    $now = gmdate('c');
+    $ref = b2b_generate_ref($pdo, 'TKT');
+    $pdo->prepare('INSERT INTO b2b_support_tickets (ticket_ref, partner_id, raised_by_user_id, subject, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
+        ->execute([$ref, $partnerId, $userId, $subject, 'Open', $now, $now]);
+    $ticketId = (int) $pdo->lastInsertId();
+
+    $pdo->prepare('INSERT INTO b2b_support_ticket_messages (ticket_id, sender_type, sender_name, message, created_at) VALUES (?, ?, ?, ?, ?)')
+        ->execute([$ticketId, 'Partner', partner_name(), $message, $now]);
+
+    return b2b_support_find_ticket($pdo, $ticketId, $partnerId);
+}
+
+function b2b_support_list_tickets(PDO $pdo, int $partnerId): array
+{
+    $stmt = $pdo->prepare('SELECT * FROM b2b_support_tickets WHERE partner_id = ? ORDER BY updated_at DESC');
+    $stmt->execute([$partnerId]);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+function b2b_support_find_ticket(PDO $pdo, int $ticketId, int $partnerId): ?array
+{
+    $stmt = $pdo->prepare('SELECT * FROM b2b_support_tickets WHERE id = ? AND partner_id = ?');
+    $stmt->execute([$ticketId, $partnerId]);
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+    return $row ?: null;
+}
+
+function b2b_support_messages(PDO $pdo, int $ticketId): array
+{
+    $stmt = $pdo->prepare('SELECT * FROM b2b_support_ticket_messages WHERE ticket_id = ? ORDER BY created_at ASC');
+    $stmt->execute([$ticketId]);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+function b2b_support_add_message(PDO $pdo, int $ticketId, string $message): void
+{
+    $now = gmdate('c');
+    $pdo->prepare('INSERT INTO b2b_support_ticket_messages (ticket_id, sender_type, sender_name, message, created_at) VALUES (?, ?, ?, ?, ?)')
+        ->execute([$ticketId, 'Partner', partner_name(), $message, $now]);
+    $pdo->prepare("UPDATE b2b_support_tickets SET status = 'Open', updated_at = ? WHERE id = ?")->execute([$now, $ticketId]);
+}
+
+function b2b_support_close_ticket(PDO $pdo, int $ticketId): void
+{
+    $pdo->prepare("UPDATE b2b_support_tickets SET status = 'Resolved', updated_at = ? WHERE id = ?")->execute([gmdate('c'), $ticketId]);
 }
 
 /**
