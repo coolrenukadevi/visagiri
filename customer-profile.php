@@ -118,6 +118,8 @@ $hasPendingEmail = (bool) $c['pending_email'];
     <?php endif; ?>
 </div>
 
+<div class="cp-split-layout cp-split-layout-profile">
+<div>
 <div class="cp-card">
     <div class="cp-tabs" role="tablist">
         <button type="button" class="cp-tab-btn is-active" data-tab="personal">Personal Information</button>
@@ -642,6 +644,41 @@ $hasPendingEmail = (bool) $c['pending_email'];
         <div class="cp-form-hint">Two-factor authentication isn't available yet -- it needs an SMS/authenticator gateway this environment doesn't have configured.</div>
     </div>
 </div>
+</div>
+
+<div>
+    <div class="cp-card">
+        <div class="cp-profile-section-title" style="font-size:14px;"><i class="fa-solid fa-shield-halved" style="color:var(--brand-gold);margin-right:6px;"></i>Account Security</div>
+        <div style="display:flex;flex-direction:column;gap:2px;margin-top:8px;">
+            <a href="#security" class="cp-quick-link-row" data-jump-to-tab="security"><span><i class="fa-solid fa-key"></i> Change Password</span><i class="fa-solid fa-chevron-right"></i></a>
+            <a href="#security" class="cp-quick-link-row" data-jump-to-tab="security"><span><i class="fa-solid fa-laptop"></i> Login Activity</span><span class="cp-form-hint"><?php echo count($knownDevices); ?> device<?php echo count($knownDevices) === 1 ? '' : 's'; ?></span></a>
+            <div class="cp-quick-link-row" style="cursor:default;"><span><i class="fa-solid fa-mobile-screen"></i> Two-Factor Verification</span><span class="cp-form-hint">Not available</span></div>
+        </div>
+    </div>
+
+    <div class="cp-card">
+        <div class="cp-profile-section-title" style="font-size:14px;"><i class="fa-solid fa-envelope-circle-check" style="color:var(--brand-gold);margin-right:6px;"></i>Contact Verification</div>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div><div class="cp-form-hint">Email Address</div><div style="font-size:13px;font-weight:600;color:var(--header);"><?php echo cp_val($c, 'email'); ?></div></div>
+                <?php if ($contactVerified): ?><span class="cp-verify-badge is-verified"><i class="fa-solid fa-check"></i> Verified</span><?php else: ?><span class="cp-verify-badge is-pending"><i class="fa-solid fa-clock"></i> Pending</span><?php endif; ?>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div><div class="cp-form-hint">Mobile Number</div><div style="font-size:13px;font-weight:600;color:var(--header);"><?php echo cp_val($c, 'country_code'); ?> <?php echo cp_val($c, 'mobile'); ?></div></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="cp-card">
+        <div class="cp-profile-section-title" style="font-size:14px;"><i class="fa-solid fa-gear" style="color:var(--brand-gold);margin-right:6px;"></i>Account Actions</div>
+        <div style="display:flex;flex-direction:column;gap:2px;margin-top:8px;">
+            <a href="#preferences" class="cp-quick-link-row" data-jump-to-tab="preferences"><span><i class="fa-solid fa-sliders"></i> Manage Preferences</span><i class="fa-solid fa-chevron-right"></i></a>
+            <a href="customer-data-export.php" class="cp-quick-link-row"><span><i class="fa-solid fa-download"></i> Download My Data</span><i class="fa-solid fa-chevron-right"></i></a>
+            <a href="#security" class="cp-quick-link-row" data-jump-to-tab="security"><span><i class="fa-solid fa-triangle-exclamation"></i> Request Account Deactivation</span><i class="fa-solid fa-chevron-right"></i></a>
+        </div>
+    </div>
+</div>
+</div>
 
 <script>
 (function () {
@@ -662,6 +699,9 @@ $hasPendingEmail = (bool) $c['pending_email'];
     if (window.location.hash) {
         activateTab(window.location.hash.slice(1));
     }
+    window.addEventListener('hashchange', function () {
+        if (window.location.hash) { activateTab(window.location.hash.slice(1)); }
+    });
 
     var banner = document.getElementById('profileBanner');
     function showBanner(type, msg) {

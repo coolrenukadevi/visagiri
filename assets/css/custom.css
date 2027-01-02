@@ -9042,8 +9042,18 @@ img.cp-user-avatar { object-fit: cover; }
 .cp-saved-country-card-body { padding: 12px 14px; }
 .cp-saved-country-card-title { font-weight: 700; font-size: 13.5px; color: var(--header); }
 
+.cp-split-layout-profile { grid-template-columns: 1fr 300px; align-items: start; }
+.cp-quick-link-row {
+    display: flex; justify-content: space-between; align-items: center; padding: 9px 4px; text-decoration: none;
+    color: var(--header); font-size: 12.5px; border-radius: 8px;
+}
+a.cp-quick-link-row:hover { background: var(--bg); }
+.cp-quick-link-row i:first-child, .cp-quick-link-row span:first-child i { color: var(--brand-gold); margin-right: 8px; width: 14px; text-align: center; }
+.cp-quick-link-row > i:last-child { color: var(--text); font-size: 11px; }
+
 @media (max-width: 992px) {
-    .cp-split-layout { grid-template-columns: 1fr; }
+    .cp-split-layout { grid-template-columns: minmax(0, 1fr); }
+    .cp-split-layout > * { min-width: 0; }
     .cp-split-list { max-height: none; overflow-y: visible; }
 }
 
