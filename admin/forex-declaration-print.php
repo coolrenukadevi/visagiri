@@ -45,7 +45,7 @@ $rendered = forex_render_declaration($declaration['body_html'], [
     .decl-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #101828; padding-bottom: 16px; margin-bottom: 24px; }
     .decl-header img { height: 30px; }
     .decl-print-btn { margin-bottom: 24px; }
-    .decl-print-btn button { padding: 10px 20px; border-radius: 6px; border: none; background: #7A1227; color: #fff; font-size: 14px; cursor: pointer; }
+    .decl-print-btn button { padding: 10px 20px; border-radius: 6px; border: none; background: #800020; color: #fff; font-size: 14px; cursor: pointer; }
     @media print { .decl-print-btn { display: none; } }
     h3 { color: #101828; }
 </style>
