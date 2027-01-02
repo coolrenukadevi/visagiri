@@ -45,14 +45,14 @@ require_once __DIR__ . '/includes/countries-data.php';
                 <select id="ppCategory" name="visa_category" required>
                     <option value="">Select category</option>
                     <?php foreach (CRM_VISA_CATEGORIES as $cat): ?>
-                    <option value="<?php echo htmlspecialchars($cat); ?>"><?php echo htmlspecialchars($cat); ?></option>
+                    <option value="<?php echo htmlspecialchars($cat); ?>" <?php echo ($_GET['service'] ?? '') === $cat ? 'selected' : ''; ?>><?php echo htmlspecialchars($cat); ?></option>
                     <?php endforeach; ?>
                 </select>
                 <span class="b2b-error" data-error-for="visa_category"></span>
             </div>
             <div class="b2b-field">
                 <label for="ppDestination">Destination Country *</label>
-                <input type="text" id="ppDestination" name="destination_country" required list="ppCountryList" autocomplete="off">
+                <input type="text" id="ppDestination" name="destination_country" required list="ppCountryList" autocomplete="off" value="<?php echo htmlspecialchars($_GET['destination'] ?? ''); ?>">
                 <datalist id="ppCountryList">
                     <?php foreach ($VISA_AGENCY_COUNTRIES as $c): ?><option value="<?php echo htmlspecialchars($c['name']); ?>"><?php endforeach; ?>
                 </datalist>

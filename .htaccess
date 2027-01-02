@@ -92,6 +92,7 @@ RewriteCond %1 !^b2b-document-upload$ [NC]
 RewriteCond %1 !^b2b-login-handler$ [NC]
 RewriteCond %1 !^b2b-reset-password$ [NC]
 RewriteCond %1 !^b2b-new-application-handler$ [NC]
+RewriteCond %1 !^b2b-checklist-save-handler$ [NC]
 RewriteCond %1 !^customer-signup-handler$ [NC]
 RewriteCond %1 !^customer-login-handler$ [NC]
 RewriteCond %1 !^customer-forgot-password-handler$ [NC]
@@ -181,4 +182,4 @@ ErrorDocument 404 /404.php
 # some hosts don't have mod_version enabled, and an unsupported directive in
 # .htaccess causes a 500 Internal Server Error for every request on the site.)
 RewriteCond %{REQUEST_METHOD} =GET
-RewriteRule ^(mail-handler|enquiry-handler|newsletter-subscribe|quick-enquiry-handler|analytics-event|b2b-otp-send|b2b-otp-verify|b2b-partner-register-handler|b2b-document-upload|b2b-login-handler|b2b-reset-password|b2b-new-application-handler)\.php$ - [F,L]
+RewriteRule ^(mail-handler|enquiry-handler|newsletter-subscribe|quick-enquiry-handler|analytics-event|b2b-otp-send|b2b-otp-verify|b2b-partner-register-handler|b2b-document-upload|b2b-login-handler|b2b-reset-password|b2b-new-application-handler|b2b-checklist-save-handler)\.php$ - [F,L]

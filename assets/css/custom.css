@@ -6484,6 +6484,38 @@ html.va-qe-modal-open {
 .pp-filter-btn.is-ghost { background: var(--white); color: var(--text); border-color: var(--border); }
 .pp-filter-btn.is-ghost:hover { background: var(--bg); }
 
+/* Generic button-styled link/button -- same .pp-* namespace as the rest
+   of the B2B portal, used where .pp-filter-btn's styling (borderless,
+   compact) isn't right for a primary/secondary call-to-action. This
+   portal's layout deliberately does not load the public site's main.css
+   (see includes/partner-layout-top.php), so .theme-btn renders unstyled
+   here -- these are the B2B portal's own equivalent. */
+.pp-btn {
+    display: inline-flex; align-items: center; gap: 8px; border-radius: 8px; padding: 10px 18px;
+    font-size: 13.5px; font-weight: 600; cursor: pointer; text-decoration: none; border: 1px solid transparent;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.pp-btn:hover { transform: translateY(-1px); }
+.pp-btn-primary { background: var(--theme); color: #fff; }
+.pp-btn-primary:hover { box-shadow: 0 10px 24px rgba(128, 0, 32, 0.25); }
+.pp-btn-secondary { background: var(--white); color: var(--theme); border-color: var(--theme); }
+.pp-btn-secondary:hover { background: var(--cream, #FFF8E6); }
+
+.pp-alert { border-radius: 10px; padding: 16px 18px; font-size: 13.5px; }
+.pp-alert-warning { background: #FFF8E6; border: 1px solid var(--gold); color: var(--header, #222); }
+.pp-alert-error { background: #FDECEA; border: 1px solid #F1948A; color: #922B21; }
+.pp-alert p { margin: 6px 0 0; color: var(--text); }
+
+.pp-form-note { font-size: 12.5px; margin-top: 10px; }
+.pp-form-note.is-success { color: #16A34A; }
+.pp-form-note.is-error { color: #B42318; }
+
+.vsw-ac-option {
+    display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 14px; border: none; background: none;
+    text-align: left; cursor: pointer; font-size: 13.5px;
+}
+.vsw-ac-option:hover, .vsw-ac-option.is-active { background: var(--bg); }
+
 .pp-table-wrap { overflow-x: auto; }
 table.pp-table { width: 100%; border-collapse: collapse; font-size: 13px; }
 table.pp-table thead th {

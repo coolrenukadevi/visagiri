@@ -388,6 +388,23 @@ function b2b_db(): PDO
     b2b_ensure_column($pdo, 'b2b_partner_documents', 'deleted_at', 'TEXT');
     b2b_ensure_column($pdo, 'b2b_partner_documents', 'deleted_by', 'TEXT');
 
+    // Visa Information Search + Checklist Library (B2B enterprise portal
+    // brief): a partner's saved checklists, scoped to the partner account
+    // itself (not the individual user who saved it) so any authorised team
+    // member can see what the company has already looked up -- mirrors
+    // customer_checklists in includes/customer-checklists-db.php exactly,
+    // just keyed by partner_id instead of customer_id, and reusing the same
+    // real country_visa_pages/visa_documents data rather than a parallel
+    // B2B-only copy of visa content.
+    $pdo->exec("CREATE TABLE IF NOT EXISTS b2b_partner_checklists (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        partner_id INTEGER NOT NULL REFERENCES b2b_partners(id) ON DELETE CASCADE,
+        country_visa_page_id INTEGER NOT NULL REFERENCES country_visa_pages(id) ON DELETE CASCADE,
+        saved_by_user_id INTEGER REFERENCES b2b_partner_users(id),
+        created_at TEXT NOT NULL,
+        UNIQUE(partner_id, country_visa_page_id)
+    )");
+
     b2b_seed_default_settings($pdo);
     b2b_seed_default_tiers($pdo);
 
