@@ -559,8 +559,11 @@ document.addEventListener('click', function (e) {
                 </form>
                 <?php endif; ?>
             </div>
-            <div class="crm-panel-item"><label>Email</label><div class="val"><?php echo htmlspecialchars($partner['contact_email']); ?></div></div>
-            <div class="crm-panel-item"><label>Mobile</label><div class="val"><?php echo htmlspecialchars($partner['contact_mobile']); ?></div></div>
+            <div class="crm-panel-item"><label>Primary Email</label><div class="val"><?php echo htmlspecialchars($partner['contact_email']); ?></div></div>
+            <div class="crm-panel-item"><label>Secondary Email</label><div class="val"><?php echo $partner['contact_secondary_email'] ? htmlspecialchars($partner['contact_secondary_email']) : '—'; ?></div></div>
+            <div class="crm-panel-item"><label>Primary Mobile</label><div class="val"><?php echo htmlspecialchars($partner['contact_mobile']); ?></div></div>
+            <div class="crm-panel-item"><label>Secondary Mobile</label><div class="val"><?php echo $partner['contact_alternate_mobile'] ? htmlspecialchars($partner['contact_alternate_mobile']) : '—'; ?></div></div>
+            <div class="crm-panel-item"><label>WhatsApp Number</label><div class="val"><?php echo $partner['contact_whatsapp'] ? htmlspecialchars($partner['contact_whatsapp']) : '—'; ?></div></div>
             <div class="crm-panel-item"><label>Registration Date</label><div class="val"><?php echo htmlspecialchars(substr($partner['created_at'], 0, 10)); ?></div></div>
             <div class="crm-panel-item"><label>Status</label><div class="val"><span class="crm-status-badge <?php echo b2b_status_class($partner['status']); ?>"><?php echo htmlspecialchars($partner['status']); ?></span></div></div>
             <div class="crm-panel-item"><label>Tier</label><div class="val"><?php echo htmlspecialchars($partner['tier'] ?: 'Not yet assigned'); ?></div></div>
@@ -604,6 +607,11 @@ document.addEventListener('click', function (e) {
 <?php elseif ($tab === 'company'): ?>
     <div class="crm-card">
         <h3 style="margin:0 0 14px;font-size:14px;">Company Information</h3>
+        <?php if ($partner['company_logo']): ?>
+        <div style="margin-bottom:16px;">
+            <img src="../<?php echo htmlspecialchars($partner['company_logo']); ?>" alt="Company logo" style="max-width:140px;max-height:70px;object-fit:contain;border:1px solid var(--c-border);border-radius:8px;padding:8px;">
+        </div>
+        <?php endif; ?>
         <div class="crm-panel-grid">
             <div class="crm-panel-item"><label>Business Type</label><div class="val"><?php echo htmlspecialchars($partner['business_type'] ?: '—'); ?></div></div>
             <div class="crm-panel-item"><label>Year Established</label><div class="val"><?php echo htmlspecialchars($partner['year_established'] ?: '—'); ?></div></div>

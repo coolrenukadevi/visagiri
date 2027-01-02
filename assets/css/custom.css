@@ -6382,7 +6382,9 @@ html.va-qe-modal-open {
 .pp-user-avatar {
     width: 36px; height: 36px; border-radius: 50%; background: var(--gold); color: var(--theme-2-dark);
     display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; flex-shrink: 0;
+    overflow: hidden;
 }
+.pp-user-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .pp-user-avatar.small { width: 30px; height: 30px; font-size: 12px; }
 .pp-user-meta { flex: 1; min-width: 0; }
 .pp-user-name { font-size: 12.5px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

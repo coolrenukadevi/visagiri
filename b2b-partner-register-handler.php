@@ -81,6 +81,10 @@ $contactDesignation = trim($_POST['contact_designation'] ?? '');
 $contactEmail = filter_var(trim($_POST['contact_email'] ?? ''), FILTER_VALIDATE_EMAIL);
 if (!$contactEmail) { $fieldErrors['contact_email'] = 'Please enter a valid email address.'; }
 
+$contactSecondaryEmailRaw = trim($_POST['contact_secondary_email'] ?? '');
+$contactSecondaryEmail = $contactSecondaryEmailRaw !== '' ? filter_var($contactSecondaryEmailRaw, FILTER_VALIDATE_EMAIL) : null;
+if ($contactSecondaryEmailRaw !== '' && !$contactSecondaryEmail) { $fieldErrors['contact_secondary_email'] = 'Please enter a valid email address, or leave this blank.'; }
+
 $contactMobile = preg_replace('/\D/', '', $_POST['contact_mobile'] ?? '');
 if (!preg_match('/^[6-9]\d{9}$/', $contactMobile)) { $fieldErrors['contact_mobile'] = 'Please enter a valid 10-digit mobile number.'; }
 
@@ -141,13 +145,13 @@ $insert = $pdo->prepare('INSERT INTO b2b_partners (
     application_ref, status, upload_token, company_name, business_type, year_established, website, gst_number, pan_number,
     iata_registered, iata_number, tafi_number, other_association, address, city, state, country, pin_code,
     services_offered, visa_specialization, monthly_visa_volume,
-    contact_name, contact_designation, contact_email, contact_mobile, contact_whatsapp, contact_alternate_mobile,
+    contact_name, contact_designation, contact_email, contact_secondary_email, contact_mobile, contact_whatsapp, contact_alternate_mobile,
     ip_address, submitted_at, created_at
 ) VALUES (
     :ref, :status, :upload_token, :company_name, :business_type, :year_established, :website, :gst_number, :pan_number,
     :iata_registered, :iata_number, :tafi_number, :other_association, :address, :city, :state, :country, :pin_code,
     :services_offered, :visa_specialization, :monthly_volume,
-    :contact_name, :contact_designation, :contact_email, :contact_mobile, :contact_whatsapp, :contact_alt_mobile,
+    :contact_name, :contact_designation, :contact_email, :contact_secondary_email, :contact_mobile, :contact_whatsapp, :contact_alt_mobile,
     :ip, :submitted_at, :created_at
 )');
 $insert->execute([
@@ -175,6 +179,7 @@ $insert->execute([
     'contact_name' => $contactName,
     'contact_designation' => $contactDesignation,
     'contact_email' => $contactEmail,
+    'contact_secondary_email' => $contactSecondaryEmail,
     'contact_mobile' => '+91' . $contactMobile,
     'contact_whatsapp' => $contactWhatsapp !== '' ? '+91' . $contactWhatsapp : '+91' . $contactMobile,
     'contact_alt_mobile' => $contactAltMobile !== '' ? '+91' . $contactAltMobile : null,

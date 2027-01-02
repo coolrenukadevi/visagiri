@@ -144,10 +144,15 @@ include __DIR__ . '/includes/header.php';
                                     <label for="contactDesignation">Designation</label>
                                     <input type="text" id="contactDesignation" name="contact_designation">
                                 </div>
-                                <div class="b2b-field b2b-field-full">
+                                <div class="b2b-field">
                                     <label for="contactEmail">Official Email *</label>
                                     <input type="email" id="contactEmail" name="contact_email" required>
                                     <span class="b2b-error" data-error-for="contact_email"></span>
+                                </div>
+                                <div class="b2b-field">
+                                    <label for="contactSecondaryEmail">Secondary Email</label>
+                                    <input type="email" id="contactSecondaryEmail" name="contact_secondary_email">
+                                    <span class="b2b-error" data-error-for="contact_secondary_email"></span>
                                 </div>
                                 <div class="b2b-field">
                                     <label for="contactMobile">Mobile Number *</label>

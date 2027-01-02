@@ -32,10 +32,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $actionError = 'Please choose a field and enter the corrected value.';
         } else {
             $oldValue = '';
-            if ($fieldType === 'company_name') {
-                $oldValue = $partner['company_name'];
-            } elseif ($fieldType === 'contact_name') {
-                $oldValue = $partner['contact_name'];
+            if (isset(B2B_CORRECTION_FIELD_COLUMNS[$fieldType])) {
+                $oldValue = $partner[B2B_CORRECTION_FIELD_COLUMNS[$fieldType]] ?? '';
             } elseif ($fieldType === 'document_name') {
                 $docMatch = null;
                 foreach ($myDocuments as $d) { if ((int) $d['id'] === $targetDocId) { $docMatch = $d; break; } }
@@ -79,11 +77,57 @@ $myRequests = $myRequestsStmt->fetchAll(PDO::FETCH_ASSOC);
         <div class="pp-panel-item"><label>Partner ID</label><div class="val"><?php echo htmlspecialchars($partner['application_ref']); ?></div></div>
         <div class="pp-panel-item"><label>Company Name</label><div class="val"><?php echo htmlspecialchars($partner['company_name']); ?></div></div>
         <div class="pp-panel-item"><label>Contact Person</label><div class="val"><?php echo htmlspecialchars($partner['contact_name']); ?></div></div>
-        <div class="pp-panel-item"><label>Email</label><div class="val"><?php echo htmlspecialchars($partner['contact_email']); ?></div></div>
-        <div class="pp-panel-item"><label>Mobile</label><div class="val"><?php echo htmlspecialchars($partner['contact_mobile']); ?></div></div>
         <div class="pp-panel-item"><label>Status</label><div class="val"><span class="pp-status-badge <?php echo b2b_status_class($partner['status']); ?>"><?php echo htmlspecialchars($partner['status']); ?></span></div></div>
+        <div class="pp-panel-item"><label>Primary Email</label><div class="val"><?php echo htmlspecialchars($partner['contact_email']); ?></div></div>
+        <div class="pp-panel-item"><label>Secondary Email</label><div class="val"><?php echo $partner['contact_secondary_email'] ? htmlspecialchars($partner['contact_secondary_email']) : '—'; ?></div></div>
+        <div class="pp-panel-item"><label>Primary Mobile</label><div class="val"><?php echo htmlspecialchars($partner['contact_mobile']); ?></div></div>
+        <div class="pp-panel-item"><label>Secondary Mobile</label><div class="val"><?php echo $partner['contact_alternate_mobile'] ? htmlspecialchars($partner['contact_alternate_mobile']) : '—'; ?></div></div>
+        <div class="pp-panel-item"><label>WhatsApp Number</label><div class="val"><?php echo $partner['contact_whatsapp'] ? htmlspecialchars($partner['contact_whatsapp']) : '—'; ?></div></div>
     </div>
 </div>
+
+<div class="pp-card">
+    <h3>Company Logo</h3>
+    <p class="pp-page-subtitle" style="margin:-4px 0 14px;">Shown in your partner portal sidebar. No approval needed — update it any time.</p>
+    <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;">
+        <div style="width:72px;height:72px;border-radius:12px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--bg);flex-shrink:0;">
+            <?php if ($partner['company_logo']): ?>
+            <img src="<?php echo htmlspecialchars($partner['company_logo']); ?>" alt="Company logo" style="width:100%;height:100%;object-fit:contain;">
+            <?php else: ?>
+            <i class="fa-solid fa-building" style="font-size:24px;color:var(--text);"></i>
+            <?php endif; ?>
+        </div>
+        <form method="post" enctype="multipart/form-data" id="logoUploadForm" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:100%;">
+            <?php echo b2b_csrf_field(); ?>
+            <input type="file" name="logo_file" accept=".png,.jpg,.jpeg,.svg,.webp" required style="max-width:100%;">
+            <button type="submit" class="pp-btn pp-btn-secondary"><i class="fa-solid fa-upload"></i> Upload</button>
+        </form>
+    </div>
+    <div class="pp-form-note" id="logoUploadMsg"></div>
+</div>
+<script>
+document.getElementById('logoUploadForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var form = this;
+    var msg = document.getElementById('logoUploadMsg');
+    msg.className = 'pp-form-note';
+    msg.textContent = '';
+    fetch('b2b-logo-upload-handler.php', { method: 'POST', body: new FormData(form) })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+            if (data.success) {
+                window.location.reload();
+            } else {
+                msg.className = 'pp-form-note is-error';
+                msg.textContent = data.message || 'Upload failed.';
+            }
+        })
+        .catch(function () {
+            msg.className = 'pp-form-note is-error';
+            msg.textContent = 'Network error. Please try again.';
+        });
+});
+</script>
 
 <div class="pp-card">
     <h3>Request a Correction</h3>

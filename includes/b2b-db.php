@@ -34,6 +34,7 @@ const B2B_MONTHLY_VOLUME_BANDS = ['1-10', '11-25', '26-50', '51-100', '100+'];
 const B2B_DOC_TYPES = [
     'PAN' => 'PAN Card',
     'GST' => 'GST Certificate',
+    'MSME' => 'MSME Certificate',
     'CompanyRegistration' => 'Company Registration Certificate',
     'TradeLicense' => 'Trade License',
     'IATA' => 'IATA Certificate',
@@ -44,9 +45,47 @@ const B2B_DOC_TYPES = [
     'Other' => 'Other Supporting Document',
 ];
 const B2B_DOC_STATUSES = ['Pending', 'Verified', 'Rejected', 'Expired'];
+/**
+ * Every field a partner can request a correction to, keyed by field_type.
+ * 'document_name' is handled specially (targets b2b_partner_documents, not
+ * a b2b_partners column) -- see B2B_CORRECTION_FIELD_TYPES below and
+ * b2b_apply_correction(). Every other entry here is a direct, data-driven
+ * column update: adding a new correctable field only means adding one row
+ * here, no new if/elseif branch anywhere.
+ */
+const B2B_CORRECTION_FIELD_COLUMNS = [
+    'company_name' => 'company_name',
+    'contact_name' => 'contact_name',
+    'contact_email' => 'contact_email',
+    'contact_secondary_email' => 'contact_secondary_email',
+    'contact_mobile' => 'contact_mobile',
+    'contact_alternate_mobile' => 'contact_alternate_mobile',
+    'contact_whatsapp' => 'contact_whatsapp',
+    'gst_number' => 'gst_number',
+    'pan_number' => 'pan_number',
+    'tafi_number' => 'tafi_number',
+    'website' => 'website',
+    'address' => 'address',
+    'city' => 'city',
+    'state' => 'state',
+    'pin_code' => 'pin_code',
+];
 const B2B_CORRECTION_FIELD_TYPES = [
     'company_name' => 'Company Name',
     'contact_name' => 'Contact Person Name',
+    'contact_email' => 'Primary Email',
+    'contact_secondary_email' => 'Secondary Email',
+    'contact_mobile' => 'Primary Mobile',
+    'contact_alternate_mobile' => 'Secondary Mobile',
+    'contact_whatsapp' => 'WhatsApp Number',
+    'gst_number' => 'GST Number',
+    'pan_number' => 'PAN Number',
+    'tafi_number' => 'TAFI Number',
+    'website' => 'Website',
+    'address' => 'Office Address',
+    'city' => 'City',
+    'state' => 'State',
+    'pin_code' => 'PIN Code',
     'document_name' => 'Document Name',
 ];
 const B2B_CORRECTION_STATUSES = ['Pending', 'Approved', 'Rejected'];
@@ -414,6 +453,11 @@ function b2b_db(): PDO
     b2b_ensure_column($pdo, 'b2b_partners', 'archived_by', 'TEXT');
     b2b_ensure_column($pdo, 'b2b_partner_documents', 'deleted_at', 'TEXT');
     b2b_ensure_column($pdo, 'b2b_partner_documents', 'deleted_by', 'TEXT');
+    // A second contact email (e.g. an accounts/ops inbox distinct from the
+    // primary login email) and a self-service company logo -- captured at
+    // registration or added later from the Company Profile page.
+    b2b_ensure_column($pdo, 'b2b_partners', 'contact_secondary_email', 'TEXT');
+    b2b_ensure_column($pdo, 'b2b_partners', 'company_logo', 'TEXT');
 
     // Visa Information Search + Checklist Library (B2B enterprise portal
     // brief): a partner's saved checklists, scoped to the partner account
@@ -784,13 +828,13 @@ function b2b_apply_correction(PDO $pdo, array $request): void
 {
     $partnerId = (int) $request['partner_id'];
     $now = gmdate('c');
-    if ($request['field_type'] === 'company_name') {
-        $pdo->prepare('UPDATE b2b_partners SET company_name = ?, updated_at = ? WHERE id = ?')
+    $fieldType = $request['field_type'];
+
+    if (isset(B2B_CORRECTION_FIELD_COLUMNS[$fieldType])) {
+        $column = B2B_CORRECTION_FIELD_COLUMNS[$fieldType];
+        $pdo->prepare("UPDATE b2b_partners SET $column = ?, updated_at = ? WHERE id = ?")
             ->execute([$request['new_value'], $now, $partnerId]);
-    } elseif ($request['field_type'] === 'contact_name') {
-        $pdo->prepare('UPDATE b2b_partners SET contact_name = ?, updated_at = ? WHERE id = ?')
-            ->execute([$request['new_value'], $now, $partnerId]);
-    } elseif ($request['field_type'] === 'document_name' && $request['target_document_id']) {
+    } elseif ($fieldType === 'document_name' && $request['target_document_id']) {
         $pdo->prepare('UPDATE b2b_partner_documents SET original_filename = ? WHERE id = ? AND partner_id = ?')
             ->execute([$request['new_value'], (int) $request['target_document_id'], $partnerId]);
     }

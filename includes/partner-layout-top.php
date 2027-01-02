@@ -88,7 +88,7 @@ $ppNavItems = [
             <?php endforeach; ?>
         </nav>
         <div class="pp-sidebar-user">
-            <div class="pp-user-avatar"><?php echo strtoupper(substr(partner_name(), 0, 1)); ?></div>
+            <div class="pp-user-avatar"><?php if ($ppPartner['company_logo']): ?><img src="<?php echo htmlspecialchars($ppPartner['company_logo']); ?>" alt=""><?php else: ?><?php echo strtoupper(substr(partner_name(), 0, 1)); ?><?php endif; ?></div>
             <div class="pp-user-meta">
                 <div class="pp-user-name"><?php echo htmlspecialchars(partner_name()); ?></div>
                 <div class="pp-user-role"><?php echo htmlspecialchars(partner_role()); ?> &middot; <?php echo htmlspecialchars(partner_company()); ?></div>
@@ -107,7 +107,7 @@ $ppNavItems = [
                     <?php if ($ppUnreadCount > 0): ?><span class="pp-badge"><?php echo min($ppUnreadCount, 99); ?></span><?php endif; ?>
                 </button>
                 <div class="pp-notif-panel" id="ppNotifPanel" hidden></div>
-                <div class="pp-user-avatar small"><?php echo strtoupper(substr(partner_name(), 0, 1)); ?></div>
+                <div class="pp-user-avatar small"><?php if ($ppPartner['company_logo']): ?><img src="<?php echo htmlspecialchars($ppPartner['company_logo']); ?>" alt=""><?php else: ?><?php echo strtoupper(substr(partner_name(), 0, 1)); ?><?php endif; ?></div>
             </div>
         </div>
         <div class="pp-content">
