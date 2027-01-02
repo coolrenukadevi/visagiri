@@ -32,6 +32,7 @@ $navItems = [
     ['key' => 'applications', 'label' => 'Visa Applications', 'icon' => 'passport', 'href' => 'applications.php'],
     ['key' => 'customers', 'label' => 'Customers', 'icon' => 'users', 'href' => 'customers.php'],
     ['key' => 'documents', 'label' => 'Documents', 'icon' => 'folder-open', 'href' => 'documents.php'],
+    ['key' => 'name-amendments', 'label' => 'Name Amendments', 'icon' => 'pen-to-square', 'href' => 'name-amendments.php', 'roles' => ['Super Admin', 'Admin', 'Visa Manager', 'Operations Executive', 'Visa Consultant']],
     ['key' => 'payments', 'label' => 'Payments', 'icon' => 'credit-card', 'href' => 'payments.php', 'roles' => ['Super Admin', 'Admin', 'Accounts']],
     ['key' => 'reports', 'label' => 'Reports', 'icon' => 'chart-line', 'href' => 'reports.php', 'roles' => ['Super Admin', 'Admin', 'Sales Manager', 'Visa Manager']],
     ['key' => 'team', 'label' => 'Team Management', 'icon' => 'people-group', 'href' => 'team.php', 'roles' => ['Super Admin']],

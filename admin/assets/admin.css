@@ -560,6 +560,36 @@ button { font-family: inherit; }
     .crm-geo-grid { grid-template-columns: 1fr; }
 }
 
+/* ---- Name Amendments: hover-floating card grid ---- */
+.na-status-pending { background: var(--c-amber-bg); color: var(--c-amber); }
+.na-status-approved { background: #E6EBFB; color: #3355CC; }
+.na-status-rejected { background: var(--c-red-bg); color: var(--c-red); }
+.na-status-completed { background: var(--c-green-bg); color: var(--c-green); }
+
+.na-card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; }
+.na-card {
+    background: var(--c-white);
+    border-radius: var(--radius);
+    border: 1px solid var(--c-border);
+    box-shadow: var(--shadow);
+    padding: 18px 20px;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.na-card:hover { transform: translateY(-5px); box-shadow: 0 14px 32px rgba(128,0,32,0.16); }
+.na-card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.na-card-ref { font-size: 12px; font-weight: 700; color: var(--c-navy); }
+.na-card-names { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 700; margin-bottom: 6px; flex-wrap: wrap; }
+.na-old-name { color: var(--c-muted); text-decoration: line-through; font-weight: 500; }
+.na-new-name { color: var(--c-heading); }
+.na-card-names i { color: var(--c-gold, #D4A52C); font-size: 12px; }
+.na-reason { font-size: 12.5px; color: var(--c-text); margin: 0 0 8px; }
+.na-image-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.na-image-thumb { width: 52px; height: 52px; border-radius: 8px; overflow: hidden; display: block; border: 1px solid var(--c-border); }
+.na-image-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.na-upload-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--c-border); flex-wrap: wrap; }
+.na-upload-row input[type="file"] { font-size: 11.5px; max-width: 160px; }
+.na-decide-row { display: flex; gap: 8px; margin-top: 10px; }
+
 /* ---- KPI cards ---- */
 .crm-kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
 .crm-kpi {

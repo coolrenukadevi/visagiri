@@ -4,6 +4,7 @@ $ADMIN_ACTIVE_NAV = 'dashboard';
 $ADMIN_BREADCRUMB = ['CRM', 'Dashboard'];
 require __DIR__ . '/includes/layout-top.php';
 require_once __DIR__ . '/../includes/visa-content-db.php';
+require_once __DIR__ . '/includes/admin-charts.php';
 visa_content_db();
 
 $scopeSql = admin_can_view_all() ? '' : ' AND assigned_to = :me';
@@ -136,30 +137,8 @@ $categoryRows = $categoryStmt->fetchAll(PDO::FETCH_ASSOC);
 $categoryTotal = array_sum(array_column($categoryRows, 'c'));
 $categoryColors = ['#8E2436', '#C9900C', '#3355CC', '#7C3AED', '#16A34A', '#6B7280'];
 
-function crm_donut_segments(array $rows, int $total, array $colors): array
-{
-    if ($total === 0) { return []; }
-    $segments = [];
-    $cumulative = 0;
-    foreach ($rows as $i => $row) {
-        $pct = ((int) $row['c'] / $total) * 100;
-        $segments[] = [
-            'label' => $row['visa_category'] ?: 'Unspecified',
-            'count' => (int) $row['c'],
-            'pct' => round($pct, 1),
-            'start' => round($cumulative, 3),
-            'color' => $colors[$i % count($colors)],
-        ];
-        $cumulative += $pct;
-    }
-    return $segments;
-}
-$categorySegments = crm_donut_segments($categoryRows, $categoryTotal, $categoryColors);
-$conicParts = [];
-foreach ($categorySegments as $seg) {
-    $conicParts[] = "{$seg['color']} {$seg['start']}% " . round($seg['start'] + $seg['pct'], 3) . '%';
-}
-$conicGradient = $conicParts ? 'conic-gradient(' . implode(', ', $conicParts) . ')' : 'var(--c-bg)';
+$categorySegments = crm_donut_segments($categoryRows, $categoryTotal, $categoryColors, 'visa_category');
+$conicGradient = crm_conic_gradient($categorySegments);
 
 // Enquiries trend: last 8 weeks regardless of the KPI date-range selector
 // (a single-week "Today" trend line would be a flat, meaningless chart --
@@ -178,18 +157,6 @@ foreach ($trendWeeks as $w) {
 }
 $trendMax = max(1, max(array_merge($enquiryTrend, $applicationTrend)));
 
-function crm_sparkline_points(array $series, int $max, int $width, int $height): string
-{
-    $count = count($series);
-    if ($count < 2) { return ''; }
-    $points = [];
-    foreach ($series as $i => $v) {
-        $x = round($i / ($count - 1) * $width);
-        $y = round($height - ($v / $max) * $height);
-        $points[] = "$x,$y";
-    }
-    return implode(' ', $points);
-}
 $trendChartW = 560;
 $trendChartH = 160;
 

@@ -91,7 +91,7 @@ $allCategories = $pdo->query('SELECT id, name FROM visa_categories ORDER BY sort
 </div>
 
 <?php if ($view === 'all'): ?>
-<div class="crm-kpi-grid" style="grid-template-columns:repeat(5,1fr);">
+<div class="crm-kpi-grid" style="grid-template-columns:repeat(auto-fit, minmax(140px, 1fr));">
     <a href="visa-pages.php" class="crm-kpi"><div class="crm-kpi-value"><?php echo $totalPages; ?></div><div class="crm-kpi-label">Total Pages</div></a>
     <a href="visa-pages.php?status=published" class="crm-kpi"><div class="crm-kpi-value" style="color:var(--c-green);"><?php echo $publishedCount; ?></div><div class="crm-kpi-label">Published</div></a>
     <a href="visa-pages.php?status=draft" class="crm-kpi"><div class="crm-kpi-value" style="color:var(--c-grey);"><?php echo $statusCounts['draft'] ?? 0; ?></div><div class="crm-kpi-label">Draft</div></a>
