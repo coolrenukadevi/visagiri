@@ -578,6 +578,27 @@ function crm_status_badge_class(string $status): string
     return $map[$status] ?? 'cp-status-open';
 }
 
+const CRM_DOCUMENT_STAGE_STATUSES = ['Documents Pending', 'Documents Under Review', 'Documents Approved', 'Additional Documents Required'];
+
+/**
+ * Real, non-overlapping category for a notification's new_status --
+ * used by the Notifications page's category filter. Every CRM_STATUSES
+ * value falls into exactly one of these three real buckets (Enquiries,
+ * Applications or Documents) -- there's no "Appointments"/"Visa
+ * Updates"/"Account Security" category here because no status-update
+ * row or any other real data actually represents one of those yet.
+ */
+function crm_notification_category(string $status): string
+{
+    if (in_array($status, CRM_ENQUIRY_STAGE_STATUSES, true)) {
+        return 'Enquiries';
+    }
+    if (in_array($status, CRM_DOCUMENT_STAGE_STATUSES, true)) {
+        return 'Documents';
+    }
+    return 'Applications';
+}
+
 /**
  * Real flag emoji for an enquiry's free-text destination_country, looked
  * up by exact name match against countries.flag (the same emoji already
