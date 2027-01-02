@@ -138,7 +138,7 @@ if ($selected) {
     </div>
     <div class="cp-split-detail">
         <?php if ($selected): ?>
-        <?php render_customer_application_panel($pdo, $selected, $selectedDocuments, $selectedStatusHistory, $selectedHasChecklist, $site_whatsapp_url, $site_phone_e164); ?>
+        <?php render_customer_application_panel($pdo, $selected, $selectedDocuments, $selectedStatusHistory, $selectedHasChecklist, $site_whatsapp_url, $site_phone_e164, 'enquiry'); ?>
         <?php endif; ?>
     </div>
 </div>

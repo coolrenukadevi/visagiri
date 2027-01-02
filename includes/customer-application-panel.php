@@ -21,11 +21,12 @@ function cp_panel_doc_status_class(string $status): string
     return $map[$status] ?? 'cp-status-open';
 }
 
-function render_customer_application_panel(PDO $pdo, array $enquiry, array $documents, array $statusHistory, bool $hasChecklist, string $whatsappUrl, string $phoneE164): void
+function render_customer_application_panel(PDO $pdo, array $enquiry, array $documents, array $statusHistory, bool $hasChecklist, string $whatsappUrl, string $phoneE164, string $context = 'application'): void
 {
     $stages = crm_timeline_stages($enquiry['status']);
     $stageLabels = crm_timeline_labels();
     $flag = crm_country_flag($pdo, $enquiry['destination_country']);
+    $isEnquiry = $context === 'enquiry';
     ?>
     <div class="cp-card">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;">
@@ -39,20 +40,28 @@ function render_customer_application_panel(PDO $pdo, array $enquiry, array $docu
             <span class="cp-status-pill <?php echo crm_status_badge_class($enquiry['status']); ?>" style="font-size:12.5px;padding:7px 16px;"><?php echo htmlspecialchars($enquiry['status']); ?></span>
         </div>
 
-        <div style="display:flex;overflow-x:auto;gap:0;padding:20px 4px 4px;">
-            <?php foreach ($stageLabels as $i => $label): ?>
-            <?php $state = $stages[$i] ?? 'pending'; ?>
-            <div style="flex:1;min-width:100px;text-align:center;position:relative;">
-                <?php if ($i > 0): ?><div style="position:absolute;top:13px;left:-50%;width:100%;height:2px;background:<?php echo ($state === 'done' || $state === 'current') ? 'var(--brand-gold)' : 'var(--border)'; ?>;"></div><?php endif; ?>
-                <div style="position:relative;width:26px;height:26px;border-radius:50%;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;
-                    background:<?php echo $state === 'done' ? 'var(--brand-gold)' : ($state === 'current' ? 'var(--theme)' : '#fff'); ?>;
-                    color:<?php echo $state === 'pending' || $state === 'na' ? 'var(--text)' : '#fff'; ?>;
-                    border:2px solid <?php echo $state === 'pending' || $state === 'na' ? 'var(--border)' : ($state === 'done' ? 'var(--brand-gold)' : 'var(--theme)'); ?>;">
-                    <?php echo $state === 'done' ? '<i class="fa-solid fa-check"></i>' : ($i + 1); ?>
+        <div style="display:flex;<?php echo $isEnquiry ? 'flex-wrap:wrap;' : ''; ?>gap:20px;align-items:stretch;margin-top:10px;">
+            <div style="display:flex;overflow-x:auto;gap:0;padding:10px 4px 4px;flex:1;min-width:260px;">
+                <?php foreach ($stageLabels as $i => $label): ?>
+                <?php $state = $stages[$i] ?? 'pending'; ?>
+                <div style="flex:1;min-width:100px;text-align:center;position:relative;">
+                    <?php if ($i > 0): ?><div style="position:absolute;top:13px;left:-50%;width:100%;height:2px;background:<?php echo ($state === 'done' || $state === 'current') ? 'var(--brand-gold)' : 'var(--border)'; ?>;"></div><?php endif; ?>
+                    <div style="position:relative;width:26px;height:26px;border-radius:50%;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;
+                        background:<?php echo $state === 'done' ? 'var(--brand-gold)' : ($state === 'current' ? 'var(--theme)' : '#fff'); ?>;
+                        color:<?php echo $state === 'pending' || $state === 'na' ? 'var(--text)' : '#fff'; ?>;
+                        border:2px solid <?php echo $state === 'pending' || $state === 'na' ? 'var(--border)' : ($state === 'done' ? 'var(--brand-gold)' : 'var(--theme)'); ?>;">
+                        <?php echo $state === 'done' ? '<i class="fa-solid fa-check"></i>' : ($i + 1); ?>
+                    </div>
+                    <div style="font-size:10px;color:var(--text);line-height:1.3;"><?php echo htmlspecialchars($label); ?></div>
                 </div>
-                <div style="font-size:10px;color:var(--text);line-height:1.3;"><?php echo htmlspecialchars($label); ?></div>
+                <?php endforeach; ?>
             </div>
-            <?php endforeach; ?>
+            <?php if ($isEnquiry && !in_array($enquiry['status'], CRM_CLOSED_STATUSES, true)): ?>
+            <div style="background:var(--bg);border:1px solid var(--brand-gold);border-radius:10px;padding:12px 16px;min-width:190px;flex-shrink:0;">
+                <div style="font-size:11px;color:var(--text);text-transform:uppercase;letter-spacing:0.03em;"><i class="fa-solid fa-calendar-check" style="color:var(--brand-gold);margin-right:5px;"></i>Expected Response</div>
+                <div style="font-size:13px;font-weight:700;color:var(--header);margin-top:3px;">Within 1&ndash;2 Working Days</div>
+            </div>
+            <?php endif; ?>
         </div>
     </div>
 
@@ -60,8 +69,10 @@ function render_customer_application_panel(PDO $pdo, array $enquiry, array $docu
         <div class="cp-detail-tabs">
             <button type="button" class="cp-detail-tab is-active" data-panel-tab="overview">Overview</button>
             <button type="button" class="cp-detail-tab" data-panel-tab="documents">Documents (<?php echo count($documents); ?>)</button>
+            <?php if (!$isEnquiry): ?>
             <button type="button" class="cp-detail-tab" data-panel-tab="timeline">Timeline</button>
-            <button type="button" class="cp-detail-tab" data-panel-tab="communication">Communication</button>
+            <?php endif; ?>
+            <button type="button" class="cp-detail-tab" data-panel-tab="communication">Communication<?php echo $isEnquiry ? ' (' . count($statusHistory) . ')' : ''; ?></button>
         </div>
 
         <div class="cp-detail-tab-panel is-active" data-panel-content="overview" style="padding:20px 4px;">
@@ -137,21 +148,43 @@ function render_customer_application_panel(PDO $pdo, array $enquiry, array $docu
         </div>
 
         <div class="cp-detail-tab-panel" data-panel-content="communication" style="padding:20px 4px;">
+            <?php if ($isEnquiry): ?>
+            <?php if ($statusHistory): ?>
+            <div style="display:flex;flex-direction:column;gap:14px;margin-bottom:20px;">
+                <?php foreach (array_reverse($statusHistory) as $su): ?>
+                <div style="display:flex;gap:10px;align-items:flex-start;">
+                    <i class="fa-solid fa-circle-check" style="color:var(--brand-gold);margin-top:3px;font-size:12px;"></i>
+                    <div>
+                        <div style="font-size:12.5px;font-weight:600;color:var(--header);">
+                            <?php echo $su['previous_status'] ? htmlspecialchars($su['previous_status']) . ' &rarr; ' : ''; ?><?php echo htmlspecialchars($su['new_status']); ?>
+                        </div>
+                        <?php if ($su['message']): ?><div style="font-size:12px;color:var(--text);margin-top:2px;"><?php echo htmlspecialchars($su['message']); ?></div><?php endif; ?>
+                        <div style="font-size:11px;color:var(--text);margin-top:2px;"><?php echo htmlspecialchars(gmdate('d M Y, g:i A', strtotime($su['created_at']))); ?></div>
+                    </div>
+                </div>
+                <?php endforeach; ?>
+            </div>
+            <?php else: ?>
+            <div class="cp-empty" style="padding:16px 12px;"><i class="fa-solid fa-clock-rotate-left"></i>No updates yet.</div>
+            <?php endif; ?>
+            <p style="font-size:12.5px;color:var(--text);margin:0 0 12px;">There's no in-app message thread yet -- reach us directly, or reply to your consultant via a support ticket referencing this enquiry.</p>
+            <?php else: ?>
             <p style="font-size:13px;color:var(--text);margin:0 0 16px;">There's no in-app message thread for applications yet -- reach us directly, or open a support ticket referencing this application.</p>
+            <?php endif; ?>
             <div style="display:flex;flex-direction:column;gap:10px;max-width:320px;">
                 <a href="<?php echo htmlspecialchars($whatsappUrl); ?>" target="_blank" rel="noopener" class="cp-btn cp-btn-primary" style="justify-content:center;"><i class="fa-brands fa-whatsapp"></i> Chat on WhatsApp</a>
                 <a href="tel:<?php echo htmlspecialchars($phoneE164); ?>" class="cp-btn cp-btn-secondary" style="justify-content:center;"><i class="fa-solid fa-phone"></i> Call Support</a>
-                <a href="customer-support.php?subject=<?php echo urlencode('Question about ' . $enquiry['enquiry_ref']); ?>" class="cp-btn cp-btn-secondary" style="justify-content:center;"><i class="fa-solid fa-headset"></i> Open a Support Ticket</a>
+                <a href="customer-support.php?subject=<?php echo urlencode('Question about ' . $enquiry['enquiry_ref']); ?>" class="cp-btn cp-btn-secondary" style="justify-content:center;"><i class="fa-solid fa-headset"></i> <?php echo $isEnquiry ? 'Reply to Consultant' : 'Open a Support Ticket'; ?></a>
             </div>
         </div>
     </div>
 
     <div class="cp-card" style="display:flex;flex-wrap:wrap;gap:10px;">
         <button type="button" class="cp-btn cp-btn-primary" data-jump-tab="documents"><i class="fa-solid fa-cloud-arrow-up"></i> Upload Documents</button>
-        <?php if ($hasChecklist): ?>
+        <?php if (!$isEnquiry && $hasChecklist): ?>
         <button type="button" id="emailChecklistBtn" class="cp-btn cp-btn-secondary" data-ref="<?php echo htmlspecialchars($enquiry['enquiry_ref']); ?>"><i class="fa-solid fa-paper-plane"></i> Email My Checklist</button>
         <?php endif; ?>
-        <a href="customer-support.php?subject=<?php echo urlencode('Question about ' . $enquiry['enquiry_ref']); ?>" class="cp-btn cp-btn-secondary"><i class="fa-solid fa-comment-dots"></i> Contact Consultant</a>
+        <a href="customer-support.php?subject=<?php echo urlencode('Question about ' . $enquiry['enquiry_ref']); ?>" class="cp-btn cp-btn-secondary"><i class="fa-solid fa-comment-dots"></i> <?php echo $isEnquiry ? 'Reply to Consultant' : 'Contact Consultant'; ?></a>
         <a href="<?php echo htmlspecialchars($whatsappUrl); ?>" target="_blank" rel="noopener" class="cp-btn cp-btn-secondary"><i class="fa-brands fa-whatsapp"></i> Chat on WhatsApp</a>
     </div>
     <div class="cp-form-banner" id="checklistBanner" style="display:none;"></div>
