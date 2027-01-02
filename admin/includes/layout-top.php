@@ -24,6 +24,7 @@ $ADMIN_PAGE_TITLE = $ADMIN_PAGE_TITLE ?? 'CRM';
 $ADMIN_BREADCRUMB = $ADMIN_BREADCRUMB ?? ['CRM'];
 
 $navItems = [
+    ['section' => 'CRM'],
     ['key' => 'dashboard', 'label' => 'Dashboard', 'icon' => 'gauge-high', 'href' => 'index.php'],
     ['key' => 'enquiries', 'label' => 'Enquiries', 'icon' => 'inbox', 'href' => 'enquiries.php'],
     ['key' => 'my-enquiries', 'label' => 'My Enquiries', 'icon' => 'user-check', 'href' => 'enquiries.php?mine=1'],
@@ -34,12 +35,15 @@ $navItems = [
     ['key' => 'payments', 'label' => 'Payments', 'icon' => 'credit-card', 'href' => 'payments.php', 'roles' => ['Super Admin', 'Admin', 'Accounts']],
     ['key' => 'reports', 'label' => 'Reports', 'icon' => 'chart-line', 'href' => 'reports.php', 'roles' => ['Super Admin', 'Admin', 'Sales Manager']],
     ['key' => 'team', 'label' => 'Team Management', 'icon' => 'people-group', 'href' => 'team.php', 'roles' => ['Super Admin']],
+
+    ['section' => 'Visa Management'],
     ['key' => 'countries', 'label' => 'Countries', 'icon' => 'earth-americas', 'href' => 'countries.php'],
     ['key' => 'visa-pages', 'label' => 'Content Pages', 'icon' => 'file-lines', 'href' => 'visa-pages.php'],
     ['key' => 'visa-types', 'label' => 'Visa Types', 'icon' => 'stamp', 'href' => 'visa-types.php'],
     ['key' => 'resource-articles', 'label' => 'Resource Articles', 'icon' => 'newspaper', 'href' => 'resource-articles.php'],
+    ['key' => 'visa-updates', 'label' => 'Visa Updates', 'icon' => 'bell', 'href' => 'resource-articles.php?category=visa-update'],
 
-    ['section' => 'Forex'],
+    ['section' => 'Forex Management'],
     ['key' => 'forex-dashboard', 'label' => 'Forex Dashboard', 'icon' => 'gauge-high', 'href' => 'forex-dashboard.php'],
     ['key' => 'forex-new', 'label' => 'New Forex Request', 'icon' => 'plus', 'href' => 'forex-request-new.php'],
     ['key' => 'forex-all', 'label' => 'All Requests', 'icon' => 'money-bill-transfer', 'href' => 'forex-requests.php'],
@@ -55,7 +59,7 @@ $navItems = [
     ['key' => 'forex-declaration-templates', 'label' => 'Declaration Templates', 'icon' => 'file-contract', 'href' => 'forex-declaration-templates.php', 'roles' => ['Super Admin', 'Forex Manager']],
     ['key' => 'forex-settings', 'label' => 'Forex Settings', 'icon' => 'sliders', 'href' => 'forex-settings.php', 'roles' => ['Super Admin', 'Forex Manager']],
 
-    ['section' => 'B2B Partners'],
+    ['section' => 'B2B Partner Management'],
     ['key' => 'b2b-overview', 'label' => 'Partner Overview', 'icon' => 'gauge-high', 'href' => 'b2b-overview.php'],
     ['key' => 'b2b-partners', 'label' => 'Partner Applications', 'icon' => 'building', 'href' => 'b2b-partners.php'],
     ['key' => 'b2b-partners-approved', 'label' => 'Approved Partners', 'icon' => 'circle-check', 'href' => 'b2b-partners.php?status=Approved'],
@@ -74,6 +78,8 @@ $navItems = [
     ['key' => 'newsletter', 'label' => 'Newsletter Subscribers', 'icon' => 'envelope-open-text', 'href' => 'newsletter.php', 'roles' => ['Super Admin', 'Admin', 'Sales Manager']],
     ['key' => 'enquiry-analytics', 'label' => 'Get Assistance Analytics', 'icon' => 'chart-line', 'href' => 'enquiry-analytics.php', 'roles' => ['Super Admin', 'Admin', 'Sales Manager']],
 
+    ['section' => 'System Administration'],
+    ['key' => 'activity-logs', 'label' => 'Activity Logs', 'icon' => 'clock-rotate-left', 'href' => 'activity-logs.php', 'roles' => ['Super Admin', 'B2B Admin', 'Forex Manager', 'Compliance / Audit']],
     ['key' => 'settings', 'label' => 'Settings', 'icon' => 'gear', 'href' => 'settings.php'],
 ];
 ?>
