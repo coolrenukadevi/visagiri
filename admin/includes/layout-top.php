@@ -41,6 +41,8 @@ $navItems = [
     ['key' => 'visa-pages', 'label' => 'Content Pages', 'icon' => 'file-lines', 'href' => 'visa-pages.php'],
     ['key' => 'visa-types', 'label' => 'Visa Types', 'icon' => 'stamp', 'href' => 'visa-types.php'],
     ['key' => 'resource-articles', 'label' => 'Resource Articles', 'icon' => 'newspaper', 'href' => 'resource-articles.php'],
+    ['key' => 'embassies', 'label' => 'Embassies &amp; Consulates', 'icon' => 'building-columns', 'href' => 'visa-pages.php?view=embassies'],
+    ['key' => 'visa-rules', 'label' => 'Visa Rules', 'icon' => 'gavel', 'href' => 'visa-pages.php?view=rules'],
     ['key' => 'visa-updates', 'label' => 'Visa Updates', 'icon' => 'bell', 'href' => 'resource-articles.php?category=visa-update'],
 
     ['section' => 'Forex Management', 'icon' => 'money-bill-transfer'],

@@ -3,6 +3,8 @@ $ADMIN_PAGE_TITLE = 'Dashboard';
 $ADMIN_ACTIVE_NAV = 'dashboard';
 $ADMIN_BREADCRUMB = ['CRM', 'Dashboard'];
 require __DIR__ . '/includes/layout-top.php';
+require_once __DIR__ . '/../includes/visa-content-db.php';
+visa_content_db();
 
 $scopeSql = admin_can_view_all() ? '' : ' AND assigned_to = :me';
 $scopeParams = admin_can_view_all() ? [] : ['me' => admin_name()];
@@ -218,6 +220,29 @@ $topDestinations = $topDestStmt->fetchAll(PDO::FETCH_ASSOC);
 $topDestMax = 1;
 foreach ($topDestinations as $d) { $topDestMax = max($topDestMax, (int) $d['c']); }
 
+// Country-wise Enquiry Overview -- grouped by each country's real region/
+// sub_region (from the countries table, not guessed), so the "world
+// overview" reflects actual geography rather than invented map coordinates.
+$countryOverviewStmt = $pdo->prepare("SELECT e.destination_country, COUNT(*) AS c, MAX(co.flag) AS flag, MAX(co.region) AS region
+    FROM enquiries e
+    LEFT JOIN countries co ON LOWER(co.name) = LOWER(e.destination_country)
+    WHERE e.archived_at IS NULL" . $scopeSql . " AND e.destination_country IS NOT NULL AND e.destination_country != ''
+    GROUP BY e.destination_country ORDER BY c DESC LIMIT 24");
+$countryOverviewStmt->execute($scopeParams);
+$countryOverviewRows = $countryOverviewStmt->fetchAll(PDO::FETCH_ASSOC);
+$countryOverviewMax = 1;
+$countryOverviewByRegion = [];
+foreach ($countryOverviewRows as $row) {
+    $region = $row['region'] ?: 'Other';
+    $countryOverviewByRegion[$region][] = $row;
+    $countryOverviewMax = max($countryOverviewMax, (int) $row['c']);
+}
+$countryOverviewRegionOrder = ['North America', 'Europe', 'Middle East', 'Asia', 'Africa', 'South America', 'Oceania', 'Other'];
+$countryOverviewRegionColors = [
+    'North America' => '#3355CC', 'Europe' => '#8E2436', 'Middle East' => '#D4A52C',
+    'Asia' => '#16A34A', 'Africa' => '#7C3AED', 'South America' => '#C2410C', 'Oceania' => '#0E7490', 'Other' => '#6B7280',
+];
+
 $recentStmt = $pdo->prepare("SELECT * FROM enquiries WHERE archived_at IS NULL" . $scopeSql . " ORDER BY created_at DESC LIMIT 8");
 $recentStmt->execute($scopeParams);
 $recentEnquiries = $recentStmt->fetchAll(PDO::FETCH_ASSOC);
@@ -353,6 +378,38 @@ $recentEnquiries = $recentStmt->fetchAll(PDO::FETCH_ASSOC);
         </a>
         <?php endforeach; endif; ?>
     </div>
+</div>
+
+<div class="crm-card crm-geo-card">
+    <h3>Country-wise Enquiry Overview <span style="font-weight:400;font-size:11.5px;color:var(--c-text);">(<?php echo htmlspecialchars($rangeLabel); ?>)</span></h3>
+    <?php if (empty($countryOverviewByRegion)): ?>
+    <div class="crm-empty">No enquiries in this period.</div>
+    <?php else: ?>
+    <div class="crm-geo-grid">
+        <?php foreach ($countryOverviewRegionOrder as $region): if (empty($countryOverviewByRegion[$region])) continue; ?>
+        <div class="crm-geo-region">
+            <div class="crm-geo-region-label" style="color:<?php echo $countryOverviewRegionColors[$region]; ?>;">
+                <span class="crm-geo-region-dot" style="background:<?php echo $countryOverviewRegionColors[$region]; ?>;"></span>
+                <?php echo htmlspecialchars($region); ?>
+            </div>
+            <div class="crm-geo-bubbles">
+                <?php foreach ($countryOverviewByRegion[$region] as $row):
+                    $count = (int) $row['c'];
+                    $size = 34 + round(($count / $countryOverviewMax) * 34);
+                ?>
+                <a href="enquiries.php?country=<?php echo urlencode($row['destination_country']); ?>"
+                   class="crm-geo-bubble"
+                   style="width:<?php echo $size; ?>px;height:<?php echo $size; ?>px;background:<?php echo $countryOverviewRegionColors[$region]; ?>;"
+                   title="<?php echo htmlspecialchars($row['destination_country'] . ': ' . $count . ' ' . ($count === 1 ? 'enquiry' : 'enquiries')); ?>">
+                    <span class="crm-geo-bubble-count"><?php echo $count; ?></span>
+                    <span class="crm-geo-bubble-tip"><?php echo htmlspecialchars(($row['flag'] ?: '') . ' ' . $row['destination_country']); ?>: <strong><?php echo $count; ?></strong></span>
+                </a>
+                <?php endforeach; ?>
+            </div>
+        </div>
+        <?php endforeach; ?>
+    </div>
+    <?php endif; ?>
 </div>
 
 <div class="crm-card">
