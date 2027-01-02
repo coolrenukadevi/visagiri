@@ -496,12 +496,16 @@ function customer_mask_email(string $email): string
  * whose submitted email matches this customer's registered email --
  * covers the common real case of someone submitting a guest enquiry
  * before ever creating an account, then registering later with the same
- * email. Matches by email only (not name/mobile), since email is the one
- * field this CRM has always required on every enquiry and the one this
- * account itself is verified against. Idempotent and cheap (one indexed
- * UPDATE) -- safe to call on every login, not just once at signup, so an
- * enquiry submitted as a guest AFTER the account already exists still
- * gets claimed on the next login rather than staying orphaned forever.
+ * email. Matches by email only (not name/mobile): email is the one field
+ * this CRM has always required on every enquiry and the one this account
+ * itself is verified against, whereas the customer's own mobile number
+ * has no verification step in this system (no SMS gateway) and so isn't
+ * safe to treat as proof of ownership. Idempotent and cheap (one indexed
+ * UPDATE) -- called on every login AND on every customer portal page
+ * load (see includes/customer-portal-top.php), so a guest enquiry
+ * submitted at any point -- before the account existed, or minutes ago
+ * while the customer was already logged in elsewhere -- gets claimed on
+ * the very next request rather than only at the next fresh login.
  */
 function customer_link_existing_enquiries(PDO $pdo, int $customerId, string $email): void
 {

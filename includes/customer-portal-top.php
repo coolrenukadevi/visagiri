@@ -34,6 +34,12 @@ if (!$cpCustomer) {
     exit;
 }
 
+// Claims any guest enquiry (customer_id still NULL) matching this account's
+// verified email on every portal visit, not only at login -- otherwise an
+// enquiry submitted while the customer was already logged in elsewhere
+// stayed invisible in My Enquiries until their next fresh sign-in.
+customer_link_existing_enquiries($pdo, (int) $cpCustomer['id'], $cpCustomer['email']);
+
 $cpUnreadCount = customer_notifications_unread_count($pdo, (int) $cpCustomer['id'], $cpCustomer['notifications_last_read_at']);
 
 $CP_ACTIVE_NAV = $CP_ACTIVE_NAV ?? '';
