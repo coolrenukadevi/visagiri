@@ -9022,6 +9022,26 @@ img.cp-user-avatar { object-fit: cover; }
 .cp-sidebar-category-link.is-active { background: var(--bg); color: var(--theme); font-weight: 700; }
 .cp-sidebar-category-link span:last-child { color: var(--text); font-weight: 600; }
 
+.cp-icon-btn.is-active { background: var(--theme); color: #fff; }
+
+.cp-split-layout-saved { grid-template-columns: 1fr 420px; }
+.cp-saved-country-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+.cp-saved-country-grid.is-list { grid-template-columns: 1fr; }
+.cp-saved-country-card {
+    display: block; text-decoration: none; color: inherit; background: #fff; border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden; transition: border-color 0.15s ease;
+}
+.cp-saved-country-grid.is-list .cp-saved-country-card { display: flex; align-items: center; }
+.cp-saved-country-card:hover { border-color: var(--brand-gold); }
+.cp-saved-country-card.is-selected { border-color: var(--brand-gold); box-shadow: 0 0 0 1px var(--brand-gold); }
+.cp-saved-country-card-banner {
+    height: 80px; background: linear-gradient(135deg, var(--theme) 0%, var(--theme-2) 100%); display: flex;
+    align-items: center; justify-content: center; font-size: 34px;
+}
+.cp-saved-country-grid.is-list .cp-saved-country-card-banner { height: 56px; width: 80px; flex-shrink: 0; font-size: 24px; }
+.cp-saved-country-card-body { padding: 12px 14px; }
+.cp-saved-country-card-title { font-weight: 700; font-size: 13.5px; color: var(--header); }
+
 @media (max-width: 992px) {
     .cp-split-layout { grid-template-columns: 1fr; }
     .cp-split-list { max-height: none; overflow-y: visible; }

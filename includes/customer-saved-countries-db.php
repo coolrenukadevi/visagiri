@@ -78,3 +78,36 @@ function customer_unsave_country(PDO $pdo, int $customerId, int $countryId): voi
 {
     $pdo->prepare('DELETE FROM customer_saved_countries WHERE customer_id = ? AND country_id = ?')->execute([$customerId, $countryId]);
 }
+
+/** Real country record (capital/region/currency/flag etc.) -- used by the Saved Countries detail panel's Overview tab. Never fabricated: every field is whatever is actually stored, or omitted if empty. */
+function customer_country_details(PDO $pdo, int $countryId): ?array
+{
+    $stmt = $pdo->prepare('SELECT * FROM countries WHERE id = ?');
+    $stmt->execute([$countryId]);
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+    return $row ?: null;
+}
+
+/** Same published categories as customer_country_categories(), plus the real processing-time/fee/last-reviewed fields the Visa Requirements and Updates tabs need. */
+function customer_country_categories_detailed(PDO $pdo, int $countryId): array
+{
+    $stmt = $pdo->prepare("SELECT cvp.id AS page_id, cvp.processing_time_text, cvp.government_fee_text, cvp.last_reviewed_date, cvp.updated_at,
+        vc.name AS category_name, vc.slug AS category_slug, c.slug AS country_slug
+        FROM country_visa_pages cvp
+        JOIN visa_categories vc ON vc.id = cvp.visa_category_id
+        JOIN countries c ON c.id = cvp.country_id
+        WHERE cvp.country_id = ? AND cvp.status = 'published'
+        ORDER BY vc.sort_order, vc.name");
+    $stmt->execute([$countryId]);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+/** Count of this customer's real checklists whose country is one of their saved countries -- used for the Saved Countries stat row. */
+function customer_saved_countries_checklist_count(PDO $pdo, int $customerId): int
+{
+    $stmt = $pdo->prepare("SELECT COUNT(*) FROM customer_checklists cc
+        JOIN country_visa_pages cvp ON cvp.id = cc.country_visa_page_id
+        WHERE cc.customer_id = ? AND cvp.country_id IN (SELECT country_id FROM customer_saved_countries WHERE customer_id = ?)");
+    $stmt->execute([$customerId, $customerId]);
+    return (int) $stmt->fetchColumn();
+}
