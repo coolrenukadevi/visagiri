@@ -4,7 +4,7 @@ $ADMIN_ACTIVE_NAV = 'reports';
 $ADMIN_BREADCRUMB = ['CRM', 'Reports'];
 require __DIR__ . '/includes/layout-top.php';
 
-if (!in_array(admin_role(), ['Super Admin', 'Admin', 'Sales Manager'], true)) {
+if (!in_array(admin_role(), ['Super Admin', 'Admin', 'Sales Manager', 'Visa Manager'], true)) {
     http_response_code(403);
     echo '<div class="crm-card">You do not have access to Reports.</div>';
     require __DIR__ . '/includes/layout-bottom.php';

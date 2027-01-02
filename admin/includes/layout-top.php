@@ -33,7 +33,7 @@ $navItems = [
     ['key' => 'customers', 'label' => 'Customers', 'icon' => 'users', 'href' => 'customers.php'],
     ['key' => 'documents', 'label' => 'Documents', 'icon' => 'folder-open', 'href' => 'documents.php'],
     ['key' => 'payments', 'label' => 'Payments', 'icon' => 'credit-card', 'href' => 'payments.php', 'roles' => ['Super Admin', 'Admin', 'Accounts']],
-    ['key' => 'reports', 'label' => 'Reports', 'icon' => 'chart-line', 'href' => 'reports.php', 'roles' => ['Super Admin', 'Admin', 'Sales Manager']],
+    ['key' => 'reports', 'label' => 'Reports', 'icon' => 'chart-line', 'href' => 'reports.php', 'roles' => ['Super Admin', 'Admin', 'Sales Manager', 'Visa Manager']],
     ['key' => 'team', 'label' => 'Team Management', 'icon' => 'people-group', 'href' => 'team.php', 'roles' => ['Super Admin']],
 
     ['section' => 'Visa Management'],
@@ -63,7 +63,7 @@ $navItems = [
     ['key' => 'b2b-overview', 'label' => 'Partner Overview', 'icon' => 'gauge-high', 'href' => 'b2b-overview.php'],
     ['key' => 'b2b-partners', 'label' => 'Partner Applications', 'icon' => 'building', 'href' => 'b2b-partners.php'],
     ['key' => 'b2b-partners-approved', 'label' => 'Approved Partners', 'icon' => 'circle-check', 'href' => 'b2b-partners.php?status=Approved'],
-    ['key' => 'b2b-documents', 'label' => 'Document Verification', 'icon' => 'file-check', 'href' => 'b2b-documents.php', 'roles' => ['Super Admin', 'B2B Admin', 'B2B Relationship Manager']],
+    ['key' => 'b2b-documents', 'label' => 'Document Verification', 'icon' => 'file-check', 'href' => 'b2b-documents.php', 'roles' => ['Super Admin', 'B2B Admin', 'B2B Relationship Manager', 'Operations Executive']],
     ['key' => 'b2b-quotations', 'label' => 'Quotations', 'icon' => 'file-invoice-dollar', 'href' => 'b2b-quotations.php', 'roles' => ['Super Admin', 'B2B Admin', 'B2B Relationship Manager', 'Visa Consultant']],
     ['key' => 'b2b-invoices', 'label' => 'Invoices &amp; Payments', 'icon' => 'file-invoice', 'href' => 'b2b-invoices.php', 'roles' => ['Super Admin', 'B2B Admin', 'Accounts']],
     ['key' => 'b2b-tiers', 'label' => 'Tiers &amp; Pricing', 'icon' => 'layer-group', 'href' => 'b2b-tiers.php', 'roles' => ['Super Admin', 'B2B Admin']],

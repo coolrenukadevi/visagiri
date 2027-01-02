@@ -27,7 +27,7 @@ function b2b_can_manage_enrollment(): bool
 /** Verifying partner KYC documents (not the same as approving the whole application). */
 function b2b_can_verify_documents(): bool
 {
-    return in_array(admin_role(), ['Super Admin', 'B2B Admin', 'B2B Relationship Manager'], true);
+    return in_array(admin_role(), ['Super Admin', 'B2B Admin', 'B2B Relationship Manager', 'Operations Executive'], true);
 }
 
 function b2b_can_manage_quotations(): bool

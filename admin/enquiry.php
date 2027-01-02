@@ -26,11 +26,16 @@ if (!admin_can_view_all() && $enquiry['assigned_to'] !== admin_name()) {
     exit;
 }
 
-if (isset($_GET['archive'])) {
+if (isset($_GET['archive']) && !admin_is_read_only()) {
     $pdo->prepare('UPDATE enquiries SET archived_at = ? WHERE id = ?')->execute([gmdate('c'), $enquiry['id']]);
     crm_log_activity($pdo, $enquiry['id'], admin_name(), 'archived this enquiry');
     header('Location: enquiries.php');
     exit;
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && admin_is_read_only()) {
+    http_response_code(403);
+    exit('Your account has read-only access and cannot make changes.');
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {

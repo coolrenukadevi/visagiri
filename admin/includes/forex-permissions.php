@@ -37,7 +37,7 @@ function forex_can_approve_quotation(): bool
 
 function forex_can_verify_documents(): bool
 {
-    return in_array(admin_role(), ['Super Admin', 'Forex Manager', 'Forex Executive', 'Compliance / Audit'], true);
+    return in_array(admin_role(), ['Super Admin', 'Forex Manager', 'Forex Executive', 'Compliance / Audit', 'Operations Executive'], true);
 }
 
 function forex_can_verify_compliance(): bool

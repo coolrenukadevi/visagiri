@@ -57,6 +57,13 @@ const CRM_ROLES = [
     // original brief's suggested role list. Visa Consultant already
     // existed above and is reused rather than duplicated.
     'Content Manager', 'SEO Manager', 'Visa Researcher', 'Reviewer',
+    // Premium CRM dashboard spec (Phase D): supervisory tier over visa
+    // operations (admin_can_view_all() + Reports), hands-on document
+    // verification (b2b_can_verify_documents() + forex's equivalent),
+    // and a view-only account that deliberately matches no permission
+    // allow-list anywhere, so it gets read access wherever pages aren't
+    // gated (most of them) and zero write access by construction.
+    'Visa Manager', 'Operations Executive', 'Read-only User',
 ];
 const CRM_FOLLOWUP_TYPES = ['Call', 'WhatsApp', 'Email', 'Meeting'];
 const CRM_PAYMENT_METHODS = ['Cash', 'UPI', 'Bank Transfer', 'Credit Card', 'Debit Card', 'Cheque', 'Other'];

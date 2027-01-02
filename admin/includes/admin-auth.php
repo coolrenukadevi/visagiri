@@ -54,13 +54,29 @@ function admin_user_id(): int
     return (int) ($_SESSION['admin_user_id'] ?? 0);
 }
 
-/** True for roles that can see and manage every enquiry, not just their own. */
+/** True for roles that can see every enquiry, not just their own -- despite the
+ * name this is a view-scope check, not a write permission, so Read-only User
+ * belongs here too (its write access is blocked separately by
+ * admin_is_read_only(), not by narrowing what it can see). */
 function admin_can_view_all(): bool
 {
-    return in_array(admin_role(), ['Super Admin', 'Admin', 'Sales Manager', 'Accounts'], true);
+    return in_array(admin_role(), ['Super Admin', 'Admin', 'Sales Manager', 'Accounts', 'Visa Manager', 'Read-only User'], true);
 }
 
 function admin_can_manage_users(): bool
 {
     return admin_role() === 'Super Admin';
+}
+
+/**
+ * A single, explicit opt-out for the view-only role -- most core CRM
+ * write actions (enquiry.php, documents.php) have never been individually
+ * role-gated since every other existing role is expected to write
+ * somewhere. Read-only User is the first role that genuinely shouldn't
+ * write anywhere, so it gets this one shared check at each mutation
+ * entry point rather than a role list bolted onto every action.
+ */
+function admin_is_read_only(): bool
+{
+    return admin_role() === 'Read-only User';
 }

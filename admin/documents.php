@@ -5,6 +5,11 @@ $ADMIN_ACTIVE_NAV = 'documents';
 $ADMIN_BREADCRUMB = ['CRM', 'Documents'];
 require __DIR__ . '/includes/layout-top.php';
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && admin_is_read_only()) {
+    http_response_code(403);
+    exit('Your account has read-only access and cannot make changes.');
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $docId = (int) ($_POST['doc_id'] ?? 0);
     $decision = trim($_POST['decision'] ?? '');
