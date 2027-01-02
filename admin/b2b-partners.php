@@ -1,6 +1,6 @@
 <?php
 $ADMIN_PAGE_TITLE = 'B2B Partners';
-$ADMIN_ACTIVE_NAV = 'b2b-partners';
+$ADMIN_ACTIVE_NAV = ($_GET['status'] ?? '') === 'Approved' ? 'b2b-partners-approved' : 'b2b-partners';
 $ADMIN_BREADCRUMB = ['CRM', 'B2B Partners', 'Applications'];
 require __DIR__ . '/includes/layout-top.php';
 
