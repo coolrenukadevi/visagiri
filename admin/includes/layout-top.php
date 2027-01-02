@@ -70,7 +70,7 @@ $navItems = [
     ['key' => 'b2b-announcements', 'label' => 'Announcements', 'icon' => 'bullhorn', 'href' => 'b2b-announcements.php', 'roles' => ['Super Admin', 'B2B Admin']],
     ['key' => 'b2b-reports', 'label' => 'Partner Reports', 'icon' => 'chart-column', 'href' => 'b2b-reports.php'],
     ['key' => 'b2b-team-access', 'label' => 'Team &amp; Access', 'icon' => 'user-shield', 'href' => 'b2b-team-access.php', 'roles' => ['Super Admin', 'B2B Admin']],
-    ['key' => 'b2b-settings', 'label' => 'B2B Settings', 'icon' => 'sliders', 'href' => 'b2b-settings.php', 'soon' => true, 'roles' => ['Super Admin', 'B2B Admin']],
+    ['key' => 'b2b-settings', 'label' => 'B2B Settings', 'icon' => 'sliders', 'href' => 'b2b-settings.php', 'roles' => ['Super Admin', 'B2B Admin']],
     ['key' => 'b2b-audit', 'label' => 'Audit Log', 'icon' => 'shield-alt', 'href' => 'b2b-audit.php', 'roles' => ['Super Admin', 'B2B Admin', 'Compliance / Audit']],
     ['key' => 'b2b-recycle-bin', 'label' => 'Recycle Bin', 'icon' => 'trash-can', 'href' => 'b2b-recycle-bin.php', 'roles' => ['Super Admin', 'B2B Admin']],
 
@@ -91,6 +91,10 @@ $navItems = [
 <meta name="robots" content="noindex, nofollow">
 <meta name="b2b-csrf-token" content="<?php echo htmlspecialchars(b2b_csrf_token()); ?>">
 <title><?php echo htmlspecialchars($ADMIN_PAGE_TITLE); ?> &ndash; Visa Agency CRM</title>
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/img/favicon-32x32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../assets/img/favicon-16x16.png" sizes="16x16" type="image/png">
+<link rel="shortcut icon" href="../assets/img/favicon.png">
 <link rel="stylesheet" href="../assets/css/all.min.css">
 <link rel="stylesheet" href="assets/admin.css">
 </head>
