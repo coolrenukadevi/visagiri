@@ -35,6 +35,8 @@ $ppNavItems = [
     ['key' => 'dashboard', 'label' => 'Dashboard', 'icon' => 'gauge-high', 'href' => 'b2b-dashboard.php'],
     ['key' => 'visa-information', 'label' => 'Visa Information', 'icon' => 'magnifying-glass', 'href' => 'b2b-visa-information.php'],
     ['key' => 'visa-checklists', 'label' => 'Visa Checklists', 'icon' => 'clipboard-list', 'href' => 'b2b-visa-checklists.php'],
+    ['key' => 'embassy-directory', 'label' => 'Embassy &amp; VAC Directory', 'icon' => 'building-columns', 'href' => 'b2b-embassy-directory.php'],
+    ['key' => 'visa-updates', 'label' => 'Visa Updates &amp; Alerts', 'icon' => 'bell', 'href' => 'b2b-visa-updates.php'],
     ['key' => 'applications', 'label' => 'Visa Applications', 'icon' => 'passport', 'href' => 'b2b-applications.php', 'permission' => 'view_applications'],
     ['key' => 'quotations', 'label' => 'Quotations', 'icon' => 'file-invoice-dollar', 'href' => 'b2b-quotations.php', 'permission' => 'view_quotations'],
     ['key' => 'invoices', 'label' => 'Invoices &amp; Payments', 'icon' => 'file-invoice', 'href' => 'b2b-invoices.php', 'permission' => 'view_invoices'],

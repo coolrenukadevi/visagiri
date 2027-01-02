@@ -6484,6 +6484,13 @@ html.va-qe-modal-open {
 .pp-filter-btn.is-ghost { background: var(--white); color: var(--text); border-color: var(--border); }
 .pp-filter-btn.is-ghost:hover { background: var(--bg); }
 
+.pp-detail-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); }
+.pp-detail-tab {
+    padding: 14px 18px; font-size: 13.5px; font-weight: 600; color: var(--text); border: none; background: none;
+    cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px;
+}
+.pp-detail-tab.is-active { color: var(--theme); border-bottom-color: var(--theme); }
+
 /* Generic button-styled link/button -- same .pp-* namespace as the rest
    of the B2B portal, used where .pp-filter-btn's styling (borderless,
    compact) isn't right for a primary/secondary call-to-action. This
