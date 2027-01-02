@@ -600,6 +600,134 @@ function b2b_support_close_ticket(PDO $pdo, int $ticketId): void
 }
 
 /**
+ * Validates one application row (same fields/rules as
+ * b2b-new-application-handler.php's inline validation, extracted so the
+ * bulk/CSV path in b2b-bulk-enquiry-handler.php can reuse the exact same
+ * rules instead of a second, possibly-drifting copy). $row is a raw
+ * string-keyed array (superglobal-shaped: direct from $_POST, or one
+ * parsed CSV row). Returns ['errors' => [...], 'clean' => [...]] --
+ * $clean is only meaningful when $errors is empty.
+ */
+function b2b_validate_application_row(array $row): array
+{
+    require_once __DIR__ . '/countries-data.php';
+    $errors = [];
+
+    $fullName = trim((string) ($row['full_name'] ?? ''));
+    if ($fullName === '') { $errors['full_name'] = 'Traveller name is required.'; }
+
+    $email = filter_var(trim((string) ($row['email'] ?? '')), FILTER_VALIDATE_EMAIL);
+    if (!$email) { $errors['email'] = 'A valid email address is required.'; }
+
+    $mobile = preg_replace('/\D/', '', (string) ($row['mobile'] ?? ''));
+    if (!preg_match('/^[6-9]\d{9}$/', $mobile)) { $errors['mobile'] = 'A valid 10-digit Indian mobile number is required.'; }
+
+    $passportNumber = strtoupper(trim((string) ($row['passport_number'] ?? '')));
+    $nationality = trim((string) ($row['nationality'] ?? ''));
+
+    $visaCategory = trim((string) ($row['visa_category'] ?? ''));
+    if (!in_array($visaCategory, CRM_VISA_CATEGORIES, true)) { $errors['visa_category'] = 'Visa category must be one of: ' . implode(', ', CRM_VISA_CATEGORIES) . '.'; }
+
+    $destinationCountry = trim((string) ($row['destination_country'] ?? ''));
+    if ($destinationCountry === '') { $errors['destination_country'] = 'Destination country is required.'; }
+
+    $visaType = trim((string) ($row['visa_type'] ?? ''));
+    if ($visaType === '') { $errors['visa_type'] = 'Visa type is required.'; }
+
+    $travelDate = trim((string) ($row['travel_date'] ?? ''));
+    if ($travelDate === '' || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $travelDate)) { $errors['travel_date'] = 'Travel date must be in YYYY-MM-DD format.'; }
+
+    $travellers = (int) ($row['travellers'] ?? 1);
+    if ($travellers < 1) { $travellers = 1; }
+
+    $message = trim((string) ($row['message'] ?? ''));
+
+    if ($errors) {
+        return ['errors' => $errors, 'clean' => []];
+    }
+
+    return ['errors' => [], 'clean' => [
+        'full_name' => $fullName,
+        'email' => $email,
+        'mobile' => $mobile,
+        'passport_number' => $passportNumber,
+        'nationality' => $nationality,
+        'visa_category' => $visaCategory,
+        'destination_country' => $destinationCountry,
+        'visa_type' => $visaType,
+        'travel_date' => $travelDate,
+        'travellers' => $travellers,
+        'message' => $message,
+    ]];
+}
+
+/**
+ * Inserts one already-validated application row into the shared
+ * `enquiries` table and runs the same CRM logging every B2B-submitted
+ * case gets. $notify controls the per-case staff email + partner email
+ * (b2b-new-application-handler.php always wants both; the bulk path
+ * sends one batch summary instead, so it passes false here to avoid
+ * flooding both inboxes with one email per row).
+ */
+function b2b_insert_application(PDO $pdo, array $partner, array $clean, string $sourceNote, bool $notify = true): string
+{
+    $enquiryRef = b2b_generate_ref($pdo, b2b_setting($pdo, 'enquiry_ref_prefix', 'ENQ-B2B'));
+    $trackingCode = crm_generate_tracking_code($pdo);
+    $assignment = enquiry_auto_assign($pdo, $clean['visa_category']);
+    $now = gmdate('c');
+
+    $insert = $pdo->prepare('INSERT INTO enquiries (
+        enquiry_ref, tracking_code, full_name, email, mobile, passport_number, nationality,
+        visa_category, service_required, destination_country, visa_type, travel_date, travellers,
+        message, source, status, assigned_to, partner_id, partner_user_id, ip_address, user_agent, created_at
+    ) VALUES (
+        :ref, :tracking_code, :full_name, :email, :mobile, :passport_number, :nationality,
+        :visa_category, :service_required, :destination_country, :visa_type, :travel_date, :travellers,
+        :message, :source, :status, :assigned_to, :partner_id, :partner_user_id, :ip, :ua, :created_at
+    )');
+    $insert->execute([
+        'ref' => $enquiryRef,
+        'tracking_code' => $trackingCode,
+        'full_name' => $clean['full_name'],
+        'email' => $clean['email'],
+        'mobile' => '+91' . $clean['mobile'],
+        'passport_number' => $clean['passport_number'] ?: null,
+        'nationality' => $clean['nationality'] ?: null,
+        'visa_category' => $clean['visa_category'],
+        'service_required' => $clean['visa_category'],
+        'destination_country' => $clean['destination_country'],
+        'visa_type' => $clean['visa_type'],
+        'travel_date' => $clean['travel_date'],
+        'travellers' => $clean['travellers'],
+        'message' => $clean['message'] . "\n\n" . $sourceNote,
+        'source' => 'Partner',
+        'status' => 'New Enquiry',
+        'assigned_to' => $assignment['name'] ?? null,
+        'partner_id' => $partner['id'],
+        'partner_user_id' => partner_user_id(),
+        'ip' => $_SERVER['REMOTE_ADDR'] ?? '',
+        'ua' => substr($_SERVER['HTTP_USER_AGENT'] ?? '', 0, 300),
+        'created_at' => $now,
+    ]);
+    $enquiryId = (int) $pdo->lastInsertId();
+
+    crm_log_activity($pdo, $enquiryId, partner_name() . ' (B2B Partner)', 'Visa application submitted via B2B Partner Portal', $partner['company_name'] . ' — ' . $partner['application_ref']);
+    crm_log_status_change($pdo, $enquiryId, null, 'New Enquiry', partner_name() . ' (B2B Partner)', 'Application submitted by our B2B partner ' . $partner['company_name'] . '.');
+    crm_notify($pdo, null, 'new_enquiry', "New B2B application {$enquiryRef} from {$partner['company_name']} ({$clean['full_name']}, {$clean['destination_country']}).", $enquiryId);
+
+    if ($notify) {
+        crm_send_staff_email('New B2B Partner Application — ' . $enquiryRef, "Partner: {$partner['company_name']} ({$partner['application_ref']})\nSubmitted by: " . partner_name() . "\n\nTraveller: {$clean['full_name']}\nDestination: {$clean['destination_country']}\nVisa Type: {$clean['visa_type']}\nCategory: {$clean['visa_category']}\nTravel Date: {$clean['travel_date']}\nTravellers: {$clean['travellers']}\n\nView in CRM: admin/enquiry.php?ref=" . $enquiryRef);
+        b2b_notify_partner(
+            $pdo, $partner,
+            "Application Received — $enquiryRef",
+            "Dear " . partner_name() . ",\n\nWe've received the visa application you submitted for {$clean['full_name']}.\n\nReference: $enquiryRef\nDestination: {$clean['destination_country']}\nVisa Type: {$clean['visa_type']}\n\nYou can track this case from your Partner Portal dashboard.\n\nRegards,\nVisaAgency.in B2B Partner Team"
+        );
+    }
+
+    return $enquiryRef;
+}
+
+/**
  * General B2B audit trail — mirrors forex_log_audit()'s exact shape.
  * $entityType is a free-text label ('partner', 'document', 'quotation',
  * 'invoice', 'wallet', 'settings', ...), $entityId nullable for

@@ -11,11 +11,13 @@ require_once __DIR__ . '/includes/countries-data.php';
         <h1 class="pp-page-title">New Visa Application</h1>
         <p class="pp-page-subtitle">Submit a visa case on behalf of your client. It lands directly in our case pipeline.</p>
     </div>
+    <a href="b2b-bulk-enquiry.php" class="pp-btn pp-btn-secondary"><i class="fa-solid fa-file-csv"></i> Bulk / CSV Upload</a>
 </div>
 
 <div class="pp-card" style="max-width:760px;">
     <div class="b2b-form-error" id="ppNewAppError" role="alert" hidden></div>
     <form id="ppNewAppForm" novalidate>
+        <?php echo b2b_csrf_field(); ?>
         <div class="b2b-reg-grid">
             <div class="b2b-field b2b-field-full">
                 <label for="ppFullName">Traveller Full Name *</label>
