@@ -6604,6 +6604,8 @@ table.pp-table tr:hover td { background: var(--bg); }
 .pp-status-badge.b2b-quote-rejected { background: #FCE8E6; color: #C0392B; }
 .pp-status-badge.b2b-quote-revision-requested { background: #FDF1DF; color: #A9720F; }
 .pp-status-badge.b2b-quote-expired { background: #FCE8E6; color: #C0392B; }
+.pp-status-badge.b2b-quote-viewed { background: #EEEBFC; color: #5B4FE0; }
+.pp-status-badge.b2b-quote-cancelled { background: var(--bg); color: var(--text); }
 
 .pp-status-badge.b2b-inv-draft { background: var(--bg); color: var(--text); }
 .pp-status-badge.b2b-inv-issued { background: #EAF0FF; color: #3355CC; }

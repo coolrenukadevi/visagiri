@@ -17,7 +17,7 @@ $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 $pendingCount = 0;
 $acceptedCount = 0;
 foreach ($rows as $r) {
-    if ($r['status'] === 'Sent') { $pendingCount++; }
+    if (in_array($r['status'], ['Sent', 'Viewed'], true)) { $pendingCount++; }
     if ($r['status'] === 'Accepted') { $acceptedCount++; }
 }
 ?>

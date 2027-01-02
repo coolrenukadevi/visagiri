@@ -100,6 +100,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $visaType = trim($_POST['visa_type'] ?? '');
         $applicantsCount = max(1, (int) ($_POST['applicants_count'] ?? 1));
         $enquiryId = filter_var($_POST['enquiry_id'] ?? '', FILTER_VALIDATE_INT) ?: null;
+        $supersedesId = filter_var($_POST['supersedes_id'] ?? '', FILTER_VALIDATE_INT) ?: null;
 
         $fees = [];
         foreach (['visa_fee', 'service_fee', 'embassy_fee', 'appointment_fee', 'courier_fee', 'other_charges', 'discount', 'gst'] as $f) {
@@ -116,6 +117,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $enquiryId = null;
             }
         }
+        if ($actionError === '' && $supersedesId) {
+            $supStmt = $pdo->prepare("SELECT quotation_ref FROM b2b_quotations WHERE id = ? AND partner_id = ? AND status = 'Revision Requested'");
+            $supStmt->execute([$supersedesId, $partnerId]);
+            $supersededRef = $supStmt->fetchColumn();
+            if (!$supersededRef) {
+                $supersedesId = null;
+            }
+        }
 
         if ($actionError === '') {
             $total = round($fees['visa_fee'] + $fees['service_fee'] + $fees['embassy_fee'] + $fees['appointment_fee'] + $fees['courier_fee'] + $fees['other_charges'] - $fees['discount'] + $fees['gst'], 2);
@@ -128,16 +137,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $insQ = $pdo->prepare('INSERT INTO b2b_quotations (
                 quotation_ref, partner_id, enquiry_id, service_category, country, visa_type, applicants_count,
                 visa_fee, service_fee, embassy_fee, appointment_fee, courier_fee, other_charges, discount, gst, total,
-                valid_until, status, created_by, created_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+                valid_until, status, created_by, created_at, supersedes_id
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
             $insQ->execute([
                 $quoteRef, $partnerId, $enquiryId, $serviceCategory, $country, $visaType, $applicantsCount,
                 $fees['visa_fee'], $fees['service_fee'], $fees['embassy_fee'], $fees['appointment_fee'], $fees['courier_fee'], $fees['other_charges'], $fees['discount'], $fees['gst'], $total,
-                gmdate('c', strtotime("+$validityDays days")), $needsApproval ? 'Draft' : 'Sent', admin_name(), $now,
+                gmdate('c', strtotime("+$validityDays days")), $needsApproval ? 'Draft' : 'Sent', admin_name(), $now, $supersedesId,
             ]);
             $quotationId = (int) $pdo->lastInsertId();
 
-            b2b_log_audit($pdo, 'quotation', $quotationId, admin_name(), admin_role(), 'Created quotation', '', "$quoteRef — $serviceCategory — ₹$total" . ($needsApproval ? ' (requires approval)' : ''));
+            b2b_log_audit($pdo, 'quotation', $quotationId, admin_name(), admin_role(), 'Created quotation', '', "$quoteRef — $serviceCategory — ₹$total" . ($needsApproval ? ' (requires approval)' : '') . (isset($supersededRef) && $supersededRef ? " (revises $supersededRef)" : ''));
 
             if ($needsApproval) {
                 b2b_notify($pdo, null, 'b2b_quotation_approval', "Quotation $quoteRef for {$partner['company_name']} (₹" . number_format($total, 2) . ') exceeds the approval threshold and needs sign-off.', $partnerId);
@@ -163,6 +172,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 "Dear {$partner['contact_name']},\n\nA new quotation is ready for your review.\n\nReference: {$quotation['quotation_ref']}\nService: {$quotation['service_category']}\nDestination: {$quotation['country']}\nTotal: ₹" . number_format((float) $quotation['total'], 2) . "\n\nPlease log in to your Partner Portal to accept, reject or request a revision.\n\nRegards,\nVisaAgency.in B2B Partner Team"
             );
             $actionMessage = "Quotation {$quotation['quotation_ref']} approved and sent to the partner.";
+        }
+    } elseif ($action === 'cancel_quotation' && b2b_can_approve_quotation()) {
+        $quotationId = (int) ($_POST['quotation_id'] ?? 0);
+        $reason = trim($_POST['reason'] ?? '');
+        $qStmt = $pdo->prepare('SELECT * FROM b2b_quotations WHERE id = ? AND partner_id = ?');
+        $qStmt->execute([$quotationId, $partnerId]);
+        $quotation = $qStmt->fetch(PDO::FETCH_ASSOC);
+        if (!$quotation || !in_array($quotation['status'], ['Draft', 'Sent', 'Viewed'], true)) {
+            $actionError = 'Only a Draft, Sent or Viewed quotation can be cancelled.';
+        } elseif ($reason === '') {
+            $actionError = 'Please provide a reason for cancelling this quotation.';
+        } else {
+            $pdo->prepare("UPDATE b2b_quotations SET status = 'Cancelled', cancelled_reason = ? WHERE id = ?")->execute([$reason, $quotationId]);
+            b2b_log_audit($pdo, 'quotation', $quotationId, admin_name(), admin_role(), 'Cancelled quotation', $quotation['status'], $reason);
+            if ($quotation['status'] !== 'Draft') {
+                b2b_notify_partner(
+                    $pdo, $partner, "Quotation Cancelled — {$quotation['quotation_ref']}",
+                    "Dear {$partner['contact_name']},\n\nQuotation {$quotation['quotation_ref']} has been cancelled by our team.\n\nReason: $reason\n\nPlease contact us if you still require this service.\n\nRegards,\nVisaAgency.in B2B Partner Team"
+                );
+            }
+            $actionMessage = "Quotation {$quotation['quotation_ref']} cancelled.";
         }
     } elseif ($action === 'generate_invoice' && b2b_can_manage_finance()) {
         $quotationId = (int) ($_POST['quotation_id'] ?? 0);
@@ -401,6 +431,24 @@ $visaCaseCount = count($visaCases);
 $quotationsStmt = $pdo->prepare('SELECT * FROM b2b_quotations WHERE partner_id = ? ORDER BY created_at DESC');
 $quotationsStmt->execute([$partnerId]);
 $quotations = $quotationsStmt->fetchAll(PDO::FETCH_ASSOC);
+
+// Ref lookup for the supersedes_id version trail (both directions: what
+// this quotation revises, and what revised it, if anything has yet).
+$quotationRefById = array_column($quotations, 'quotation_ref', 'id');
+$supersededByRef = [];
+foreach ($quotations as $q) {
+    if ($q['supersedes_id']) {
+        $supersededByRef[(int) $q['supersedes_id']] = $q['quotation_ref'];
+    }
+}
+
+$revisingQuotation = null;
+$reviseSourceId = filter_var($_GET['revise'] ?? '', FILTER_VALIDATE_INT);
+if ($reviseSourceId) {
+    $revStmt = $pdo->prepare("SELECT * FROM b2b_quotations WHERE id = ? AND partner_id = ? AND status = 'Revision Requested'");
+    $revStmt->execute([$reviseSourceId, $partnerId]);
+    $revisingQuotation = $revStmt->fetch(PDO::FETCH_ASSOC) ?: null;
+}
 
 $invoicesStmt = $pdo->prepare('SELECT * FROM b2b_invoices WHERE partner_id = ? ORDER BY created_at DESC');
 $invoicesStmt->execute([$partnerId]);
@@ -747,15 +795,19 @@ document.addEventListener('click', function (e) {
 <?php elseif ($tab === 'quotations'): ?>
     <?php if (b2b_can_manage_quotations()): ?>
     <div class="crm-card">
-        <h3 style="margin:0 0 14px;font-size:14px;">New Quotation</h3>
+        <h3 style="margin:0 0 14px;font-size:14px;"><?php echo $revisingQuotation ? 'Create Revised Quotation' : 'New Quotation'; ?></h3>
+        <?php if ($revisingQuotation): ?>
+        <p class="crm-cell-sub" style="margin:0 0 14px;">Revising <strong><?php echo htmlspecialchars($revisingQuotation['quotation_ref']); ?></strong> — fields below are pre-filled from it; the original stays on record for history. <a href="?ref=<?php echo urlencode($partner['application_ref']); ?>&tab=quotations">Cancel revision</a></p>
+        <?php endif; ?>
         <form method="post">
             <input type="hidden" name="action" value="create_quotation">
+            <?php if ($revisingQuotation): ?><input type="hidden" name="supersedes_id" value="<?php echo (int) $revisingQuotation['id']; ?>"><?php endif; ?>
             <div class="crm-panel-grid">
                 <div class="crm-panel-item">
                     <label>Service Category</label>
                     <select name="service_category" id="crmQuoteServiceCategory" required style="width:100%;border:1px solid var(--c-border);border-radius:8px;padding:7px 10px;">
                         <option value="">Select service</option>
-                        <?php foreach (B2B_SERVICES_OFFERED as $svc): ?><option value="<?php echo htmlspecialchars($svc); ?>"><?php echo htmlspecialchars($svc); ?></option><?php endforeach; ?>
+                        <?php foreach (B2B_SERVICES_OFFERED as $svc): ?><option value="<?php echo htmlspecialchars($svc); ?>" <?php echo $revisingQuotation && $revisingQuotation['service_category'] === $svc ? 'selected' : ''; ?>><?php echo htmlspecialchars($svc); ?></option><?php endforeach; ?>
                     </select>
                     <span id="crmQuotePriceHint" class="crm-cell-sub" style="display:block;margin-top:4px;"></span>
                 </div>
@@ -763,22 +815,22 @@ document.addEventListener('click', function (e) {
                     <label>Link to Application (optional)</label>
                     <select name="enquiry_id" style="width:100%;border:1px solid var(--c-border);border-radius:8px;padding:7px 10px;">
                         <option value="">— Not linked —</option>
-                        <?php foreach ($visaCases as $vc): ?><option value="<?php echo (int) $vc['id']; ?>"><?php echo htmlspecialchars($vc['enquiry_ref'] . ' — ' . $vc['full_name']); ?></option><?php endforeach; ?>
+                        <?php foreach ($visaCases as $vc): ?><option value="<?php echo (int) $vc['id']; ?>" <?php echo $revisingQuotation && (int) $revisingQuotation['enquiry_id'] === (int) $vc['id'] ? 'selected' : ''; ?>><?php echo htmlspecialchars($vc['enquiry_ref'] . ' — ' . $vc['full_name']); ?></option><?php endforeach; ?>
                     </select>
                 </div>
-                <div class="crm-panel-item"><label>Destination Country</label><input type="text" name="country" required style="width:100%;border:1px solid var(--c-border);border-radius:8px;padding:7px 10px;"></div>
-                <div class="crm-panel-item"><label>Visa Type</label><input type="text" name="visa_type" required style="width:100%;border:1px solid var(--c-border);border-radius:8px;padding:7px 10px;"></div>
-                <div class="crm-panel-item"><label>Applicants</label><input type="number" name="applicants_count" value="1" min="1" style="width:100%;border:1px solid var(--c-border);border-radius:8px;padding:7px 10px;"></div>
-                <div class="crm-panel-item"><label>Visa Fee (₹)</label><input type="number" name="visa_fee" id="crmQuoteVisaFee" value="0" step="0.01" min="0" style="width:100%;border:1px solid var(--c-border);border-radius:8px;padding:7px 10px;"></div>
-                <div class="crm-panel-item"><label>Service Fee (₹)</label><input type="number" name="service_fee" value="0" step="0.01" min="0" style="width:100%;border:1px solid var(--c-border);border-radius:8px;padding:7px 10px;"></div>
-                <div class="crm-panel-item"><label>Embassy Fee (₹)</label><input type="number" name="embassy_fee" value="0" step="0.01" min="0" style="width:100%;border:1px solid var(--c-border);border-radius:8px;padding:7px 10px;"></div>
-                <div class="crm-panel-item"><label>Appointment Fee (₹)</label><input type="number" name="appointment_fee" value="0" step="0.01" min="0" style="width:100%;border:1px solid var(--c-border);border-radius:8px;padding:7px 10px;"></div>
-                <div class="crm-panel-item"><label>Courier Fee (₹)</label><input type="number" name="courier_fee" value="0" step="0.01" min="0" style="width:100%;border:1px solid var(--c-border);border-radius:8px;padding:7px 10px;"></div>
-                <div class="crm-panel-item"><label>Other Charges (₹)</label><input type="number" name="other_charges" value="0" step="0.01" min="0" style="width:100%;border:1px solid var(--c-border);border-radius:8px;padding:7px 10px;"></div>
-                <div class="crm-panel-item"><label>Discount (₹)</label><input type="number" name="discount" value="0" step="0.01" min="0" style="width:100%;border:1px solid var(--c-border);border-radius:8px;padding:7px 10px;"></div>
-                <div class="crm-panel-item"><label>GST (₹)</label><input type="number" name="gst" value="0" step="0.01" min="0" style="width:100%;border:1px solid var(--c-border);border-radius:8px;padding:7px 10px;"></div>
+                <div class="crm-panel-item"><label>Destination Country</label><input type="text" name="country" required value="<?php echo htmlspecialchars($revisingQuotation['country'] ?? ''); ?>" style="width:100%;border:1px solid var(--c-border);border-radius:8px;padding:7px 10px;"></div>
+                <div class="crm-panel-item"><label>Visa Type</label><input type="text" name="visa_type" required value="<?php echo htmlspecialchars($revisingQuotation['visa_type'] ?? ''); ?>" style="width:100%;border:1px solid var(--c-border);border-radius:8px;padding:7px 10px;"></div>
+                <div class="crm-panel-item"><label>Applicants</label><input type="number" name="applicants_count" value="<?php echo (int) ($revisingQuotation['applicants_count'] ?? 1); ?>" min="1" style="width:100%;border:1px solid var(--c-border);border-radius:8px;padding:7px 10px;"></div>
+                <div class="crm-panel-item"><label>Visa Fee (₹)</label><input type="number" name="visa_fee" id="crmQuoteVisaFee" value="<?php echo htmlspecialchars((string) ($revisingQuotation['visa_fee'] ?? '0')); ?>" step="0.01" min="0" style="width:100%;border:1px solid var(--c-border);border-radius:8px;padding:7px 10px;"></div>
+                <div class="crm-panel-item"><label>Service Fee (₹)</label><input type="number" name="service_fee" value="<?php echo htmlspecialchars((string) ($revisingQuotation['service_fee'] ?? '0')); ?>" step="0.01" min="0" style="width:100%;border:1px solid var(--c-border);border-radius:8px;padding:7px 10px;"></div>
+                <div class="crm-panel-item"><label>Embassy Fee (₹)</label><input type="number" name="embassy_fee" value="<?php echo htmlspecialchars((string) ($revisingQuotation['embassy_fee'] ?? '0')); ?>" step="0.01" min="0" style="width:100%;border:1px solid var(--c-border);border-radius:8px;padding:7px 10px;"></div>
+                <div class="crm-panel-item"><label>Appointment Fee (₹)</label><input type="number" name="appointment_fee" value="<?php echo htmlspecialchars((string) ($revisingQuotation['appointment_fee'] ?? '0')); ?>" step="0.01" min="0" style="width:100%;border:1px solid var(--c-border);border-radius:8px;padding:7px 10px;"></div>
+                <div class="crm-panel-item"><label>Courier Fee (₹)</label><input type="number" name="courier_fee" value="<?php echo htmlspecialchars((string) ($revisingQuotation['courier_fee'] ?? '0')); ?>" step="0.01" min="0" style="width:100%;border:1px solid var(--c-border);border-radius:8px;padding:7px 10px;"></div>
+                <div class="crm-panel-item"><label>Other Charges (₹)</label><input type="number" name="other_charges" value="<?php echo htmlspecialchars((string) ($revisingQuotation['other_charges'] ?? '0')); ?>" step="0.01" min="0" style="width:100%;border:1px solid var(--c-border);border-radius:8px;padding:7px 10px;"></div>
+                <div class="crm-panel-item"><label>Discount (₹)</label><input type="number" name="discount" value="<?php echo htmlspecialchars((string) ($revisingQuotation['discount'] ?? '0')); ?>" step="0.01" min="0" style="width:100%;border:1px solid var(--c-border);border-radius:8px;padding:7px 10px;"></div>
+                <div class="crm-panel-item"><label>GST (₹)</label><input type="number" name="gst" value="<?php echo htmlspecialchars((string) ($revisingQuotation['gst'] ?? '0')); ?>" step="0.01" min="0" style="width:100%;border:1px solid var(--c-border);border-radius:8px;padding:7px 10px;"></div>
             </div>
-            <button type="submit" class="crm-btn crm-btn-primary crm-btn-sm" style="margin-top:16px;">Create Quotation</button>
+            <button type="submit" class="crm-btn crm-btn-primary crm-btn-sm" style="margin-top:16px;"><?php echo $revisingQuotation ? 'Create Revised Quotation' : 'Create Quotation'; ?></button>
         </form>
     </div>
     <script>
@@ -813,17 +865,36 @@ document.addEventListener('click', function (e) {
             <tbody>
             <?php foreach ($quotations as $q): ?>
             <tr>
-                <td class="crm-cell-name"><?php echo htmlspecialchars($q['quotation_ref']); ?></td>
+                <td class="crm-cell-name">
+                    <?php echo htmlspecialchars($q['quotation_ref']); ?>
+                    <?php if ($q['supersedes_id'] && isset($quotationRefById[$q['supersedes_id']])): ?><div class="crm-cell-sub">Revises <?php echo htmlspecialchars($quotationRefById[$q['supersedes_id']]); ?></div><?php endif; ?>
+                    <?php if (isset($supersededByRef[$q['id']])): ?><div class="crm-cell-sub">Revised as <?php echo htmlspecialchars($supersededByRef[$q['id']]); ?></div><?php endif; ?>
+                    <?php if ($q['viewed_at']): ?><div class="crm-cell-sub">Viewed <?php echo htmlspecialchars(date('d M, g:i A', strtotime($q['viewed_at']))); ?></div><?php endif; ?>
+                </td>
                 <td><?php echo htmlspecialchars($q['service_category']); ?></td>
                 <td class="crm-cell-sub"><?php echo htmlspecialchars($q['country']); ?> — <?php echo htmlspecialchars($q['visa_type']); ?></td>
                 <td>₹<?php echo number_format((float) $q['total'], 2); ?></td>
                 <td class="crm-cell-sub"><?php echo $q['valid_until'] ? htmlspecialchars(substr($q['valid_until'], 0, 10)) : '—'; ?></td>
                 <td><span class="crm-status-badge <?php echo b2b_quote_status_class($q['status']); ?>"><?php echo htmlspecialchars($q['status']); ?></span></td>
                 <td class="crm-cell-sub"><?php echo htmlspecialchars(substr($q['created_at'], 0, 10)); ?></td>
-                <td style="display:flex;gap:6px;">
+                <td style="display:flex;gap:6px;flex-wrap:wrap;">
                     <a href="b2b-quotation-pdf.php?id=<?php echo (int) $q['id']; ?>" target="_blank" class="crm-btn crm-btn-ghost crm-btn-sm"><i class="fa-solid fa-file-pdf"></i></a>
                     <?php if ($q['status'] === 'Draft' && b2b_can_approve_quotation()): ?>
                     <form method="post"><input type="hidden" name="action" value="send_quotation"><input type="hidden" name="quotation_id" value="<?php echo (int) $q['id']; ?>"><button type="submit" class="crm-btn crm-btn-primary crm-btn-sm">Approve &amp; Send</button></form>
+                    <?php endif; ?>
+                    <?php if ($q['status'] === 'Revision Requested' && b2b_can_manage_quotations()): ?>
+                    <a href="?ref=<?php echo urlencode($partner['application_ref']); ?>&tab=quotations&revise=<?php echo (int) $q['id']; ?>" class="crm-btn crm-btn-ghost crm-btn-sm">Create Revision</a>
+                    <?php endif; ?>
+                    <?php if (in_array($q['status'], ['Draft', 'Sent', 'Viewed'], true) && b2b_can_approve_quotation()): ?>
+                    <details style="display:inline-block;">
+                        <summary class="crm-btn crm-btn-ghost crm-btn-sm" style="cursor:pointer;display:inline-flex;">Cancel</summary>
+                        <form method="post" style="margin-top:8px;display:flex;gap:6px;">
+                            <input type="hidden" name="action" value="cancel_quotation">
+                            <input type="hidden" name="quotation_id" value="<?php echo (int) $q['id']; ?>">
+                            <input type="text" name="reason" placeholder="Reason for cancelling" required style="border:1px solid var(--c-border);border-radius:8px;padding:6px 10px;font-size:12px;">
+                            <button type="submit" class="crm-btn crm-btn-danger crm-btn-sm">Confirm</button>
+                        </form>
+                    </details>
                     <?php endif; ?>
                 </td>
             </tr>

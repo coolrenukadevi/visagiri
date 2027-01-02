@@ -22,10 +22,21 @@ if (!$quotation) {
     exit;
 }
 
+// First-open tracking: flip Sent -> Viewed exactly once, on the partner's
+// first visit to this page. The WHERE clause makes this naturally
+// idempotent -- it only ever matches while status is still 'Sent'.
+if ($quotation['status'] === 'Sent') {
+    $now = gmdate('c');
+    $pdo->prepare("UPDATE b2b_quotations SET status = 'Viewed', viewed_at = ? WHERE id = ? AND status = 'Sent'")->execute([$now, $quotation['id']]);
+    b2b_log_audit($pdo, 'quotation', $quotation['id'], partner_name(), 'Partner (' . partner_role() . ')', 'Quotation viewed by partner');
+    $quotation['status'] = 'Viewed';
+    $quotation['viewed_at'] = $now;
+}
+
 $actionMessage = '';
 $actionError = '';
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && $quotation['status'] === 'Sent') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && in_array($quotation['status'], ['Sent', 'Viewed'], true)) {
     b2b_csrf_require_or_403();
     $action = $_POST['action'] ?? '';
     $now = gmdate('c');
@@ -81,6 +92,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $quotation['status'] === 'Sent') {
         <div class="pp-panel-item"><label>Visa Type</label><div class="val"><?php echo htmlspecialchars($quotation['visa_type']); ?></div></div>
         <div class="pp-panel-item"><label>Applicants</label><div class="val"><?php echo (int) $quotation['applicants_count']; ?></div></div>
         <div class="pp-panel-item"><label>Valid Until</label><div class="val"><?php echo $quotation['valid_until'] ? htmlspecialchars(substr($quotation['valid_until'], 0, 10)) : '—'; ?></div></div>
+        <?php if (!empty($quotation['viewed_at'])): ?>
+        <div class="pp-panel-item"><label>First Viewed</label><div class="val"><?php echo htmlspecialchars(date('d M Y, g:i A', strtotime($quotation['viewed_at']))); ?></div></div>
+        <?php endif; ?>
     </div>
 </div>
 
@@ -107,7 +121,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $quotation['status'] === 'Sent') {
 </div>
 <?php endif; ?>
 
-<?php if ($quotation['status'] === 'Sent'): ?>
+<?php if (in_array($quotation['status'], ['Sent', 'Viewed'], true)): ?>
 <div class="pp-card">
     <h3>Respond to this Quotation</h3>
     <div style="display:flex;gap:12px;flex-wrap:wrap;">

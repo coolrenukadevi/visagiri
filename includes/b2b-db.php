@@ -113,7 +113,7 @@ const B2B_OTP_MAX_ATTEMPTS = 5;
 
 const B2B_TIER_NAMES = ['Silver', 'Gold', 'Platinum', 'Premium'];
 
-const B2B_QUOTATION_STATUSES = ['Draft', 'Sent', 'Accepted', 'Rejected', 'Revision Requested', 'Expired'];
+const B2B_QUOTATION_STATUSES = ['Draft', 'Sent', 'Viewed', 'Accepted', 'Rejected', 'Revision Requested', 'Expired', 'Cancelled'];
 const B2B_INVOICE_STATUSES = ['Draft', 'Issued', 'Partially Paid', 'Paid', 'Overdue', 'Cancelled'];
 const B2B_WALLET_TXN_TYPES = ['Credit Added', 'Debit', 'Adjustment', 'Payment Applied'];
 const B2B_ANNOUNCEMENT_TARGETS = ['All', 'Tier', 'Country', 'Partner'];
@@ -458,6 +458,15 @@ function b2b_db(): PDO
     // registration or added later from the Company Profile page.
     b2b_ensure_column($pdo, 'b2b_partners', 'contact_secondary_email', 'TEXT');
     b2b_ensure_column($pdo, 'b2b_partners', 'company_logo', 'TEXT');
+
+    // Quotation deepening: first-open tracking (the spec's "Viewed" status,
+    // recorded only the first time a partner opens a Sent quotation) and a
+    // forward link when a revised quotation is created from one the partner
+    // sent back with "Revision Requested" -- gives quotations real version
+    // history without inventing a new status for the superseded original.
+    b2b_ensure_column($pdo, 'b2b_quotations', 'viewed_at', 'TEXT');
+    b2b_ensure_column($pdo, 'b2b_quotations', 'supersedes_id', 'INTEGER');
+    b2b_ensure_column($pdo, 'b2b_quotations', 'cancelled_reason', 'TEXT');
 
     // Visa Information Search + Checklist Library (B2B enterprise portal
     // brief): a partner's saved checklists, scoped to the partner account
@@ -1153,6 +1162,43 @@ function b2b_check_document_expiries(PDO $pdo): array
     }
 
     return ['expired' => $expiredCount, 'alerted' => $alertedCount, 'checked' => count($documents)];
+}
+
+/**
+ * Auto-expires quotations a partner never acted on past their valid_until
+ * date — only Sent or Viewed ones (Draft hasn't reached the partner yet;
+ * Accepted/Rejected/Revision Requested/Cancelled/Expired are already
+ * terminal). Mirrors b2b_check_document_expiries()'s shape so both can be
+ * called from the same daily cron entry point.
+ */
+function b2b_check_quotation_expiries(PDO $pdo): array
+{
+    $stmt = $pdo->prepare("SELECT q.*, p.company_name, p.contact_name, p.contact_email, p.application_ref, p.assigned_manager_id
+        FROM b2b_quotations q JOIN b2b_partners p ON p.id = q.partner_id
+        WHERE q.status IN ('Sent', 'Viewed') AND q.valid_until IS NOT NULL AND q.valid_until != ''");
+    $stmt->execute();
+    $quotations = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    $now = gmdate('c');
+    $expiredCount = 0;
+
+    foreach ($quotations as $q) {
+        if (strtotime($q['valid_until']) >= strtotime($now)) {
+            continue;
+        }
+
+        $pdo->prepare("UPDATE b2b_quotations SET status = 'Expired' WHERE id = ?")->execute([$q['id']]);
+        b2b_log_audit($pdo, 'quotation', (int) $q['id'], 'System', 'System', 'Quotation expired (validity date passed)', $q['status'], 'Expired');
+        b2b_notify($pdo, $q['assigned_manager_id'] ? (int) $q['assigned_manager_id'] : null, 'b2b_quotation_expired', "Quotation {$q['quotation_ref']} for {$q['company_name']} ({$q['application_ref']}) has expired unanswered.", (int) $q['partner_id']);
+        b2b_notify_partner(
+            $pdo, ['id' => (int) $q['partner_id'], 'contact_name' => $q['contact_name'], 'contact_email' => $q['contact_email']],
+            "Quotation Expired — {$q['quotation_ref']}",
+            "Dear {$q['contact_name']},\n\nQuotation {$q['quotation_ref']} (valid until " . date('d M Y', strtotime($q['valid_until'])) . ") has expired without a response.\n\nIf you still need this service, please contact our team for a fresh quotation.\n\nRegards,\nVisaAgency.in B2B Partner Team"
+        );
+        $expiredCount++;
+    }
+
+    return ['expired' => $expiredCount, 'checked' => count($quotations)];
 }
 
 /** Same UTF-8-to-CP1252 transliteration FPDF needs, as forex_pdf_safe() — duplicated rather than cross-required so this module has no hard dependency on includes/forex-db.php. */

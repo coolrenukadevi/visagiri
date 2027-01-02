@@ -36,11 +36,14 @@ if (!$isCli) {
 }
 
 $pdo = b2b_db();
-$result = b2b_check_document_expiries($pdo);
+$docResult = b2b_check_document_expiries($pdo);
+$quoteResult = b2b_check_quotation_expiries($pdo);
 
 $summary = sprintf(
-    "B2B document expiry check complete. Checked: %d. Newly expired: %d. New alerts sent: %d.\n",
-    $result['checked'], $result['expired'], $result['alerted']
+    "B2B document expiry check complete. Checked: %d. Newly expired: %d. New alerts sent: %d.\n" .
+    "B2B quotation expiry check complete. Checked: %d. Newly expired: %d.\n",
+    $docResult['checked'], $docResult['expired'], $docResult['alerted'],
+    $quoteResult['checked'], $quoteResult['expired']
 );
 
 if ($isCli) {
