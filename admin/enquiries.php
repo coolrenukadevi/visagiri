@@ -12,6 +12,7 @@ $assignedTo = trim($_GET['assigned_to'] ?? '');
 $priority = trim($_GET['priority'] ?? '');
 $paymentStatusFilter = trim($_GET['payment_status'] ?? '');
 $source = trim($_GET['source'] ?? '');
+$needsReview = isset($_GET['needs_review']);
 $dateRange = trim($_GET['date_range'] ?? '');
 $dateFrom = trim($_GET['date_from'] ?? '');
 $dateTo = trim($_GET['date_to'] ?? '');
@@ -40,6 +41,7 @@ if ($paymentStatusFilter === 'Not Quoted') {
     $where[] = 'e.quoted_amount > 0 AND e.paid_amount > 0 AND (e.quoted_amount - COALESCE(e.discount_amount,0) - e.paid_amount) <= 0.01';
 }
 if ($source !== '') { $where[] = 'e.source = :source'; $params['source'] = $source; }
+if ($needsReview) { $where[] = 'e.identity_conflict IS NOT NULL'; }
 if ($search !== '') {
     $where[] = '(e.full_name LIKE :q OR e.email LIKE :q OR e.mobile LIKE :q OR e.enquiry_ref LIKE :q OR e.tracking_code LIKE :q OR e.passport_number LIKE :q)';
     $params['q'] = '%' . $search . '%';
@@ -168,6 +170,9 @@ function crm_time_ago_admin(string $iso): string
             <input type="date" name="date_from" value="<?php echo htmlspecialchars($dateFrom); ?>">
             <input type="date" name="date_to" value="<?php echo htmlspecialchars($dateTo); ?>">
         </span>
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#b42318;white-space:nowrap;">
+            <input type="checkbox" name="needs_review" value="1" <?php echo $needsReview ? 'checked' : ''; ?>> <i class="fa-solid fa-triangle-exclamation"></i> Needs Review
+        </label>
         <button type="submit" class="crm-btn crm-btn-primary crm-btn-sm">Apply Filters</button>
         <a href="enquiries.php<?php echo $mine ? '?mine=1' : ''; ?>" class="crm-btn crm-btn-ghost crm-btn-sm">Reset</a>
     </div>
@@ -211,7 +216,12 @@ function crm_time_ago_admin(string $iso): string
             <tr>
                 <td><input type="checkbox" class="crm-row-check" value="<?php echo (int) $row['id']; ?>"></td>
                 <td><a href="enquiry.php?ref=<?php echo urlencode($row['enquiry_ref']); ?>"><?php echo htmlspecialchars($row['enquiry_ref']); ?></a></td>
-                <td class="crm-cell-name"><?php echo htmlspecialchars($row['full_name']); ?></td>
+                <td class="crm-cell-name">
+                    <?php echo htmlspecialchars($row['full_name']); ?>
+                    <?php if (!empty($row['identity_conflict'])): ?>
+                        <span class="crm-status-badge" style="background:#fdecea;color:#b42318;margin-left:6px;" title="<?php echo htmlspecialchars($row['identity_conflict']); ?>"><i class="fa-solid fa-triangle-exclamation"></i> Identity Conflict</span>
+                    <?php endif; ?>
+                </td>
                 <td><?php echo htmlspecialchars($row['mobile']); ?></td>
                 <td><?php echo htmlspecialchars($row['destination_country']); ?></td>
                 <td><?php echo htmlspecialchars($row['visa_type']); ?></td>

@@ -165,6 +165,37 @@ function customer_db(): PDO
         value TEXT NOT NULL
     )");
 
+    // One row per "complete your account" invitation sent after a guest
+    // (not-logged-in) enquiry -- deliberately NOT customer_tokens, since
+    // that table requires a customer_id and a guest, by definition,
+    // doesn't have a customer account yet. Stores just enough of the
+    // guest's own submitted details (name/email/mobile) to prefill the
+    // signup form -- nothing is auto-created from this row; it only
+    // ever gets read back by customer-register-invite.php, which still
+    // sends the visitor through the real signup + email-verification
+    // flow. Only the SHA-256 hash of the token is stored, same as
+    // customer_tokens above.
+    $pdo->exec("CREATE TABLE IF NOT EXISTS guest_registration_invites (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        enquiry_id INTEGER NOT NULL REFERENCES enquiries(id) ON DELETE CASCADE,
+        email TEXT NOT NULL,
+        full_name TEXT,
+        country_code TEXT,
+        mobile TEXT,
+        token_hash TEXT NOT NULL,
+        expires_at TEXT NOT NULL,
+        used_at TEXT,
+        created_at TEXT NOT NULL
+    )");
+    $pdo->exec('CREATE INDEX IF NOT EXISTS idx_guest_invites_hash ON guest_registration_invites(token_hash)');
+
+    // Set only when an enquiry's email and mobile each independently
+    // match a DIFFERENT existing customer account -- customer_link_
+    // existing_enquiries() below refuses to guess which one is correct
+    // in that case and leaves customer_id NULL, recording why here so
+    // staff can review and link it manually from the CRM instead.
+    crm_ensure_column($pdo, 'enquiries', 'identity_conflict', 'TEXT');
+
     $migrated = true;
     return $pdo;
 }
@@ -496,19 +527,134 @@ function customer_mask_email(string $email): string
  * whose submitted email matches this customer's registered email --
  * covers the common real case of someone submitting a guest enquiry
  * before ever creating an account, then registering later with the same
- * email. Matches by email only (not name/mobile): email is the one field
- * this CRM has always required on every enquiry and the one this account
- * itself is verified against, whereas the customer's own mobile number
- * has no verification step in this system (no SMS gateway) and so isn't
- * safe to treat as proof of ownership. Idempotent and cheap (one indexed
- * UPDATE) -- called on every login AND on every customer portal page
- * load (see includes/customer-portal-top.php), so a guest enquiry
- * submitted at any point -- before the account existed, or minutes ago
- * while the customer was already logged in elsewhere -- gets claimed on
- * the very next request rather than only at the next fresh login.
+ * email. Matches by email only (not mobile) for the actual link itself:
+ * email is the one field this CRM has always required on every enquiry
+ * and the one this account is verified against, whereas mobile has no
+ * verification step in this system (no SMS gateway). Mobile IS still
+ * consulted as a safety check, never as a basis to link: if an
+ * enquiry's mobile independently belongs to a DIFFERENT customer, that
+ * enquiry is left unlinked and flagged (enquiries.identity_conflict)
+ * for manual review instead of being auto-attached to this account.
+ * Cheap and idempotent -- called on every login AND on every customer
+ * portal page load (see includes/customer-portal-top.php), so a guest
+ * enquiry submitted at any point -- before the account existed, or
+ * minutes ago while the customer was already logged in elsewhere --
+ * gets claimed on the very next request rather than only at the next
+ * fresh login.
  */
 function customer_link_existing_enquiries(PDO $pdo, int $customerId, string $email): void
 {
-    $pdo->prepare('UPDATE enquiries SET customer_id = ? WHERE customer_id IS NULL AND email = ? COLLATE NOCASE')
-        ->execute([$customerId, trim($email)]);
+    $stmt = $pdo->prepare('SELECT id, mobile FROM enquiries WHERE customer_id IS NULL AND email = ? COLLATE NOCASE');
+    $stmt->execute([trim($email)]);
+    $candidates = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    foreach ($candidates as $row) {
+        // Identity-conflict guard: if the enquiry's own mobile number
+        // independently resolves to a DIFFERENT customer account, this
+        // enquiry's true owner is ambiguous (maybe a typo'd email that
+        // happens to match this account, maybe a shared family email) --
+        // never silently guess. Leave it unlinked and record why, so
+        // staff can resolve it manually from the CRM instead.
+        $mobileOwner = trim((string) $row['mobile']) !== '' ? customer_find_by_mobile($pdo, $row['mobile']) : null;
+        if ($mobileOwner && (int) $mobileOwner['id'] !== $customerId) {
+            $note = sprintf(
+                'Email matches customer #%d, but mobile number matches a different customer, #%d (%s). Not auto-linked -- needs manual review.',
+                $customerId, $mobileOwner['id'], $mobileOwner['email']
+            );
+            $pdo->prepare('UPDATE enquiries SET identity_conflict = ? WHERE id = ? AND customer_id IS NULL')
+                ->execute([$note, $row['id']]);
+            continue;
+        }
+
+        $pdo->prepare('UPDATE enquiries SET customer_id = ?, identity_conflict = NULL WHERE id = ?')
+            ->execute([$customerId, $row['id']]);
+    }
+}
+
+/**
+ * Best-effort customer lookup by mobile number, used ONLY for identity-
+ * conflict detection above -- never as a basis for auto-linking an
+ * enquiry to an account, since a customer's mobile number has no
+ * verification step anywhere in this system (no SMS gateway). Matches
+ * on the last 10 digits after stripping everything else, so it's
+ * tolerant of a leading country code/spaces/dashes on either side
+ * (enquiries.mobile is stored like "+919876543210"; customers.mobile is
+ * stored as just the local number with country_code held separately).
+ * Returns the first match; if more than one customer genuinely shares a
+ * mobile number (a family member's account, bad data entered at signup)
+ * that ambiguity is exactly why this is only ever used to flag a
+ * conflict for a human to look at, not to pick an account automatically.
+ */
+function customer_find_by_mobile(PDO $pdo, string $mobile): ?array
+{
+    $digits = substr(preg_replace('/\D+/', '', $mobile), -10);
+    if (strlen($digits) < 7) {
+        return null;
+    }
+    foreach ($pdo->query('SELECT * FROM customers')->fetchAll(PDO::FETCH_ASSOC) as $row) {
+        $rowDigits = substr(preg_replace('/\D+/', '', (string) $row['mobile']), -10);
+        if ($rowDigits !== '' && $rowDigits === $digits) {
+            return $row;
+        }
+    }
+    return null;
+}
+
+/** How long a guest's "complete your account" registration invitation link stays valid. */
+const CUSTOMER_GUEST_INVITE_TTL_SECONDS = 604800; // 7 days
+
+/**
+ * Issues a single-use invitation token for a guest (not-logged-in)
+ * enquiry, inviting that visitor to create a customer account. Stores
+ * the submitted name/email/mobile purely to prefill the signup form
+ * later (see customer-register-invite.php) -- this never creates or
+ * activates an account itself; the visitor still goes through the real
+ * signup form and its existing email-verification step. Returns the
+ * PLAINTEXT token (only the SHA-256 hash is persisted), to go out in
+ * the invitation email.
+ */
+function guest_registration_invite_create(PDO $pdo, int $enquiryId, string $email, string $fullName, string $countryCode, string $mobile): string
+{
+    $token = bin2hex(random_bytes(32));
+    $hash = hash('sha256', $token);
+    $expiresAt = gmdate('c', time() + CUSTOMER_GUEST_INVITE_TTL_SECONDS);
+
+    $pdo->prepare('INSERT INTO guest_registration_invites (enquiry_id, email, full_name, country_code, mobile, token_hash, expires_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+        ->execute([$enquiryId, strtolower(trim($email)), $fullName, $countryCode, $mobile, $hash, $expiresAt, gmdate('c')]);
+
+    return $token;
+}
+
+/**
+ * Looks up a plaintext guest-invite token by its hash. Same ok/reason
+ * shape as customer_lookup_token() above: 'invalid' (never existed),
+ * 'used' (already clicked once), or 'expired'. Does NOT mark it used --
+ * call guest_registration_invite_consume() once the caller has actually
+ * redirected the visitor into the signup flow.
+ *
+ * @return array{ok:bool,reason?:string,invite?:array}
+ */
+function guest_registration_invite_lookup(PDO $pdo, string $rawToken): array
+{
+    $hash = hash('sha256', $rawToken);
+    $stmt = $pdo->prepare('SELECT * FROM guest_registration_invites WHERE token_hash = ?');
+    $stmt->execute([$hash]);
+    $invite = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if (!$invite) {
+        return ['ok' => false, 'reason' => 'invalid'];
+    }
+    if ($invite['used_at'] !== null) {
+        return ['ok' => false, 'reason' => 'used', 'invite' => $invite];
+    }
+    if (strtotime($invite['expires_at']) < time()) {
+        return ['ok' => false, 'reason' => 'expired', 'invite' => $invite];
+    }
+
+    return ['ok' => true, 'invite' => $invite];
+}
+
+function guest_registration_invite_consume(PDO $pdo, int $inviteId): void
+{
+    $pdo->prepare('UPDATE guest_registration_invites SET used_at = ? WHERE id = ?')->execute([gmdate('c'), $inviteId]);
 }

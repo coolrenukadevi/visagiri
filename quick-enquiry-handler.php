@@ -12,12 +12,14 @@ session_start();
 header('Content-Type: application/json');
 
 require_once __DIR__ . '/includes/enquiry-db.php';
+require_once __DIR__ . '/includes/customer-db.php';
 require_once __DIR__ . '/includes/quick-enquiry-config.php';
 require_once __DIR__ . '/includes/public-csrf.php';
 require_once __DIR__ . '/includes/rate-limit.php';
 require_once __DIR__ . '/includes/email/email-components.php';
 require_once __DIR__ . '/includes/email/customer-enquiry-confirmation.php';
 require_once __DIR__ . '/includes/email/internal-new-enquiry-notification.php';
+require_once __DIR__ . '/includes/email/guest-registration-invite.php';
 
 function qe_fail(string $message, array $fieldErrors = [], int $code = 422): void
 {
@@ -246,11 +248,18 @@ crm_notify($pdo, null, 'new_enquiry', "New enquiry $enquiryRef created for $full
 global $site_email;
 $baseUrl = email_base_url();
 
+// Computed once and reused by both the internal notification (Customer
+// Type field) and the guest-invite decision below.
+$customerPdo = customer_db();
+$existingCustomerAccount = !empty($_SESSION['customer_id']) ? true : (bool) customer_find_by_email($customerPdo, $email);
+
 $customerEmail = render_customer_enquiry_confirmation_email([
     'customer_name' => $fullName,
     'reference_number' => $enquiryRef,
     'tracking_code' => $trackingCode,
     'service_name' => $svc['label'],
+    'destination_country' => $destinationCountry !== 'Not Applicable' ? $destinationCountry : '',
+    'visa_category' => $visaType !== 'Not Applicable' ? $visaType : '',
     'received_at' => gmdate('j F Y, g:i A') . ' UTC',
 ]);
 $applicantEmailSent = email_send_multipart($email, $customerEmail['subject'], $customerEmail['html'], $customerEmail['text'], $site_email);
@@ -273,6 +282,7 @@ $internalEmail = render_internal_new_enquiry_notification_email([
     'received_at' => gmdate('j F Y, g:i A') . ' UTC',
     'lead_source' => 'Website — Get Assistance',
     'status' => 'New Enquiry',
+    'customer_type' => $existingCustomerAccount ? 'Registered' : 'Guest',
     'assigned_to' => $assignment['name'] ?? null,
     'destination_country' => $destinationCountry,
     'message' => $purpose . ($message !== '' ? "\n" . $message : ''),
@@ -287,6 +297,26 @@ crm_log_activity(
 );
 if (!$staffEmailSent) {
     error_log("quick-enquiry-handler.php: mail() failed sending staff notification for $enquiryRef to " . CRM_STAFF_FORWARD_EMAIL);
+}
+
+// ---- Guest registration invite (same rule as enquiry-handler.php: only
+// when nobody is logged in AND no account already exists for this email) ----
+if (!$existingCustomerAccount) {
+    $guestInviteToken = guest_registration_invite_create($customerPdo, $enquiryId, $email, $fullName, '+91', $mobile);
+    $guestInviteEmail = render_guest_registration_invite_email([
+        'customer_name' => $fullName,
+        'reference_number' => $enquiryRef,
+        'tracking_code' => $trackingCode,
+        'service_name' => $svc['label'],
+        'invite_url' => $baseUrl . '/customer-register-invite?token=' . $guestInviteToken,
+        'track_url' => $baseUrl . '/track-application',
+    ]);
+    $inviteEmailSent = email_send_multipart($email, $guestInviteEmail['subject'], $guestInviteEmail['html'], $guestInviteEmail['text'], $site_email);
+    crm_log_activity(
+        $pdo, $enquiryId, 'System',
+        'guest_invite_' . ($inviteEmailSent ? 'sent' : 'failed'),
+        $inviteEmailSent ? "Account registration invite sent to $email." : "Could not send account registration invite to $email (mail() returned false)."
+    );
 }
 
 echo json_encode([

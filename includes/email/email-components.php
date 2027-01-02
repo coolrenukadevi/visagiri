@@ -193,6 +193,49 @@ function email_action_button_pair(string $label1, string $url1, string $label2, 
 </table>';
 }
 
+/**
+ * Horizontal progress stepper (e.g. Enquiry Registered -> Under Review
+ * -> Our Team Will Contact You -> Next Steps). $steps is a plain list of
+ * labels; $activeIndex is the 0-based step the enquiry is currently at
+ * -- every step up to and including it renders "done" (filled burgundy
+ * circle, checkmark for earlier steps, the step number for the current
+ * one), later steps render as an outline. Degrades gracefully, not
+ * broken, on clients that ignore border-radius (Outlook): circles just
+ * render as small squares, same documented tradeoff as every other
+ * rounded element in this component library.
+ */
+function email_stepper(array $steps, int $activeIndex): string
+{
+    $n = count($steps);
+    $cells = '';
+    foreach ($steps as $i => $label) {
+        $isDone = $i <= $activeIndex;
+        $circleBg = $isDone ? EMAIL_BURGUNDY : EMAIL_WHITE;
+        $circleColor = $isDone ? EMAIL_WHITE : EMAIL_MUTED;
+        $circleBorder = $isDone ? EMAIL_BURGUNDY : EMAIL_BORDER;
+        $icon = $i < $activeIndex ? '&#10003;' : (string) ($i + 1);
+        $labelColor = $isDone ? EMAIL_CHARCOAL : EMAIL_MUTED;
+        $labelWeight = $isDone ? 'bold' : 'normal';
+
+        $cells .= '<td align="center" valign="top" style="width:' . round(100 / $n) . '%;">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center"><tr>
+              <td style="width:28px;height:28px;border-radius:50%;background:' . $circleBg . ';border:2px solid ' . $circleBorder . ';font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:bold;color:' . $circleColor . ';text-align:center;line-height:24px;">' . $icon . '</td>
+            </tr></table>
+            <div style="font-family:Arial,Helvetica,sans-serif;font-size:10.5px;line-height:1.3;color:' . $labelColor . ';font-weight:' . $labelWeight . ';padding-top:6px;">' . email_esc($label) . '</div>
+          </td>';
+
+        if ($i < $n - 1) {
+            $lineColor = $i < $activeIndex ? EMAIL_GOLD : EMAIL_BORDER;
+            $cells .= '<td style="padding:0 2px;width:1%;"><div style="border-top:2px dashed ' . $lineColor . ';height:1px;line-height:1px;font-size:0;margin-top:14px;">&nbsp;</div></td>';
+        }
+    }
+
+    return '
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+  <tr>' . $cells . '</tr>
+</table>';
+}
+
 /** A soft, single-colour notice box (info/tip/warning) -- same cream/gold family used elsewhere, one level quieter than the information card. */
 function email_notice(string $html, string $icon = 'ℹ'): string
 {

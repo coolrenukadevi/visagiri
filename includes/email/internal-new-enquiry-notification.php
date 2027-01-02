@@ -17,7 +17,9 @@
  *
  * $data keys: customer_name, email, mobile, reference_number,
  * tracking_code, service_name, received_at, lead_source, status,
- * priority, assigned_to, destination_country, visa_type,
+ * customer_type ('Registered' or 'Guest' -- whether the submitted email
+ * already belongs to a customer account at the moment this enquiry was
+ * created), priority, assigned_to, destination_country, visa_type,
  * country_residence, message, enquiry_url, assign_url.
  */
 
@@ -34,6 +36,7 @@ function render_internal_new_enquiry_notification_email(array $data): array
     $receivedAt = (string) ($data['received_at'] ?? gmdate('j F Y, g:i A') . ' UTC');
     $leadSource = (string) ($data['lead_source'] ?? 'Website');
     $status = (string) ($data['status'] ?? 'New Enquiry');
+    $customerType = (string) ($data['customer_type'] ?? 'Guest');
     $priority = trim((string) ($data['priority'] ?? '')) ?: 'Not yet set';
     $assignedTo = trim((string) ($data['assigned_to'] ?? '')) ?: 'Unassigned';
     $destinationCountry = trim((string) ($data['destination_country'] ?? ''));
@@ -62,6 +65,7 @@ function render_internal_new_enquiry_notification_email(array $data): array
             ['Submitted', $receivedAt],
             ['Lead Source', $leadSource],
             ['Enquiry Status', $status],
+            ['Customer Type', $customerType],
         ])
         . '</td></tr>';
 
@@ -89,7 +93,7 @@ function render_internal_new_enquiry_notification_email(array $data): array
 
     $body .= '<tr><td style="' . $sectionAHeading . '">Internal Actions</td></tr>
       <tr><td style="0 32px 10px;padding:0 32px 14px;">'
-        . email_action_button_pair('Open Enquiry', $enquiryUrl, 'Assign to Consultant', $assignUrl)
+        . email_action_button_pair('Open in CRM', $enquiryUrl, 'Assign to Consultant', $assignUrl)
         . '</td></tr>
       <tr><td style="' . $sectionPad . '">'
         . email_information_card([
@@ -113,6 +117,7 @@ function render_internal_new_enquiry_notification_email(array $data): array
         "Submitted: {$receivedAt}",
         "Lead Source: {$leadSource}",
         "Enquiry Status: {$status}",
+        "Customer Type: {$customerType}",
         '',
         "Customer Name: {$customerName}",
         'Registered Email: ' . ($email ?: 'Not provided'),
@@ -128,7 +133,7 @@ function render_internal_new_enquiry_notification_email(array $data): array
     $textRows[] = "Current Owner: {$assignedTo}";
     $textRows[] = "Priority: {$priority}";
     $textRows[] = '';
-    $textRows[] = "Open Enquiry: {$enquiryUrl}";
+    $textRows[] = "Open in CRM: {$enquiryUrl}";
     $textRows[] = "Assign to Consultant: {$assignUrl}";
 
     $text = "A new customer enquiry has been submitted on VisaAgency.in.\n\n"

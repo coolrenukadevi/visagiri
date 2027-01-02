@@ -10,6 +10,18 @@ if (customer_logged_in()) {
     exit;
 }
 
+// Set by customer-register-invite.php right before redirecting a guest
+// enquiry's invitee here -- purely a convenience prefill (name/email/
+// mobile already typed once on the public enquiry form), read once and
+// discarded so it never lingers or reappears on a later, unrelated
+// visit to this same form.
+$csPrefill = $_SESSION['guest_invite_prefill'] ?? null;
+unset($_SESSION['guest_invite_prefill']);
+$csPrefillName = (string) ($csPrefill['full_name'] ?? '');
+$csPrefillEmail = (string) ($csPrefill['email'] ?? '');
+$csPrefillMobile = (string) ($csPrefill['mobile'] ?? '');
+$csPrefillCountryCode = (string) ($csPrefill['country_code'] ?? '+91');
+
 include __DIR__ . '/includes/head-meta.php';
 ?>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -61,7 +73,7 @@ include __DIR__ . '/includes/head-meta.php';
                         <label for="csFullName">Full Name</label>
                         <div class="cauth-input-wrap">
                             <i class="fa-solid fa-user cauth-input-icon"></i>
-                            <input type="text" id="csFullName" name="full_name" autocomplete="name" maxlength="120" required>
+                            <input type="text" id="csFullName" name="full_name" autocomplete="name" maxlength="120" required value="<?php echo htmlspecialchars($csPrefillName); ?>">
                         </div>
                         <span class="cauth-field-error" data-error-for="full_name"></span>
                     </div>
@@ -70,7 +82,7 @@ include __DIR__ . '/includes/head-meta.php';
                         <label for="csEmail">Email Address</label>
                         <div class="cauth-input-wrap">
                             <i class="fa-solid fa-envelope cauth-input-icon"></i>
-                            <input type="email" id="csEmail" name="email" autocomplete="email" maxlength="190" required>
+                            <input type="email" id="csEmail" name="email" autocomplete="email" maxlength="190" required value="<?php echo htmlspecialchars($csPrefillEmail); ?>">
                         </div>
                         <span class="cauth-field-error" data-error-for="email"></span>
                     </div>
@@ -80,20 +92,20 @@ include __DIR__ . '/includes/head-meta.php';
                         <div class="cauth-mobile-row">
                             <div class="cauth-input-wrap cauth-country-code">
                                 <select id="csCountryCode" name="country_code">
-                                    <option value="+91" selected>&#127470;&#127475; +91</option>
-                                    <option value="+977">&#127475;&#127480; +977</option>
-                                    <option value="+94">&#127473;&#127472; +94</option>
-                                    <option value="+1">&#127482;&#127480; +1</option>
-                                    <option value="+44">&#127468;&#127463; +44</option>
-                                    <option value="+971">&#127462;&#127466; +971</option>
-                                    <option value="+966">&#127480;&#127462; +966</option>
-                                    <option value="+65">&#127480;&#127468; +65</option>
-                                    <option value="+61">&#127462;&#127482; +61</option>
+                                    <option value="+91" <?php echo $csPrefillCountryCode === '+91' ? 'selected' : ''; ?>>&#127470;&#127475; +91</option>
+                                    <option value="+977" <?php echo $csPrefillCountryCode === '+977' ? 'selected' : ''; ?>>&#127475;&#127480; +977</option>
+                                    <option value="+94" <?php echo $csPrefillCountryCode === '+94' ? 'selected' : ''; ?>>&#127473;&#127472; +94</option>
+                                    <option value="+1" <?php echo $csPrefillCountryCode === '+1' ? 'selected' : ''; ?>>&#127482;&#127480; +1</option>
+                                    <option value="+44" <?php echo $csPrefillCountryCode === '+44' ? 'selected' : ''; ?>>&#127468;&#127463; +44</option>
+                                    <option value="+971" <?php echo $csPrefillCountryCode === '+971' ? 'selected' : ''; ?>>&#127462;&#127466; +971</option>
+                                    <option value="+966" <?php echo $csPrefillCountryCode === '+966' ? 'selected' : ''; ?>>&#127480;&#127462; +966</option>
+                                    <option value="+65" <?php echo $csPrefillCountryCode === '+65' ? 'selected' : ''; ?>>&#127480;&#127468; +65</option>
+                                    <option value="+61" <?php echo $csPrefillCountryCode === '+61' ? 'selected' : ''; ?>>&#127462;&#127482; +61</option>
                                 </select>
                             </div>
                             <div class="cauth-input-wrap cauth-mobile-number">
                                 <i class="fa-solid fa-phone cauth-input-icon"></i>
-                                <input type="tel" id="csMobile" name="mobile" autocomplete="tel-national" maxlength="15" required>
+                                <input type="tel" id="csMobile" name="mobile" autocomplete="tel-national" maxlength="15" required value="<?php echo htmlspecialchars($csPrefillMobile); ?>">
                             </div>
                         </div>
                         <span class="cauth-field-error" data-error-for="mobile"></span>
