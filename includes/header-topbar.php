@@ -36,12 +36,17 @@ $headerWhatsappMsg = rawurlencode('Hello VisaAgency.in, I need assistance with m
     <span class="header-topbar-divider" aria-hidden="true"></span>
     <div class="header-login-dropdown" id="headerLoginDropdown">
         <button type="button" class="header-login-toggle" id="headerLoginToggle" aria-haspopup="true" aria-expanded="false" aria-controls="headerLoginPanel">
-            <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i>
-            <span>Login / Sign Up</span>
+            <i class="fa-solid <?php echo !empty($customerLoggedIn) ? 'fa-circle-user' : 'fa-right-to-bracket'; ?>" aria-hidden="true"></i>
+            <span><?php echo !empty($customerLoggedIn) ? 'My Account' : 'Login / Sign Up'; ?></span>
             <i class="fa-solid fa-chevron-down header-login-caret" aria-hidden="true"></i>
         </button>
         <div class="header-login-panel" id="headerLoginPanel" role="menu" aria-label="Login options">
+            <?php if (!empty($customerLoggedIn)): ?>
+            <a href="customer-dashboard.php" role="menuitem"><i class="fa-solid fa-user" aria-hidden="true"></i> My Account<?php echo $customerNavName !== '' ? ' (' . htmlspecialchars(explode(' ', trim($customerNavName))[0]) . ')' : ''; ?></a>
+            <a href="customer-logout.php" role="menuitem"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Logout</a>
+            <?php else: ?>
             <a href="customer-login" role="menuitem"><i class="fa-solid fa-user" aria-hidden="true"></i> Customer Login</a>
+            <?php endif; ?>
             <?php if (!empty($forexCustomerLoggedIn)): ?>
             <a href="forex-my-requests" role="menuitem"><i class="fa-solid fa-money-bill-wave" aria-hidden="true"></i> My Forex Requests</a>
             <?php else: ?>

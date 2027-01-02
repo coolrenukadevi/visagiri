@@ -24,11 +24,42 @@ require_once __DIR__ . '/customer-db.php';
 const CUSTOMER_LOGIN_MAX_FAILS = 5;
 const CUSTOMER_LOGIN_LOCKOUT_SECONDS = 30;
 
+/**
+ * How long a customer portal session stays valid after login, no matter
+ * how the browser keeps sending the session cookie -- including with
+ * "Remember Me" checked, which only extends the cookie's own lifetime
+ * (see customer_attempt_login() below), not this. After this many
+ * seconds since customer_login_at, the session is treated as expired
+ * and customer_session_expire_if_stale() logs it out on the next
+ * request, same as an explicit Logout click.
+ */
+const CUSTOMER_SESSION_MAX_AGE_SECONDS = 3600; // 1 hour
+
+/**
+ * Logs out a session whose login is older than
+ * CUSTOMER_SESSION_MAX_AGE_SECONDS. Called from both customer_logged_in()
+ * and customer_require_login() so every entry point into the portal (and
+ * every public-page nav-state peek) enforces the same 1-hour cutoff,
+ * rather than relying on PHP's own session.gc_maxlifetime, which is a
+ * best-effort garbage-collection setting, not a guaranteed per-session
+ * expiry.
+ */
+function customer_session_expire_if_stale(): void
+{
+    if (empty($_SESSION['customer_id']) || empty($_SESSION['customer_login_at'])) {
+        return;
+    }
+    if (time() - (int) $_SESSION['customer_login_at'] > CUSTOMER_SESSION_MAX_AGE_SECONDS) {
+        customer_logout();
+    }
+}
+
 function customer_require_login(): void
 {
     if (session_status() === PHP_SESSION_NONE) {
         session_start();
     }
+    customer_session_expire_if_stale();
     if (empty($_SESSION['customer_id'])) {
         header('Location: customer-login');
         exit;
@@ -40,6 +71,7 @@ function customer_logged_in(): bool
     if (session_status() === PHP_SESSION_NONE) {
         session_start();
     }
+    customer_session_expire_if_stale();
     return !empty($_SESSION['customer_id']);
 }
 
@@ -119,6 +151,7 @@ function customer_attempt_login(string $identifier, string $password, bool $reme
     $_SESSION['customer_id'] = (int) $customer['id'];
     $_SESSION['customer_name'] = $customer['full_name'];
     $_SESSION['customer_email'] = $customer['email'];
+    $_SESSION['customer_login_at'] = time();
     session_regenerate_id(true);
 
     if ($rememberMe) {
@@ -189,6 +222,6 @@ function customer_logout(): void
     if (session_status() === PHP_SESSION_NONE) {
         session_start();
     }
-    unset($_SESSION['customer_id'], $_SESSION['customer_name'], $_SESSION['customer_email']);
+    unset($_SESSION['customer_id'], $_SESSION['customer_name'], $_SESSION['customer_email'], $_SESSION['customer_login_at']);
     session_regenerate_id(true);
 }

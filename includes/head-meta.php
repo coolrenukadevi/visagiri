@@ -11,6 +11,7 @@ if (!function_exists('va_asset_v')) {
 }
 require_once __DIR__ . '/partner-nav-state.php';
 require_once __DIR__ . '/forex-customer-nav-state.php';
+require_once __DIR__ . '/customer-nav-state.php';
 require_once __DIR__ . '/visa-content-db.php';
 
 // Phase 5F: country-*.php files set $countrySlugForContent (before this
