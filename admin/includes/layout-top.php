@@ -9,6 +9,7 @@ require_once __DIR__ . '/forex-permissions.php';
 require_once __DIR__ . '/../../includes/b2b-db.php';
 require_once __DIR__ . '/b2b-permissions.php';
 require_once __DIR__ . '/../../includes/b2b-csrf.php';
+require_once __DIR__ . '/../../includes/site-contact.php';
 admin_require_login();
 
 $pdo = enquiry_db();
@@ -134,12 +135,26 @@ $navItems = [
                 <div class="crm-search-results" id="crmSearchResults" hidden></div>
             </div>
             <div class="crm-topbar-actions">
-                <a href="enquiries.php?new=1" class="crm-icon-btn" title="Quick Add"><i class="fa-solid fa-plus"></i></a>
-                <button type="button" class="crm-icon-btn" id="crmNotifBtn" title="Notifications">
-                    <i class="fa-solid fa-bell"></i>
-                    <?php if ($unreadCount > 0): ?><span class="crm-badge"><?php echo min($unreadCount, 99); ?></span><?php endif; ?>
-                </button>
-                <div class="crm-notif-panel" id="crmNotifPanel" hidden></div>
+                <div class="crm-dropdown-wrap">
+                    <button type="button" class="crm-icon-btn" id="crmQuickCreateBtn" title="Quick Create"><i class="fa-solid fa-plus"></i></button>
+                    <div class="crm-quickcreate-panel" id="crmQuickCreatePanel" hidden>
+                        <a href="enquiries.php?new=1" class="crm-quickcreate-row"><i class="fa-solid fa-inbox"></i> New Enquiry</a>
+                        <a href="applications.php" class="crm-quickcreate-row"><i class="fa-solid fa-passport"></i> New Application</a>
+                        <a href="customers.php" class="crm-quickcreate-row"><i class="fa-solid fa-user-plus"></i> Add Customer</a>
+                        <a href="b2b-partners.php" class="crm-quickcreate-row"><i class="fa-solid fa-handshake"></i> Add B2B Partner</a>
+                        <a href="b2b-partners.php" class="crm-quickcreate-row"><i class="fa-solid fa-file-invoice-dollar"></i> Create Quotation</a>
+                        <a href="documents.php" class="crm-quickcreate-row"><i class="fa-solid fa-upload"></i> Upload Document</a>
+                    </div>
+                </div>
+                <a href="<?php echo htmlspecialchars($site_whatsapp_url); ?>" target="_blank" rel="noopener" class="crm-icon-btn" title="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+                <a href="followups.php" class="crm-icon-btn" title="Calendar / Follow-ups"><i class="fa-solid fa-calendar-days"></i></a>
+                <div class="crm-dropdown-wrap">
+                    <button type="button" class="crm-icon-btn" id="crmNotifBtn" title="Notifications">
+                        <i class="fa-solid fa-bell"></i>
+                        <?php if ($unreadCount > 0): ?><span class="crm-badge"><?php echo min($unreadCount, 99); ?></span><?php endif; ?>
+                    </button>
+                    <div class="crm-notif-panel" id="crmNotifPanel" hidden></div>
+                </div>
                 <div class="crm-topbar-user">
                     <div class="crm-user-avatar small"><?php echo strtoupper(substr(admin_name(), 0, 1)); ?></div>
                 </div>

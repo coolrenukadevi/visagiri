@@ -72,6 +72,18 @@
         });
     }
 
+    // ---- Quick Create ----
+    var quickCreateBtn = document.getElementById('crmQuickCreateBtn');
+    var quickCreatePanel = document.getElementById('crmQuickCreatePanel');
+    if (quickCreateBtn) {
+        quickCreateBtn.addEventListener('click', function () {
+            quickCreatePanel.hidden = !quickCreatePanel.hidden;
+        });
+        document.addEventListener('click', function (e) {
+            if (!e.target.closest('#crmQuickCreateBtn') && !e.target.closest('#crmQuickCreatePanel')) { quickCreatePanel.hidden = true; }
+        });
+    }
+
     // ---- Notifications ----
     var notifBtn = document.getElementById('crmNotifBtn');
     var notifPanel = document.getElementById('crmNotifPanel');
